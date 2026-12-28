@@ -15,7 +15,7 @@ U.skyGL = `uniform sampler2D uNoiseS; uniform vec3 sun,moon,zen,hor,glow,sunC; u
     return max(c,vec3(0.)); }`;
 // Palette over sun height: [height, zenith, horizon, glow, sun colour, sun power, sky power]
 const KEY = [
-  [-.30, 0x0a1230, 0x232c52, 0x000000, 0x9db7ff, .95, .42], [-.10, 0x101a40, 0x3a2f58, 0x301820, 0x9db7ff, .7, .45], [-.02, 0x1d2b58, 0xb8576a, 0xff5a34, 0xff7a45, .15, .6],
+  [-.30, 0x060a16, 0x1b2136, 0x000000, 0x9db7ff, .95, .42], [-.10, 0x0b1226, 0x2f2946, 0x301820, 0x9db7ff, .7, .45], [-.02, 0x1d2b58, 0xb8576a, 0xff5a34, 0xff7a45, .15, .6],
   [.07, 0x35568f, 0xf0a070, 0xff8a3c, 0xff9a55, 2.0, .8], [.20, 0x3f78b8, 0xe6cfb4, 0xffb060, 0xffc890, 3.4, .95], [.5, 0x3a78bd, 0xbfd6e4, 0x8a7a58, 0xfff0d8, 4.1, 1.05], [1, 0x3575bb, 0xbcd6e8, 0x6a6450, 0xfff6e8, 4.3, 1.1],
 ].map(k => [k[0], ...k.slice(1, 5).map(C), k[5], k[6]]);
 export const WX = { clear: { n: 'صحو', cl: .34, wet: 0, fog: .0009, rain: 0, dim: 1 }, cloudy: { n: 'غائم', cl: .72, wet: 0, fog: .0013, rain: 0, dim: .62 }, rain: { n: 'ممطر', cl: .97, wet: 1, fog: .0024, rain: 1, dim: .34 }, fog: { n: 'ضباب', cl: .6, wet: .25, fog: .0062, rain: 0, dim: .6 } };

@@ -1,26 +1,28 @@
 import { THREE } from './util.js';
+import { ARMS, FINS } from './arms.js';
 export const TIERS = [{ n: 'عادي', c: 0xd8d2c4 }, { n: 'نادر', c: 0x3fb6c9 }, { n: 'ملحمي', c: 0xd15bb0 }, { n: 'أسطوري', c: 0xffa62b }];
 // rate = shots per second, spread in radians, fall = [full-damage range, minimum-damage range]
 // pat = [climb, drift, wobble]: how the muzzle walks during sustained fire
 export const GUNS = {
   star: { name: 'مسدس 9 ملم', type: 'مسدس', ammo: 'light', dmg: 20, rate: 7, mag: 17, reload: 1.25, spread: .010, kick: .011, pat: [1, .2, .3], fall: [25, 80], zoom: 1.3, auto: false, snd: [900, .13, .5] },
-  flash: { name: 'رشاش جيب', type: 'رشاش صغير', ammo: 'light', dmg: 11, rate: 19, mag: 28, reload: 1.5, spread: .024, kick: .0052, pat: [1, .55, .7], fall: [16, 60], zoom: 1.25, auto: true, snd: [1500, .08, .5] },
-  whirl: { name: 'إم بي 45', type: 'رشاش خفيف', ammo: 'light', dmg: 13, rate: 15.5, mag: 36, reload: 1.8, spread: .016, kick: .0056, pat: [1, .35, .4], fall: [28, 90], zoom: 1.4, auto: true, snd: [1300, .1, .55] },
-  noon: { name: 'كاربين هجومي', type: 'بندقية هجومية', ammo: 'heavy', dmg: 20, rate: 12, mag: 30, reload: 2.1, spread: .007, kick: .0078, pat: [1, .3, .3], fall: [60, 190], zoom: 1.8, auto: true, snd: [700, .17, .8] },
-  bolt: { name: 'بندقية رشقات', type: 'بندقية هجومية', ammo: 'heavy', dmg: 24, rate: 17, burst: 3, gap: .26, mag: 27, reload: 2, spread: .005, kick: .0085, pat: [1, .15, .2], fall: [75, 210], zoom: 2.2, auto: true, snd: [820, .15, .8] },
-  ember: { name: 'رشاش ثقيل', type: 'رشاش', ammo: 'heavy', dmg: 18, rate: 13.5, mag: 75, reload: 3.4, spread: .012, kick: .0085, pat: [1, .6, .5], fall: [55, 170], zoom: 1.6, auto: true, slow: .88, snd: [520, .19, .85] },
-  thunder: { name: 'خرطوش بومب', type: 'بندقية خرطوش', ammo: 'shell', dmg: 12, pellets: 9, rate: 1.7, mag: 7, reload: 2.4, spread: .045, kick: .042, pat: [1, .2, .5], fall: [10, 38], zoom: 1.25, auto: false, snd: [380, .32, 1] },
-  arrow: { name: 'بندقية رماية', type: 'نصف آلية', ammo: 'heavy', dmg: 42, rate: 4.6, mag: 14, reload: 2.2, spread: .003, kick: .021, pat: [1, .2, .3], fall: [110, 300], zoom: 3.2, auto: false, snd: [560, .26, .95] },
-  horizon: { name: 'قناصة ثقيلة', type: 'قناصة', ammo: 'heavy', dmg: 95, rate: 1, mag: 5, reload: 2.8, spread: .001, kick: .055, pat: [1, .2, .3], fall: [200, 420], zoom: 6, scope: true, auto: false, snd: [300, .5, 1.15] },
+  flash: { name: 'مسدس رشاش 9 ملم', type: 'رشاش صغير', ammo: 'light', dmg: 11, rate: 19, mag: 28, reload: 1.5, spread: .024, kick: .0052, pat: [1, .55, .7], fall: [16, 60], zoom: 1.25, auto: true, snd: [1500, .08, .5] },
+  whirl: { name: 'رشاش قصير 9 ملم', type: 'رشاش خفيف', ammo: 'light', dmg: 14, rate: 13.3, mag: 30, reload: 1.8, spread: .016, kick: .0056, pat: [1, .35, .4], fall: [28, 90], zoom: 1.4, auto: true, snd: [1300, .1, .55] },
+  noon: { name: 'كاربين 5.56', type: 'بندقية هجومية', ammo: 'heavy', dmg: 20, rate: 12, mag: 30, reload: 2.1, spread: .007, kick: .0078, pat: [1, .3, .3], fall: [60, 190], zoom: 1.8, auto: true, snd: [700, .17, .8] },
+  bolt: { name: 'رشاش 7.62 خشبي', type: 'بندقية هجومية', ammo: 'heavy', dmg: 28, rate: 10, mag: 30, reload: 2.4, spread: .009, kick: .0125, pat: [1, .45, .4], fall: [60, 200], zoom: 1.6, auto: true, snd: [560, .2, .95] },
+  ember: { name: 'رشاش حزام 5.56', type: 'رشاش', ammo: 'heavy', dmg: 18, rate: 13.5, mag: 100, reload: 4.2, spread: .012, kick: .0085, pat: [1, .6, .5], fall: [55, 170], zoom: 1.6, auto: true, slow: .88, snd: [520, .19, .85] },
+  thunder: { name: 'بندقية ضخ عيار 12', type: 'بندقية خرطوش', ammo: 'shell', dmg: 12, pellets: 9, rate: 1.7, mag: 7, reload: 2.4, spread: .045, kick: .042, pat: [1, .2, .5], fall: [10, 38], zoom: 1.25, auto: false, snd: [380, .32, 1] },
+  arrow: { name: 'بندقية قنص نصف آلية', type: 'نصف آلية', ammo: 'heavy', dmg: 42, rate: 4.6, mag: 10, reload: 2.2, spread: .003, kick: .021, pat: [1, .2, .3], fall: [110, 300], zoom: 3.2, auto: false, snd: [560, .26, .95] },
+  horizon: { name: 'قناصة .338', type: 'قناصة', ammo: 'heavy', dmg: 95, rate: 1, mag: 5, reload: 2.8, spread: .001, kick: .055, pat: [1, .2, .3], fall: [200, 420], zoom: 6, scope: true, auto: false, snd: [300, .5, 1.15] },
   pulse: { name: 'نبضة', type: 'بندقية طاقة', ammo: 'light', dmg: 17, rate: 11, mag: 40, reload: 1.7, spread: .008, kick: .0045, pat: [1, .2, .2], fall: [50, 170], zoom: 1.7, auto: true, beam: [.3, 1.7, 2.6], snd: [2300, .12, .6] },
   comet: { name: 'شهاب', type: 'مدفع كهرومغناطيسي', ammo: 'heavy', dmg: 82, rate: 1.15, mag: 6, reload: 2.9, spread: .001, kick: .05, pat: [1, .2, .2], fall: [240, 420], zoom: 4.6, scope: true, auto: false, beam: [3, 1.1, .3], snd: [1700, .42, 1.1] },
-  volcano: { name: 'قاذف قنابل', type: 'متفجرات', ammo: 'shell', dmg: 105, rate: 1.3, mag: 6, reload: 3.2, spread: .006, kick: .034, pat: [1, .2, .4], fall: [100, 200], zoom: 1.3, auto: false, lob: 40, snd: [240, .3, 1] },
+  volcano: { name: 'قاذف قنابل 40 ملم', type: 'متفجرات', ammo: 'shell', dmg: 105, rate: 1.3, mag: 6, reload: 3.2, spread: .006, kick: .034, pat: [1, .2, .4], fall: [100, 200], zoom: 1.3, auto: false, lob: 40, snd: [240, .3, 1] },
 };
 for (const k in GUNS) GUNS[k].k = k;
 export const AMMO = { light: { n: 'طلقات خفيفة', c: 0xe9c46a, max: 240 }, heavy: { n: 'طلقات ثقيلة', c: 0xc8553d, max: 210 }, shell: { n: 'خرطوش', c: 0x3a9d8f, max: 40 } };
 const SAND = 0x2b2e30, INK = 0x15181a, STEEL = 0x565d61, BRASS = 0x9a7434, WOOD = 0x5a3a22, CER = 0x4c4a3c, TEAL = 0x3d4247, RED = 0x26292b, GLASS = 0x2f4a55, GRIP = 0x1b1d1f, WHT = 0x8b9092, NAVY = 0x3b4034, TAN = 0x6f6450, GLOW = 0x18c8f1, GLOW2 = 0xff6a18;
 // roughness and metalness for each finish
 export const FIN = { [INK]: [.42, .8], [STEEL]: [.3, .95], [BRASS]: [.26, 1], [WOOD]: [.5, 0], [CER]: [.38, .05], [SAND]: [.55, .1], [TEAL]: [.4, .25], [RED]: [.42, .2], [GLASS]: [.04, .3], [GRIP]: [.85, 0], [WHT]: [.34, .05], [NAVY]: [.32, .3], [TAN]: [.6, .05], [GLOW]: [.3, -1], [GLOW2]: [.3, -1] };
+Object.assign(FIN, FINS);
 const rb = (w, h, d, r = .3) => new THREE.RoundedBoxGeometry(w, h, d, 1, Math.min(w, h, d) * r), cy = (r, l, r2 = r, s = 14) => new THREE.CylinderGeometry(r2, r, l, s).rotateX(-Math.PI / 2);
 export function merge(parts) {
   const p = [], n = [], c = [], mr = [], ix = [], C = new THREE.Color();
@@ -59,15 +61,20 @@ const def = {
 };
 // Status lights: power cell along the receiver
 const LIT = {}, OLD = { star: [.02, .11, .034, .0275, GLOW], flash: [.02, .13, .036, .0465, GLOW2], whirl: [-.06, .06, .046, .0485, GLOW], noon: [-.06, .1, .036, .0508, GLOW], bolt: [-.2, .02, .034, .0508, GLOW2], ember: [-.08, .2, .044, .0668, GLOW2], thunder: [-.06, .1, .022, .0548, GLOW2], arrow: [-.08, .14, .036, .0488, GLOW], horizon: [-.08, .26, .036, .0508, GLOW] }; for (const k in LIT) { const [a, b, y, w, c] = LIT[k]; def[k].parts.push(at(rb(w, .0055, b - a, .2), (a + b) / 2, y, c)); }
-export const gunGeo = {}, gunPts = {}, gunSplit = {};
-for (const k in def) { const d = def[k]; gunGeo[k] = merge([...d.parts, ...d.mag, ...d.bolt]); gunSplit[k] = { body: merge(d.parts), mag: merge(d.mag), bolt: merge(d.bolt) }; gunPts[k] = { m: new THREE.Vector3(...d.m), f: new THREE.Vector3(...d.f), g: new THREE.Vector3(0, -.035, .012) }; const mg = gunSplit[k].mag.boundingSphere.center; gunPts[k].mag = mg.clone(); }
+Object.assign(def, ARMS); export const gunLow = {}, gunGeo = {}, gunPts = {}, gunSplit = {};
+for (const k in def) { const d = def[k]; gunGeo[k] = merge([...d.parts, ...d.mag, ...d.bolt]); gunSplit[k] = { body: merge(d.parts), mag: merge(d.mag), bolt: merge(d.bolt) }; gunPts[k] = { m: new THREE.Vector3(...d.m), f: new THREE.Vector3(...d.f), g: new THREE.Vector3(0, -.035, .012) }; gunLow[k] = merge([...d.parts, ...d.mag, ...d.bolt].filter(([g]) => { g.computeBoundingSphere(); return g.boundingSphere.radius > .021 && !(g.type === 'TorusGeometry'); })); const mg = gunSplit[k].mag.boundingSphere.center; gunPts[k].mag = mg.clone(); }
 export const gunMat = new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.6 });
 gunMat.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 mr; varying vec2 vMR; varying vec3 vOP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMR=mr; vOP=position;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
     varying vec2 vMR; varying vec3 vOP; float gh(vec3 p){ return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5); }
     float gn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
-    .replace('#include <color_fragment>', '#include <color_fragment>\nfloat gw=gn(vOP*vec3(90.,90.,16.)),gs=gn(vOP*vec3(420.,420.,30.)); diffuseColor.rgb*=.86+gw*.24+(gs-.5)*.1*vMR.y;')
+    .replace('#include <color_fragment>', `#include <color_fragment>
+float gw=gn(vOP*vec3(90.,90.,16.)),gs=gn(vOP*vec3(420.,420.,30.)); diffuseColor.rgb*=.86+gw*.24+(gs-.5)*.1*vMR.y;
+      float wood=step(vMR.y,.01)*step(vMR.x,.45)*step(diffuseColor.b*2.2,diffuseColor.r); float gr=sin((vOP.y*2.2+vOP.x)*420.+gn(vOP*vec3(60.,60.,9.))*9.); diffuseColor.rgb*=1.+wood*(gr*.16+(gn(vOP*vec3(500.,500.,22.))-.5)*.4);
+      float ed=length(fwidth(normalize(vNormal)))/max(length(fwidth(vOP))*900.,.0001); float wear=vMR.y*smoothstep(.35,1.3,ed)*smoothstep(.35,.75,gn(vOP*130.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.43,.44),wear*.55);`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { float st=step(.6,vMR.x)*step(vMR.y,.01), hh=(gn(vOP*900.)*.00022*st+gn(vOP*1500.)*.00005*vMR.y)*smoothstep(1.6,.4,length(vViewPosition)); vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gd=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); normal=normalize(abs(dt)*normal-gd); }`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(vMR.x+(gw-.5)*.22+(gs-.5)*.12,.04,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=max(0.,vMR.y);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*step(vMR.y,-.5)*3.2;');
 };
 export const itemGeo = {
