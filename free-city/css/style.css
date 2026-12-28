@@ -78,3 +78,8 @@ body:not(.touch) #kFireL{display:none}
 #turn{display:none;position:fixed;inset:0;z-index:30;background:#2a1658;place-content:center;font:400 26px 'Lalezar',sans-serif}@media(orientation:portrait) and (max-width:700px){#turn{display:grid}}
 @media(max-height:420px){#zone{font-size:27px}#boot small{font-size:13px;display:none}#mapbox{width:112px}#mini{width:112px;height:112px}#phoneB{left:calc(138px + var(--safe-l))}#kFireL{bottom:184px!important}#stick i{bottom:80px}}
 @media(prefers-reduced-motion:reduce){#stars.f b{animation:none}}
+/* gun counter: the weapon itself stands on the left, the list on the right */
+body.arm #hud,body.arm #pad,body.arm #phoneB{visibility:hidden}#sheet.arm{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;place-items:stretch}
+#sheet.arm section{pointer-events:auto;position:absolute;right:0;top:0;bottom:0;width:min(400px,46vw);max-height:none;border-radius:0;background:#0d1419e6;padding:14px calc(16px + var(--safe-r)) 14px 16px}
+.gp{width:92px;height:37px;flex:none}.tx{flex:1;display:grid;gap:1px;opacity:1!important}.tx small{font-size:13px;opacity:.75}.tx small:empty{display:none}
+.bars{display:grid;gap:7px;padding:4px 2px 12px}.bars div{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:10px;font-size:14px}.bars i{height:7px;border-radius:4px;background:#fff2;overflow:hidden;display:block}.bars s{display:block;height:100%;background:var(--gold);border-radius:4px}

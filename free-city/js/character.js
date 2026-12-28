@@ -4,7 +4,7 @@ import { SHOP } from './skins.js';
 import { DANCES, dancePose } from './dance.js';
 import { SKINS } from './skins.js';
 import { Gait, floor, idle, flip } from './locomotion.js';
-import { gunLow, gunGeo, gunSplit, gunMat, gunPts, GUNS, merge } from './weapons.js';
+import { extra, gunLow, gunGeo, gunSplit, gunMat, gunPts, GUNS, merge } from './weapons.js';
 // Skinned people. Facing is -z.
 const BN = ['hips', 'spine', 'chest', 'head', 'uaL', 'faL', 'uaR', 'faR', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR'];
 const PAR = { hips: null, spine: 'hips', chest: 'spine', head: 'chest', uaL: 'chest', faL: 'uaL', uaR: 'chest', faR: 'uaR', thL: 'hips', shL: 'thL', ftL: 'shL', thR: 'hips', shR: 'thR', ftR: 'shR' };
@@ -41,11 +41,11 @@ export class Character {
   redress() { if (this.gone) return; const [M] = this.pick(); this.lods = M.lods; dress(this.mesh, M.head, this.look.tint, this.look.skin, M.ids); this.mesh.geometry = this.lods[Math.max(0, this.lod)]; if (this.hat) { this.b.head.remove(this.hat); this.hat = null; } this.dressed?.(this); }
   setLod(i) { if (i !== this.lod) { this.lod = i; this.mesh.geometry = this.lods[i]; } }
   free() { this.gone = true; undress(this.mesh); this.mesh.skeleton.dispose(); }
-  setGun(id) { if (id === this.gunId) return; this.gunId = id; this.gun.visible = !!id; if (id) { const M = SKINS.gunMat(this.gs); this.g1.material = this.gm.material = this.gb.material = M; this.s.equip = 1; this.split(this.fine, true); } }
+  setGun(id, mo, force) { if (id === this.gunId && !force) return; this.gunId = id; this.gun.visible = !!id; this.mo = mo; const x = extra(id, mo); if (x || this.gx) { if (!this.gx) { this.gx = new THREE.Mesh(gunGeo.star, gunMat); this.gx.castShadow = true; this.gun.add(this.gx); } this.gx.visible = !!x; if (x) { this.gx.geometry = x; this.gx.material = SKINS.gunMat(mo?.skin); } } if (id) { const M = SKINS.gunMat(mo?.skin || this.gs); this.g1.material = this.gm.material = this.gb.material = M; this.s.equip = 1; this.split(this.fine, true); } }
   split(f, force) { if (f === this.fine && !force) return; this.fine = f; const id = this.gunId; if (!id) return; this.g1.geometry = f ? gunSplit[id].body : gunLow[id]; this.gm.geometry = gunSplit[id].mag; this.gb.geometry = gunSplit[id].bolt; this.gm.visible = this.gb.visible = f; }
   fire(k) { this.k.rec.v += 5.5 + k * 330; this.k.ry.v += (Math.random() - .5) * (3 + k * 220); this.s.bolt = 1; if (GUNS[this.gunId]?.pellets || this.gunId === 'horizon') this.pump = 1; }
   hit(ang, d) { const f = clamp(d / 30, .3, 1.4); this.k.hx.v += -Math.cos(ang) * 7 * f; this.k.hz.v += Math.sin(ang) * 7 * f; this.hitA = ang; }
-  muzzle(out) { return out.copy(gunPts[this.gunId || 'star'].m).applyMatrix4(this.gun.matrixWorld); }
+  muzzle(out) { out.copy(gunPts[this.gunId || 'star'].m); if (this.mo?.sup) out.z -= .17; return out.applyMatrix4(this.gun.matrixWorld); }
   arm(L, tx, ty, tz, out = .75) { // two-bone reach, target in chest space
     const s = L === 'L' ? -1 : 1, S = v1.set(.205 * s, .2, 0), l1 = .29, l2 = .315; v2.set(tx, ty, tz).sub(S); let d = clamp(v2.length(), .1, l1 + l2 - .004); v2.normalize();
     const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); v3.set(s * out, -1, .35); v3.addScaledVector(v2, -v3.dot(v2)).normalize(); v4.copy(v2).multiplyScalar(a).addScaledVector(v3, h);
@@ -115,7 +115,7 @@ export class Character {
       g.quaternion.setFromEuler(e1.set(lerp(-.52 + rx * .25 + c * .22, Pt * .28 + rec * .075 + swy * .5 + Math.sin(T * 1.7) * .004, a) - eq * .9 + rl * .22, lerp(.72 + rx * .2 + Math.sin(P) * .12 * rx, swx * .7 + ry * .025, a) + rl * .28, lerp(.1 - B1(6) * .5, 0, a) + rl * -.5 + ry * .03, 'YXZ'));
       v1.copy(pt.g).applyQuaternion(g.quaternion).add(g.position); const Xh = v1.x, Yh = v1.y, Zh = v1.z; v1.copy(pt.f); if (GUNS[id].pellets) v1.z += this.pz || 0; v1.applyQuaternion(g.quaternion).add(g.position); let fx = v1.x, fy = v1.y, fz = v1.z;
       { this.pump = Math.max(0, (this.pump || 0) - dt * 1.9); this.pz = bend(1 - this.pump, .3, .95) * (GUNS[id].pellets ? .1 : .075) * (this.pump > 0 ? 1 : 0); }
-      if (this.fine) { this.gb.position.z = Math.max(GUNS[id].pellets || id === 'horizon' ? this.pz : s.bolt * s.bolt * (small ? .035 : .05), bend(R, .8, .97) * .055); this.gm.position.set(0, 0, 0); this.gm.visible = true; }
+      if (this.fine) { this.gb.position.z = Math.max(GUNS[id].pellets || id === 'horizon' ? this.pz : s.bolt * s.bolt * (small ? .035 : .05), bend(R, .8, .97) * .055); const ex = this.mo?.ext ? 1.28 : 1; this.gm.scale.set(1, ex, 1); this.gm.position.set(0, 0, 0); this.gm.visible = true; }
       if (R > 0) { // hand to magazine, pull it, fetch another, seat it, rack the bolt
         v1.copy(pt.mag).applyQuaternion(g.quaternion).add(g.position); const mx = v1.x - .02, my = v1.y - .05, mz = v1.z, to = (u, x, y, z) => { fx = lerp(fx, x, u); fy = lerp(fy, y, u); fz = lerp(fz, z, u); }; to(smooth(.06, .2, R) * smooth(.8, .72, R), mx, my, mz); to(smooth(.24, .42, R) * smooth(.68, .5, R), -.17, -.2, -.02); const bo = smooth(.74, .82, R) * smooth(1, .95, R); v1.set(-.01, .085, -.1 + bend(R, .82, .96) * .06).applyQuaternion(g.quaternion).add(g.position); to(bo, v1.x, v1.y, v1.z);
         if (this.fine) { const pull = smooth(.22, .42, R) * smooth(.7, .52, R); this.gm.position.y = -pull * .34; this.gm.position.z = pull * .08; if (R > .41 && R < .5) this.gm.visible = false; }
