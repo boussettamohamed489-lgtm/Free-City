@@ -6,6 +6,7 @@ import { SKINS } from './skins.js';
 import { Gait, floor, idle, flip } from './locomotion.js';
 import { extra, gunLow, gunGeo, gunSplit, gunMat, gunPts, GUNS, merge } from './weapons.js';
 // Skinned people. Facing is -z.
+const upR = new THREE.Vector3(), upL = new THREE.Vector3();
 const BN = ['hips', 'spine', 'chest', 'head', 'uaL', 'faL', 'uaR', 'faR', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR'];
 const PAR = { hips: null, spine: 'hips', chest: 'spine', head: 'chest', uaL: 'chest', faL: 'uaL', uaR: 'chest', faR: 'uaR', thL: 'hips', shL: 'thL', ftL: 'shL', thR: 'hips', shR: 'thR', ftR: 'shR' };
 const POS = { hips: [0, .96, 0], spine: [0, 1.08, 0], chest: [0, 1.24, 0], head: [0, 1.53, .005], uaL: [-.205, 1.44, 0], faL: [-.205, 1.15, 0], uaR: [.205, 1.44, 0], faR: [.205, 1.15, 0], thL: [-.095, .93, 0], shL: [-.095, .5, 0], ftL: [-.095, .09, 0], thR: [.095, .93, 0], shR: [.095, .5, 0], ftR: [.095, .09, 0] };
@@ -45,12 +46,23 @@ export class Character {
   split(f, force) { if (f === this.fine && !force) return; this.fine = f; const id = this.gunId; if (!id) return; this.g1.geometry = f ? gunSplit[id].body : gunLow[id]; this.gm.geometry = gunSplit[id].mag; this.gb.geometry = gunSplit[id].bolt; this.gm.visible = this.gb.visible = f; }
   fire(k) { this.k.rec.v += 5.5 + k * 330; this.k.ry.v += (Math.random() - .5) * (3 + k * 220); this.s.bolt = 1; if (GUNS[this.gunId]?.pellets || this.gunId === 'horizon') this.pump = 1; }
   hit(ang, d) { const f = clamp(d / 30, .3, 1.4); this.k.hx.v += -Math.cos(ang) * 7 * f; this.k.hz.v += Math.sin(ang) * 7 * f; this.hitA = ang; }
+  /** Puts both hands back on the weapon after it was moved by the first-person view */
+  hands(id) { const g = this.gun, pt = gunPts[id || 'star'], R = this.reload || 0; if (R > .06) { v1.copy(pt.g).applyQuaternion(g.quaternion).add(g.position); this.arm('R', v1.x, v1.y, v1.z); return; } v1.copy(pt.g).applyQuaternion(g.quaternion).add(g.position); const X = v1.x, Y = v1.y, Z = v1.z; v1.copy(pt.f); if (GUNS[id].pellets) v1.z += this.pz || 0; v1.applyQuaternion(g.quaternion).add(g.position); const x = v1.x, y = v1.y, z = v1.z; this.grips(id, X, Y, Z, x, y, z, 0); }
   muzzle(out) { out.copy(gunPts[this.gunId || 'star'].m); if (this.mo?.sup) out.z -= .17; return out.applyMatrix4(this.gun.matrixWorld); }
   arm(L, tx, ty, tz, out = .75) { // two-bone reach, target in chest space
     const s = L === 'L' ? -1 : 1, S = v1.set(.205 * s, .2, 0), l1 = .29, l2 = .315; v2.set(tx, ty, tz).sub(S); let d = clamp(v2.length(), .1, l1 + l2 - .004); v2.normalize();
     const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); v3.set(s * out, -1, .35); v3.addScaledVector(v2, -v3.dot(v2)).normalize(); v4.copy(v2).multiplyScalar(a).addScaledVector(v3, h);
     const f = v2.multiplyScalar(d).sub(v4).normalize(); q1.setFromUnitVectors(D, v4.normalize()); q2.setFromUnitVectors(D, f); this.b['ua' + L].quaternion.copy(q1); this.b['fa' + L].quaternion.copy(q1.invert().multiply(q2));
   }
+  // Closes a fist round a point of the weapon. The hands are modelled as fists, so the forearm is rolled until the hollow of the fist lines up: up is where the thumb side (or, for a palm underneath, the open side) should face
+  hold(L, x, y, z, out, up, under) {
+    const s = L === 'L' ? -1 : 1, F = this.b['fa' + L].quaternion, A = this.b['ua' + L].quaternion; let ox = 0, oy = 0, oz = 0;
+    for (let i = 0; i < 2; i++) {
+      this.arm(L, x - ox, y - oy, z - oz, out); q2.copy(A).multiply(F); v2.copy(D).applyQuaternion(q2); v3.set(under ? -s : 0, 0, under ? 0 : -1).applyQuaternion(q2); v4.copy(up).addScaledVector(v2, -up.dot(v2)).normalize();
+      const an = Math.atan2(v1.crossVectors(v3, v4).dot(v2), v3.dot(v4)); q2.premultiply(q1.setFromAxisAngle(v2, an)); F.copy(q1.copy(A).invert().multiply(q2)); v1.set(-.05 * s, 0, 0).applyQuaternion(q2); ox = v1.x; oy = v1.y; oz = v1.z;
+    }
+  }
+  grips(id, X, Y, Z, x, y, z, R) { const small = id === 'star', q = this.gun.quaternion; if (!small && !(R > .06)) { upL.set(0, 0, .02).applyQuaternion(q); for (let i = 0; i < 9 && Math.hypot(x + .205, y - .2, z) > .555; i++) { x += upL.x; y += upL.y; z += upL.z; } } upR.set(0, 1, .35).applyQuaternion(q); this.hold('R', X, Y, Z, .75, upR); const th = small || R > .06; if (th) upL.set(.25, 1, .2).applyQuaternion(q); else upL.set(.55, 1, 0).applyQuaternion(q); this.hold('L', x, y, z, .95, upL, !th); }
   // Ankle target in hips space; the knee solves itself and points forward
   leg(L, x, y, z, foot, yaw = 0, world = true, kneeOut = .12) {
     const s = L === 'L' ? -1 : 1, l1 = .43, l2 = .41; v2.set(x - .095 * s, y + .03, z); const d = clamp(v2.length(), .16, l1 + l2 - .003); v2.normalize(); const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); v3.set(s * kneeOut, .02, -1); v3.addScaledVector(v2, -v3.dot(v2)).normalize(); v4.copy(v2).multiplyScalar(a).addScaledVector(v3, h); v2.multiplyScalar(d).sub(v4).normalize(); v4.normalize();
@@ -120,7 +132,7 @@ export class Character {
         v1.copy(pt.mag).applyQuaternion(g.quaternion).add(g.position); const mx = v1.x - .02, my = v1.y - .05, mz = v1.z, to = (u, x, y, z) => { fx = lerp(fx, x, u); fy = lerp(fy, y, u); fz = lerp(fz, z, u); }; to(smooth(.06, .2, R) * smooth(.8, .72, R), mx, my, mz); to(smooth(.24, .42, R) * smooth(.68, .5, R), -.17, -.2, -.02); const bo = smooth(.74, .82, R) * smooth(1, .95, R); v1.set(-.01, .085, -.1 + bend(R, .82, .96) * .06).applyQuaternion(g.quaternion).add(g.position); to(bo, v1.x, v1.y, v1.z);
         if (this.fine) { const pull = smooth(.22, .42, R) * smooth(.7, .52, R); this.gm.position.y = -pull * .34; this.gm.position.z = pull * .08; if (R > .41 && R < .5) this.gm.visible = false; }
       }
-      g.visible = !(hover > .5 || s.sit > .5 || s.climb > .4 || dead); this.arm('R', Xh, Yh, Zh); this.arm('L', fx, fy, fz, .95);
+      g.visible = !(hover > .5 || s.sit > .5 || s.climb > .4 || dead); this.grips(id, Xh, Yh, Zh, fx, fy, fz, R);
     } else {
       const w = 0, pu = Math.sin(s.punch * Math.PI), pl = this.pl ? 1 : 0; this.arm('R', lerp(.27 - run * .07, .1, pu * (1 - pl)), -.33 + run * .24 + c * .1 + Math.max(0, w) * .1 + pu * (pl ? .3 : .5), -.07 - run * .13 - w * lerp(.2, .33, s.run) - pu * (pl ? .1 : .5)); this.arm('L', lerp(-.27 + run * .07, -.1, pu * pl), -.33 + run * .24 + c * .1 + Math.max(0, -w) * .1 + pu * (pl ? .5 : .3), -.07 - run * .13 + w * lerp(.2, .33, s.run) - pu * (pl ? .5 : .1)); b.chest.rotation.y += pu * (pl ? -.45 : .45); const ga = mv * (1 - pu) * (1 - c * .3); if (ga > .02) for (const L of ['L', 'R']) { const ph = L === 'L' ? p : p + .5, u = G.arm('ua', ph, q1), f = G.arm('fa', ph, q2); if (L === 'R') { flip(u); flip(f); } b['ua' + L].quaternion.slerp(u, ga); b['fa' + L].quaternion.slerp(f, ga); }
     }
