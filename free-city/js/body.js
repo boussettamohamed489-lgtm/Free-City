@@ -8,10 +8,14 @@ Object.assign(FIN, { [TYRE]: [.86, 0], [BLK]: [.55, .1], [TRIMB]: [.5, .05], [RI
 const paint = c => { FIN[c] ||= [.21, .42]; return c; }, cyl = (r, l, r2 = r, s = 24) => new THREE.CylinderGeometry(r2, r, l, s).rotateZ(Math.PI / 2), rb = (w, h, d, r = .02) => new THREE.RoundedBoxGeometry(w, h, d, 2, Math.min(r, w * .48, h * .48, d * .48));
 const curve = pts => t => { let i = 0; while (i < pts.length - 2 && t > pts[i + 1][0]) i++; const a = pts[i], b = pts[i + 1], u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), p = pts[i - 1] || a, n = pts[i + 2] || b; return a.map((_, k) => { if (!k) return t; const m0 = i ? (b[k] - p[k]) / (b[0] - p[0]) : (b[k] - a[k]) / (b[0] - a[0]), m1 = pts[i + 2] ? (n[k] - a[k]) / (n[0] - a[0]) : (b[k] - a[k]) / (b[0] - a[0]), h = b[0] - a[0], u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * h * m0 + (-2 * u3 + 3 * u2) * b[k] + (u3 - u2) * h * m1; }); };
 /** Wheel with tyre shoulders and tread, dished rim, spokes, brake disc. The outer face looks towards +x. */
+const BLKW = TRIMB;
 export function wheel(r, w, o = {}) {
   const p = [], R = r * (o.rim || .7), n = o.spokes || 5, c = o.dark ? RIMD : RIM; p.push([new THREE.LatheGeometry([[R, -w * .46], [r * .9, -w * .5], [r * .975, -w * .43], [r, -w * .33], [r, -w * .05], [r * .985, -w * .04], [r * .985, w * .04], [r, w * .05], [r, w * .33], [r * .975, w * .43], [r * .9, w * .5], [R, w * .46]].map(a => new THREE.Vector2(...a)), o.lo ? 16 : 36).rotateZ(-Math.PI / 2), 0, 0, 0, TYRE]);
-  p.push([new THREE.LatheGeometry([[R * .2, -w * .1], [R * .93, -w * .1], [R * .95, w * .3], [R * 1.02, w * .47], [R * .97, w * .49], [R * .9, w * .4]].map(a => new THREE.Vector2(...a)), o.lo ? 16 : 32).rotateZ(-Math.PI / 2), 0, 0, 0, c]); p.push([cyl(R * .7, .02, R * .7, o.lo ? 12 : 24), w * .02, 0, 0, DISC]); p.push([cyl(R * .2, .05, R * .16, 12), w * .33, 0, 0, c]);
-  for (let i = 0; i < n; i++) for (const t of o.solid ? [0] : [-1, 1]) { const g = rb(w * .13, R * .82, R * (o.solid ? .3 : .13), .01); g.translate(0, R * .53, 0); g.rotateX(t * .13); g.rotateZ(-.06); g.rotateX(i / n * 6.2832); p.push([g, w * .33, 0, 0, c]); } return merge(p);
+  const la = (pts, k) => p.push([new THREE.LatheGeometry(pts.map(a => new THREE.Vector2(...a)), o.lo ? 18 : 36).rotateZ(-Math.PI / 2), 0, 0, 0, k]);
+  la([[R * .1, -w * .22], [R * .92, -w * .22], [R * .94, w * .2]], RIMD); la([[R * .93, w * .18], [R * .95, w * .36], [R * 1.03, w * .46], [R * .99, w * .5], [R * .9, w * .4], [R * .89, w * .3]], c); // dark well behind, bright lip in front
+  if (!o.lo) { p.push([cyl(R * .62, .018, R * .62, 28), -w * .04, 0, 0, DISC]); p.push([rb(w * .24, R * .34, R * .5, .015), -w * .02, R * .52, 0, BLKW, .5]); }
+  p.push([cyl(R * .2, w * .16, R * .15, 14), w * .33, 0, 0, c]); if (!o.lo) for (let i = 0; i < 5; i++) p.push([cyl(.009, .02, .009, 6), w * .42, Math.sin(i * 1.2566) * R * .15, Math.cos(i * 1.2566) * R * .15, RIMD]);
+  for (let i = 0; i < n; i++) for (const t of o.solid ? [0] : [-1, 1]) { const g = rb(w * .15, R * .84, R * (o.solid ? Math.min(.24, 1.5 / n) : .1), .008); g.translate(0, R * .52, 0); g.rotateX(t * .16 * Math.min(1, 6 / n)); g.rotateZ(-.1); g.rotateX(i / n * 6.2832); p.push([g, w * .34, 0, 0, c]); } return merge(p).rotateY(Math.PI);
 }
 // ---------------------------------------------------------------- the surface
 class Shape {
