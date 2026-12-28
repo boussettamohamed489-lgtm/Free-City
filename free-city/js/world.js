@@ -37,7 +37,17 @@ function groundMat(tex, std) {
       if(K==0||K==2){ float L=vRd.w,cn=max(1.,floor(L/31.+.5)),sp=L/cn,dv=(fract(vRd.y/sp)-.5)*sp,du=K==0?vRd.z+.7-abs(vRd.x):vRd.x-.7; gE=vec3(1.,.70,.40)*uNight*(1.25/(1.+(dv*dv+du*du)*.07)+.12)*smoothstep(260.,120.,dist); }
       if(K==1) gE=vec3(1.,.74,.48)*uNight*(.16+.5*pow(texture2D(uNoise,vW.xz*.018).r,2.)); if(K==4||K==5||K==7) gE=vec3(1.,.75,.5)*uNight*.3; if(K==6) gE=vec3(.8,.9,1.)*uNight*.4;
       float w=uWet*(K==9||K==3?.5:1.); pud*=smoothstep(.25,.95,w); a*=1.-.38*w; gR=mix(mix(gR,.42,w),.03,pud); gN=vec3(nn.x,0.,nn.y)*(1.-pud)*smoothstep(90.,20.,dist)*.8; if(pud>.05){ vec2 rp=floor(p*3.); float rt=fract(uTime*1.3+fract(sin(dot(rp,vec2(12.9,78.2)))*437.5)); vec2 rc=fract(p*3.)-.5; float rr=length(rc); gN.xz+=normalize(rc+1e-4)*sin((rr-rt*.5)*60.)*exp(-abs(rr-rt*.5)*24.)*(1.-rt)*pud*.35*smoothstep(28.,8.,dist); }
-      diffuseColor.rgb=a; gE*=a*2.1;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <normal_fragment_maps>', std ? 'normal=normalize((viewMatrix*vec4(normalize(normalize(vWn)+gN),0.)).xyz);' : '').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gE;');
+      vec3 gW=vec3(0.);
+      // wet asphalt at night mirrors the street lamps as long streaks and the shop fronts as soft colour
+      if(K==0&&uWet*uNight>.03&&dist<150.){ vec3 V=normalize(vW-cameraPosition); vec2 dv=vec2(dFdx(vRd.y),dFdy(vRd.y)),dx=vec2(dFdx(vRd.x),dFdy(vRd.x)),px=vec2(dFdx(p.x),dFdy(p.x)),pz=vec2(dFdx(p.y),dFdy(p.y)); float X=vRd.x,v=vRd.y,H=vRd.z,L=vRd.w;
+        #define RS(a,b) dot(abs(a-b),vec2(1.))
+        vec2 U=min(RS(dv,px),RS(dv,-px))<min(RS(dv,pz),RS(dv,-pz))?vec2(RS(dv,px)<RS(dv,-px)?1.:-1.,0.):vec2(0.,RS(dv,pz)<RS(dv,-pz)?1.:-1.), A=abs(U.x)>.5?vec2(0.,RS(dx,pz)<RS(dx,-pz)?1.:-1.):vec2(RS(dx,px)<RS(dx,-px)?1.:-1.,0.);
+        vec3 Rf=normalize(vec3(V.x+nn.x*.03,-V.y,V.z+nn.y*.03)); float ry=max(Rf.y,.012),Rx=dot(Rf.xz,A),Ru=dot(Rf.xz,U),s=Rx>0.?1.:-1.;
+        float t=(H+3.6-X*s)/max(abs(Rx),.02),y=t*ry,al=v+t*Ru,ce=al/8.8,id=floor(ce),f=fract(ce),q1=fract(sin(id*12.98+s*4.1+L*.37)*4375.5),bl=.35+y*.18; float in1=step(2.,al)*step(al,L-2.)*exp(-t*.012);
+        gW+=in1*vec3(1.,.78,.5)*.34*step(.25,q1)*smoothstep(0.,bl,y)*(1.-smoothstep(4.-bl,4.2+bl,y)); vec3 hu=.5+.5*cos(6.2832*(q1*3.7+vec3(0.,.33,.67))); gW+=in1*mix(hu*hu,vec3(.5),.25)*.75*step(.45,q1)*smoothstep(3.6-bl,4.6,y)*(1.-smoothstep(5.2,5.8+bl,y))*smoothstep(.12,.25,f)*(1.-smoothstep(.75,.88,f));
+        float cn=max(1.,floor(L/31.+.5)),sp=L/cn,tl=7.2/ry; vec2 rd=vec2(Rx,Ru)/max(length(vec2(Rx,Ru)),.01); for(int i=0;i<2;i++){ float side=i==0?1.:-1.; vec2 hp=vec2(X,v)+vec2(Rx,Ru)*tl; float k=clamp(floor(hp.y/sp),0.,cn-1.); vec2 e=vec2(side*(H-1.2),(k+.5)*sp)-hp; float pe=e.x*rd.y-e.y*rd.x,pa=dot(e,rd),w1=.34+.012*tl,w2=2.5+tl*.45; gW+=vec3(1.,.72,.40)*2.6*exp(-pe*pe/(w1*w1)-pa*pa/(w2*w2)); }
+        gW*=uNight*smoothstep(.05,.8,uWet)*(.05+.95*pow(1.-clamp(-V.y,0.,1.),3.))*(.28+.72*pud)*smoothstep(150.,70.,dist); }
+      diffuseColor.rgb=a; gE=gE*a*2.1+gW;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <normal_fragment_maps>', std ? 'normal=normalize((viewMatrix*vec4(normalize(normalize(vWn)+gN),0.)).xyz);' : '').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gE;');
   }; m.customProgramCacheKey = () => 'ground' + std; return m;
 }
 function plainMat(tex, std, k) { // painted plaster, concrete and metal; k 1 corrugated, 2 roof tiles
