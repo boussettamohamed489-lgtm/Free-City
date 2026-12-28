@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Free City</title>
+<meta name="claude:search" content="Free City: an original open-world life and crime game in 3D that runs in the browser, in Arabic. The player roams a seaside city with a downtown, a beach front, villas, docks, an airfield and hills, on foot, by car, motorbike, boat or helicopter. Story missions, taxi and delivery jobs, races, shops, homes, realistic weapons, police with a five-star wanted level, day and night, and rain. Works with keyboard and mouse or two thumbs on a phone in landscape. مدينة مفتوحة، لعبة حياة، عالم مفتوح.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+<canvas id="gl"></canvas>
+<div id="fx"><i id="hurt"></i><i id="scope"></i></div>
+
+<div id="hud" hidden>
+  <div id="mapbox"><canvas id="mini" width="220" height="220" aria-label="الخريطة المصغرة"></canvas><div id="bars"><i id="bHp"></i><i id="bAr"></i><i id="bEn"></i></div></div>
+  <div id="stat"><div id="stars" role="img" aria-label="مستوى المطاردة"></div><div id="cash" dir="ltr">$0</div><div id="clock"></div><button id="gunB" aria-label="الأسلحة"><canvas id="gunC" width="240" height="96"></canvas><span id="ammo" dir="ltr"></span></button></div>
+  <div id="goal"></div><div id="timer" dir="ltr"></div><div id="zone"></div><div id="veh"></div><div id="cuff"><i></i></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="mark"></div>
+  <div id="talk"><b></b><span></span></div><div id="toast" role="status"></div><button id="use"></button>
+  <div id="speed" dir="ltr"><b>0</b><span>km/h</span></div><div id="bossbar"><b></b><i><s></s></i></div>
+</div>
+
+<div id="pad" hidden>
+  <div id="stick"><i></i></div><div id="look"></div>
+  <div class="foot">
+    <button data-k="fire" id="kFire"><svg viewBox="0 0 24 24"><path d="M3 9h12l3-1v2h3v3h-9l-2 1H8l-1 5H4l1-6H3z"/></svg></button><button data-k="fire" id="kFireL"><svg viewBox="0 0 24 24"><path d="M3 9h12l3-1v2h3v3h-9l-2 1H8l-1 5H4l1-6H3z"/></svg></button>
+    <button data-k="aim" id="kAim"><svg viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="2.2" fill="none"/><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+    <button data-k="jump" id="kJump"><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v4H9v-4H4zM8 18h8v3H8z"/></svg></button><button data-k="crouch" id="kCrouch"><svg viewBox="0 0 24 24"><path d="M12 21l-8-9h5V8h6v4h5zM8 3h8v3H8z"/></svg></button>
+    <button data-k="reload" id="kReload"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 0 7 7h-2.500a4.500 4.500 0 1 1-4.500-4.500V11l6-4.800L12 1.500z"/></svg></button><button data-k="nade" id="kNade"><svg viewBox="0 0 24 24"><circle cx="11" cy="14.500" r="6.500"/><path d="M9 4h5v4H9zM14 5h4l2 4-1.500 1L16.500 7H14z"/></svg></button>
+  </div>
+  <div class="drive" hidden>
+    <button data-k="gas" id="kGas"><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg></button><button data-k="brake" id="kBrake"><svg viewBox="0 0 24 24"><path d="M12 21l-8-9h5V3h6v9h5z"/></svg></button>
+    <button data-k="left" id="kLeft"><svg viewBox="0 0 24 24"><path d="M4 12l10-8v16z"/></svg></button><button data-k="right" id="kRight"><svg viewBox="0 0 24 24"><path d="M20 12L10 4v16z"/></svg></button>
+    <button data-k="hand" id="kHand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 7h4a3 3 0 0 1 0 6h-1.500v4H10z"/></svg></button><button data-k="horn" id="kHorn"><svg viewBox="0 0 24 24"><path d="M3 10h4l9-5v14l-9-5H3zM18 8c2 2 2 6 0 8" stroke="currentColor" stroke-width="1.500"/></svg></button><button data-k="fire" id="kFireC"><svg viewBox="0 0 24 24"><path d="M3 9h12l3-1v2h3v3h-9l-2 1H8l-1 5H4l1-6H3z"/></svg></button>
+  </div>
+  <button data-k="car" id="kCar"><svg viewBox="0 0 24 24"><path d="M5 11l2-5h10l2 5 2 1v6h-3v-2H6v2H3v-6zm2.500-.500h9L15.500 7.500h-7z"/></svg></button>
+  <button data-k="cam" id="kCam"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.500" fill="#0009"/></svg></button><button data-k="radio" id="kRadio"><svg viewBox="0 0 24 24"><path d="M9 4l11-2v13a3 3 0 1 1-2-2.800V6l-7 1.300V18a3 3 0 1 1-2-2.800z"/></svg></button>
+</div>
+<button id="phoneB" aria-label="الهاتف" hidden><svg viewBox="0 0 24 24"><rect x="6" y="1.500" width="12" height="21" rx="2.500"/><rect x="7.600" y="4" width="8.800" height="14" fill="#1b2b34"/></svg></button>
+
+<div id="wheel" class="over" hidden></div>
+<div id="phone" hidden><div id="ph"><header><span id="phT"></span><span>Free City 5G</span></header><div id="phB"></div><button id="phX">رجوع</button></div></div>
+<div id="big" class="over" hidden><canvas id="bigC"></canvas><div id="bigL"></div><button class="x" aria-label="إغلاق">إغلاق</button></div>
+<div id="sheet" class="over" hidden><section><h2></h2><p></p><div id="list"></div><button class="x">خروج</button></section></div>
+<div id="card" hidden><h1></h1><p></p></div>
+<div id="black"></div>
+
+<div id="boot"><div id="sun"></div><svg id="sky" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><h1 dir="ltr">Free City</h1><p id="bootS">مدينة كاملة بين يديك</p><div id="bar"><i></i></div>
+  <div id="menu" hidden><button id="go">ابدأ اللعب</button><button id="new" class="q">لعبة جديدة</button><label>الجودة<select id="qual"><option value="auto">تلقائية</option><option value="low">خفيفة</option><option value="mid">متوسطة</option><option value="high">عالية</option><option value="ultra">فائقة</option></select></label></div>
+  <small>لعبة أصلية مستقلة. Fighters and motion: Microsoft Rocketbox (MIT). Cars: Car Concept (Eric Chadwick, Darmstadt Graphics Group) and Concept Sport Car (KTKR), CC BY 4.0. Trees: ez-tree (MIT). Surfaces: ambientCG, Poly Haven (CC0). three.js (MIT). FluidR3 (MIT).</small></div>
+<div id="turn"><p>أدر الهاتف أفقيًا للعب</p></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
