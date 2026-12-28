@@ -17,6 +17,12 @@ export class Driver {
   constructor(car, mode = 'cruise') { this.c = car; this.mode = mode; this.path = []; this.v = 10 + Math.random() * 3.5; this.stuck = 0; this.back = 0; this.wait = 0; this.t = Math.random(); this.seen = 0; car.ai = this; this.skill = 1; }
   /** Start on a lane, u of the way along */
   onLane(l, u = .3) { this.ln = l; this.path = [[lerp(l.ax, l.bx, u), lerp(l.az, l.bz, u)], [l.bx, l.bz, 1]]; }
+  /** Merge into the nearest lane (after a race or a chase); false when there is no street near */
+  join() {
+    const p = this.c.pos, f = (A, v) => { let b = 0; A.forEach((r, i) => { if (Math.abs(r.c - v) < Math.abs(A[b].c - v)) b = i; }); return b; }, i = f(XR, p.x), j = f(ZR, p.z), yaw = this.c.yaw; if (Math.min(Math.abs(XR[i].c - p.x), Math.abs(ZR[j].c - p.z)) > 25 || Math.hypot(XR[i].c - p.x, ZR[j].c - p.z) > 160) return false; let best = null, bs = -9;
+    for (let d = 0; d < 4; d++) { const [x, z] = DIR[d]; if (!hasNode(i + x, j + z)) continue; const l = lane(i, j, d, 0), s = -Math.sin(yaw) * x - Math.cos(yaw) * z; if (s > bs) { bs = s; best = l; } }
+    if (!best) return false; this.ln = best; this.path = [[lerp(best.ax, best.bx, .2), lerp(best.az, best.bz, .2)], [best.bx, best.bz, 1]]; this.done = false; return true;
+  }
   next() { // from the end of this lane into another one
     const l = this.ln; if (!l) return; const o = []; for (const q of [0, 1, 3]) { const d = (l.d + q) % 4, [x, z] = DIR[d]; if (hasNode(l.i + x, l.j + z)) o.push(d, ...(q === 0 ? [d] : [])); } const d = o.length ? pick(o) : (l.d + 2) % 4, n = lanesOf(l.i, l.j, d), turn = (d - l.d + 4) % 4, k = lane(l.i, l.j, d, turn === 1 ? n - 1 : turn === 3 ? 0 : Math.min(l.l, n - 1)), a = DIR[l.d], b = DIR[d];
     if (turn === 0) this.path.push([k.ax, k.az]); else { const cx = a[0] ? k.ax : l.bx, cz = a[0] ? l.bz : k.az; for (let i = 1; i <= 6; i++) { const t = i / 6, u = 1 - t; this.path.push([u * u * l.bx + 2 * u * t * cx + t * t * k.ax, u * u * l.bz + 2 * u * t * cz + t * t * k.az, 0, turn === 2 ? 4 : 6.5]); } } this.path.push([k.bx, k.bz, 1]); this.ln = k; this.gate = [l.i, l.j, l.d % 2, l.bx, l.bz];
@@ -29,7 +35,7 @@ export class Driver {
     const c = this.c, p = c.pos; if (c.hp <= 0 || !c.drv || c.drv.dead) return null; this.t -= dt; const sp = Math.abs(c.sp);
     if (this.mode === 'stop') { ctl.th = c.sp > .5 ? -1 : 0; ctl.st = 0; ctl.hb = true; return ctl; }
     let tx, tz, want = this.v;
-    if (this.mode === 'cruise' || this.mode === 'panic') { const P = this.path; if (P.length < 4) this.next(); while (P.length > 2 && (P[0][0] - p.x) ** 2 + (P[0][1] - p.z) ** 2 < (P[0][2] ? 9 : 16)) P.shift(); // look a little way down the path
+    if (this.mode === 'cruise' || this.mode === 'panic') { if (!this.ln && this.path.length < 2 && !this.join()) { ctl.th = sp > 1 ? -.6 : 0; ctl.st = 0; ctl.hb = sp < 2; this.done = true; return ctl; } const P = this.path; if (P.length < 4) this.next(); while (P.length > 2 && (P[0][0] - p.x) ** 2 + (P[0][1] - p.z) ** 2 < (P[0][2] ? 9 : 16)) P.shift(); // look a little way down the path
       const LA = 4 + sp * .45; let q = P[0], r = Math.hypot(q[0] - p.x, q[1] - p.z), i = 0; while (r < LA && i < P.length - 1) { i++; const s = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (r + s >= LA) { const t = (LA - r) / s; q = [lerp(P[i - 1][0], P[i][0], t), lerp(P[i - 1][1], P[i][1], t)]; break; } r += s; q = P[i]; } if (i === 0 && r > LA) { const e = this.from ||= [p.x, p.z]; } tx = q[0]; tz = q[1];
       if (i === 0 && P[0][2] && this.ln) { const l = this.lnNow || this.ln, dx = P[0][0] - p.x, dz = P[0][1] - p.z, L = Math.hypot(dx, dz); const [ax, az] = Math.abs(dx) > Math.abs(dz) ? [Math.sign(dx), 0] : [0, Math.sign(dz)]; if (L > LA) { tx = ax ? p.x + ax * LA : P[0][0]; tz = az ? p.z + az * LA : P[0][1]; } }
       for (const s of P.slice(0, 5)) if (s[3] && Math.hypot(s[0] - p.x, s[1] - p.z) < 6 + sp * 1.1) want = Math.min(want, s[3]);
