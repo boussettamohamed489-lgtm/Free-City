@@ -1,0 +1,2 @@
+min=17
+url=https://github.com/boussettamohamed489-lgtm/Free-City/raw/main/fire-city.apk
