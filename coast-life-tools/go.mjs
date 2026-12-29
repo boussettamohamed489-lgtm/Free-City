@@ -1,0 +1,5 @@
+import { convert } from './hero.mjs'; import fs from 'fs';
+const [av, id, face, hx, hy] = process.argv.slice(2), b = fs.readFileSync(`${id}_b.rgb`), at = (u, v) => { const x = Math.min(511, Math.max(0, u * 512 | 0)), y = Math.min(511, Math.max(0, (1 - v) * 512 | 0)), i = (y * 512 + x) * 3; return [b[i], b[i + 1], b[i + 2]]; };
+const px = (x, y) => { const t = [0, 0, 0]; for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) { const q = ((y + j) * 512 + x + i) * 3; for (let c = 0; c < 3; c++) t[c] += b[q + c] / 169; } return t; }, h = px(+hx, +hy), L = c => c[0] * .3 + c[1] * .59 + c[2] * .11, lh = L(h);
+const skin = u => { const c = at(...u), l = L(c); if (l < lh * .55 || l > lh * 1.45) return false; const s = c[0] + c[1] + c[2], t = h[0] + h[1] + h[2]; return Math.hypot(c[0] / s - h[0] / t, c[1] / s - h[1] / t) < .035; };
+console.log(id, 'hand', h.map(Math.round), convert(av, id, { skin, face: JSON.parse(face), hand: h.map(Math.round) }, `/home/user/Free-City/coast-life/heroes/${id}.js`));
