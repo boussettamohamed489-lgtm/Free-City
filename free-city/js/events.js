@@ -4,6 +4,7 @@ import { G } from './person.js';
 import { makeCar, dropCar, Driver } from './traffic.js';
 import { play } from './audio.js';
 import { COP } from './npc.js';
+import { PLACES } from './map.js';
 const D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export class Events {
   constructor(game, drop) { this.g = game; this.drop = drop; this.e = null; this.t = 55; this.last = ''; this.marks = []; }
@@ -12,7 +13,7 @@ export class Events {
     const m = G.me, e = this.e; this.marks.length = 0;
     if (e) { e.t += dt; if (m.dead || G.mis.m) return this.end(); e.step(dt, m); if (this.e) for (const o of e.at()) this.marks.push({ x: o[0].x, z: o[0].z, k: o[1], far: 1, s: 8 }); return; }
     if (G.mis.m || G.police.stars || m.dead || m.swim || m.car && (m.car.T.heli || m.car.T.boat)) return;
-    if ((this.t -= dt) > 0) return; const k = pick(['thief', 'chase', 'van'].filter(q => q !== this.last)); this.t = 12; this[k](m, traffic, fx, fz);
+    if ((this.t -= dt) > 0) return; const k = pick(['thief', 'chase', 'van', 'shoot', 'lift'].filter(q => q !== this.last)); this.t = 12; this[k](m, traffic, fx, fz);
     if (this.e) { this.last = k; this.t = 95 + Math.random() * 90; play.ring?.(); }
   }
   end() { const e = this.e; this.e = null; this.marks.length = 0; e?.clean(); }
@@ -74,5 +75,29 @@ export class Events {
       } else if (D(c.pos, m.pos) > 280 || e.t > 130) this.end();
     } };
     this.say('كريم', 'شاحنة نقود تمرّ قربك الآن. القرار لك، والشرطة أيضًا قريبة.', 5.5);
+  }
+  /** Robbers behind their cars, police behind theirs. Step in, or keep your head down */
+  shoot(m) {
+    let k = null; for (let i = 0; i < 20 && !k; i++) { const q = G.mis.kerb(48, 85), f = (q[0] - m.pos.x) * G.view.fx + (q[1] - m.pos.z) * G.view.fz; if (f > 20 || i > 13) k = q; } if (!k) return;
+    const [x, z, sx, sz] = k, L = Math.hypot(x - sx, z - sz) || 1, nx = (x - sx) / L, nz = (z - sz) / L, tx = -nz, tz = nx, at = (t, n) => [x + tx * t + nx * n, z + tz * t + nz * n], face = Math.atan2(-tx, -tz), cars = [], bad = [], cops = [], mk = (type, t, n, a) => { const [X, Z] = at(t, n); for (const c of [...G.cars]) if (c !== m.car && !c.keep && Math.hypot(c.pos.x - X, c.pos.z - Z) < 7) dropCar(c); const c = makeCar(type, X, Z, a); c.keep = true; cars.push(c); return c; };
+    mk('van', 0, 1.6, face); mk('sedan', 6.5, 2.2, face + .9); mk('police', -21, 2.4, face + 1.15); mk('police', -23, 7.6, face + 1.9);
+    for (const [t, n, g] of [[3.5, .4, 'whirl'], [8.8, 1, 'noon'], [4, 3.6, 'thunder']]) { const p = G.npc.gang(...at(t, n), g, { keep: true, fixed: true, thief: true }); p.hp = p.max = 130; bad.push(p); }
+    for (const [t, n] of [[-24.5, 1], [-25.5, 5], [-26, 9]]) { const p = G.npc.make(COP, ...at(t, n), 0, 'cop'); p.keep = p.fixed = true; G.npc.arm(p, 'star', .06); p.hp = p.max = 150; cops.push(p); } let nx1 = 0;
+    const live = l => l.filter(p => !p.dead && !p.gone), aim = () => { for (const [A, B] of [[bad, cops], [cops, bad]]) { const b = live(B); for (const p of live(A)) if (!p.foe || p.foe.dead || p.foe.gone || p.foe !== m && Math.random() < .15) p.foe = b.length ? b.reduce((u, v) => D(u.pos, p.pos) < D(v.pos, p.pos) ? u : v) : null; } };
+    const e = this.e = { k: 'shoot', a: cars[0], t: 0, at: () => [...live(bad).map(p => [p.pos, 'foe']), ...live(cops).map(p => [p.pos, 'cop1'])], clean: () => { for (const c of cars) { c.siren = false; if (c.fl) c.fl.forEach(l => l.visible = false); c.keep = false; } for (const p of [...bad, ...cops]) { p.keep = p.fixed = false; p.foe = p.foe === m ? m : null; } }, step: dt => {
+      const f = Math.floor(G.time * 7) % 2; for (const c of cars) if (c.fl && c.hp > 0) { c.siren = true; c.fl[0].visible = !f; c.fl[1].visible = !!f; } if ((nx1 -= dt) < 0) { nx1 = .5; aim(); }
+      if (!live(bad).length) { if (e.hit || D(cars[0].pos, m.pos) < 45) { if (!G.police.stars || e.hit) G.police.set(0); this.say('الشرطة', e.hit ? 'تصويب جيد أيها المواطن! المدينة مدينة لك.' : 'انتهى الأمر. ابتعد عن المكان من فضلك.', 5); if (e.hit) return this.win(700, 'مكافأة الشرطة'); } return this.end(); }
+      if (bad.some(p => p.last === m)) e.hit = 1; if (!live(cops).length) { G.hud.toast('هرب اللصوص'); for (const p of live(bad)) p.foe = null; return this.end(); } if (D(cars[0].pos, m.pos) > 170 || e.t > 110) this.end();
+    } }; aim(); this.say('لاسلكي الشرطة', 'إطلاق نار في الشارع! لصوص مسلحون محاصرون، نحتاج إلى دعم.', 5.5);
+  }
+  /** A stranger in a hurry, thumb out */
+  lift(m) {
+    if (!m.car || m.car.T.moto || m.car.T.heli || m.car.T.boat) return; const b = G.mis.kerb(60, 130), [id, why, thanks] = pick([['hosp', 'زوجتي تلد الآن! أرجوك، إلى المستشفى!', 'لن أنسى لك هذا! سأسمّيه على اسمك.'], ['bank', 'البنك يغلق بعد قليل، أرجوك أسرع!', 'وصلت في آخر دقيقة. تفضّل.'], ['gym', 'مباراتي تبدأ الآن وأنا هنا!', 'سأفوز اليوم، أعدك!']]), to = PLACES.find(p => p.id === id); if (Math.hypot(to.x - b[0], to.z - b[1]) < 150) return;
+    const p = G.npc.make({ m: pick(['bota', 'botb', 'botd']), tint: 0xffffff }, b[2], b[3], 0, 'fare'); p.keep = p.fixed = true; p.dance = 'wave'; p.ai = (p, dt) => { p.yaw += wrapA(Math.atan2(-(m.pos.x - p.pos.x), -(m.pos.z - p.pos.z)) - p.yaw) * Math.min(1, dt * 4); p.move(dt, 0, 0); }; let left = 0, inn = false;
+    const e = this.e = { k: 'lift', a: p, t: 0, at: () => [inn ? [to, 'goal'] : [p.pos, 'goal']], clean: () => { G.hud.txt('timer', ''); if (p.car) G.leave(p); p.dance = null; if (!p.dead) this.let(p); }, step: dt => {
+      if (p.dead) return this.end(); const c = m.car; if (!inn) { if (c && D(c.pos, p.pos) < 7.5 && Math.abs(c.sp) < 1.5 && c.T.cam && !c.T.moto) { inn = true; p.dance = null; p.ai = null; G.enter(p, c, true); left = 25 + Math.hypot(to.x - c.pos.x, to.z - c.pos.z) / 7.5; e.car = c; play.door(); this.say('الراكب', why, 4.5); this.g.setWay(to.x, to.z); } else if (e.t > 70 || D(p.pos, m.pos) > 240) this.end(); return; }
+      left -= dt; G.hud.txt('timer', Math.floor(Math.max(0, left) / 60) + ':' + String(Math.floor(Math.max(0, left) % 60)).padStart(2, '0')); if (e.car.hp <= 0 || !p.car) return this.end(); if (left < 0) { this.say('الراكب', 'فات الأوان. أنزلني هنا.', 3.5); return this.end(); }
+      if (Math.hypot(to.x - e.car.pos.x, to.z - e.car.pos.z) < 16 && Math.abs(e.car.sp) < 2) { this.say('الراكب', thanks, 4.5); this.win(180 + Math.round(left) * 6, 'أجرة سخية'); }
+    } }; this.say('شخص على الرصيف', 'توقف! توقف من فضلك!', 4);
   }
 }
