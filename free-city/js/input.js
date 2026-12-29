@@ -2,7 +2,7 @@
 import { clamp } from './util.js';
 const $ = i => document.getElementById(i);
 export const I = { x: 0, y: 0, dx: 0, dy: 0, touch: false, down: new Set(), hit: new Set(), locked: false, free: true, sens: 1, invert: false, zoom: 1 };
-const KEYS = { Space: 'jump', KeyR: 'reload', KeyC: 'crouch', ControlLeft: 'crouch', KeyF: 'car', KeyE: 'use', KeyG: 'nade', KeyV: 'cam', KeyH: 'horn', KeyQ: 'radio', Tab: 'wheel', KeyM: 'map', KeyP: 'phone', ArrowUp: 'phone', Escape: 'esc', ShiftLeft: 'sprint', KeyB: 'switch', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Digit6: 'g5' }, held = new Set();
+const KEYS = { Space: 'jump', KeyR: 'reload', KeyC: 'crouch', ControlLeft: 'crouch', KeyF: 'car', KeyE: 'use', KeyG: 'nade', KeyV: 'cam', KeyH: 'horn', KeyQ: 'radio', KeyX: 'shoulder', Tab: 'wheel', KeyM: 'map', KeyP: 'phone', ArrowUp: 'phone', Escape: 'esc', ShiftLeft: 'sprint', KeyB: 'switch', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', Digit5: 'g4', Digit6: 'g5' }, held = new Set();
 const press = k => { if (!I.down.has(k)) I.hit.add(k); I.down.add(k); }, lift = k => I.down.delete(k);
 export function initInput(canvas, canLock) {
   addEventListener('keydown', e => { if (e.repeat || /INPUT|SELECT/.test(e.target.tagName)) return; held.add(e.code); const k = KEYS[e.code]; if (k) { press(k); if (I.free || k === 'wheel') e.preventDefault(); } }); addEventListener('keyup', e => { held.delete(e.code); const k = KEYS[e.code]; if (k) lift(k); }); addEventListener('blur', () => { held.clear(); I.down.clear(); });

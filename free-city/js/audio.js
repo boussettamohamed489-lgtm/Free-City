@@ -32,6 +32,7 @@ export const play = {
   tick() { if (ac) burst(sfx, ac.currentTime, 2600, .02, .28, 'bandpass', 5); },
   prize(r = 1) { if (!ac) return; const t = ac.currentTime; [392, 523, 659, 784, 1047].slice(0, 2 + r).forEach((f, i) => tone(sfx, t + i * .09, f, f, .5, .16, 'triangle')); },
   door() { if (!ac) return; const t = ac.currentTime; burst(sfx, t, 420, .09, .5, 'lowpass', 1, 160); burst(sfx, t + .01, 1900, .04, .15, 'bandpass', 2); },
+  breath(inn) { if (!ac) return; const t = ac.currentTime; burst(sfx, t, inn ? 900 : 620, inn ? .28 : .5, .16, 'bandpass', 1.1, inn ? 1500 : 380); },
   whiz(pan) { if (!ac) return; const t = ac.currentTime, p = ac.createStereoPanner(); p.pan.value = pan; p.connect(sfx); burst(p, t, 5200, .11, .42, 'bandpass', 2.4, 900); burst(p, t, 7000, .02, .3, 'highpass'); },
   chute() { if (!ac) return; const t = ac.currentTime; burst(sfx, t, 300, .5, .9, 'lowpass', .7, 1800); burst(sfx, t + .3, 900, .35, .6, 'lowpass', .7, 160); tone(sfx, t + .32, 95, 38, .4, .6); },
   casing() { if (!ac) return; const t = ac.currentTime; tone(sfx, t, 3400 + Math.random() * 900, 2900, .05, .03, 'triangle'); },
