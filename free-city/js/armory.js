@@ -37,7 +37,7 @@ export function open(shop, id) {
     const [n, p] = shop.ammo[g.ammo]; row('ذخيرة', `معك ${m.ammo[g.ammo] || 0}  ·  +${n} طلقة`, money(p), (m.ammo[g.ammo] || 0) >= AMMO[g.ammo].max * 3, () => { if (shop.pay(p)) { m.give(id, n); again(); } });
     const set = o => { m.mods[id] = { ...m.mods[id], ...o }; m.refit(); again(); };
     for (const k in MODS) { const q = MODS[k]; if (q.no.includes(id)) continue; const has = mo[k] !== undefined; row(q.n, q.d, has ? (mo[k] ? 'مركّب' : 'ركّبه') : money(q.p), false, () => { if (has) { play.reload(.5); set({ [k]: mo[k] ? 0 : 1 }); } else if (shop.pay(q.p)) { play.reload(.5); set({ [k]: 1 }); } }); }
-    for (const k in FINISH) { const [n, p] = FINISH[k], has = k === 'base' || (mo.own || []).includes(k), on = (mo.skin || 'base') === k; row('طلاء ' + n, '', on ? 'مستعمل' : has ? 'استعمله' : money(p), on, () => { if (has || shop.pay(p)) set({ skin: k, own: [...new Set([...(mo.own || []), k])] }); }); }
+    for (const k in FINISH) { const [n, p] = FINISH[k], has = k === 'base' || k === 'gold' && shop.gold || (mo.own || []).includes(k), on = (mo.skin || 'base') === k; row('طلاء ' + n, '', on ? 'مستعمل' : has ? 'استعمله' : money(p), on, () => { if (has || shop.pay(p)) set({ skin: k, own: [...new Set([...(mo.own || []), k])] }); }); }
   }
   B.scrollTop = was === id ? top : 0;
 }

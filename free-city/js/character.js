@@ -53,6 +53,12 @@ export class Character {
   /** Puts both hands back on the weapon after it was moved by the first-person view */
   hands(id) { const g = this.gun, pt = gunPts[id || 'star'], R = this.reload || 0; if (R > .06) { v1.copy(pt.g).applyQuaternion(g.quaternion).add(g.position); const X = v1.x, Y = v1.y, Z = v1.z; v1.copy(pt.mag).applyQuaternion(g.quaternion).add(g.position); const q = smooth(.2, .4, R) * smooth(.68, .52, R), b = smooth(.74, .82, R); let x = v1.x - .02, y = v1.y - .05 - q * .3, z = v1.z + q * .1; if (b > 0) { v1.set(.01, .085, -.1 + Math.sin(clamp((R - .82) / .14, 0, 1) * Math.PI) * .06).applyQuaternion(g.quaternion).add(g.position); x = lerp(x, v1.x, b); y = lerp(y, v1.y, b); z = lerp(z, v1.z, b); } this.grips(id, X, Y, Z, x, y, z, R); return; } v1.copy(pt.g).applyQuaternion(g.quaternion).add(g.position); const X = v1.x, Y = v1.y, Z = v1.z; v1.copy(pt.f); if (GUNS[id].pellets) v1.z += this.pz || 0; v1.applyQuaternion(g.quaternion).add(g.position); const x = v1.x, y = v1.y, z = v1.z; this.grips(id, X, Y, Z, x, y, z, 0); }
   muzzle(out) { out.copy(gunPts[this.gunId || 'star'].m); if (this.mo?.sup) out.z -= .17; return out.applyMatrix4(this.gun.matrixWorld); }
+  /** On a sun lounger, face up, back raised. The root faces the feet. */
+  lounge(k, T) {
+    const b = this.b, up = .92, br = Math.sin(T * 1.5) * .012, n = k % 3; b.hips.position.set(0, .475, 0); b.hips.rotation.set(1.42, 0, 0); b.spine.rotation.set(-(1.42 - up) * .55, 0, 0); b.chest.rotation.set(-(1.42 - up) * .45 + br, 0, 0); b.head.rotation.set(n === 1 ? -.5 : -.15, n === 2 ? .5 : Math.sin(T * .2) * .25, 0);
+    for (const L of ['L', 'R']) { const bent = n === 0 ? L === 'L' : n === 1, s = L === 'L' ? 1 : -1; b['th' + L].rotation.set(bent ? .78 : -.02, 0, s * -.05); b['sh' + L].rotation.set(bent ? -1.72 : -.05, 0, 0); b['ft' + L].rotation.set(bent ? .1 : -.25, 0, 0); }
+    if (n === 0) { this.arm('R', .2, .38, .12, 1.2); this.arm('L', -.2, .38, .12, 1.2); } else if (n === 1) { this.arm('R', .07, .1, -.34, .8); this.arm('L', -.07, .1, -.34, .8); } else { this.arm('R', .27, -.32, .06, .6); this.arm('L', -.1, -.12, -.17, .7); }
+  }
   /** The bat rests on the shoulder; a blow winds up behind the right ear and carries through to the left */
   swingBat(u, mv, run, P) {
     if (!this.club) { this.club = new THREE.Mesh(propGeo.bat, gunMat); this.club.castShadow = true; this.b.chest.add(this.club); }
@@ -156,6 +162,7 @@ export class Character {
     if (s.swim > .02 && !dead) this.swimPose(dt, o, sp);
     if (o.roll > 0 && !dead) this.tumble(o.roll, o.thrown);
     s.dance = damp(s.dance || 0, o.dance && !dead ? 1 : 0, 9, dt); if (o.dance) this.dk = o.dance; if (s.dance > .01 && this.dk && !dead) { dancePose(b, this.dk, this.dt = o.dance ? (this.dt || 0) + dt : this.dt, s.dance); this.gun.visible = false; } else this.dt = 0;
+    if (o.lie && !dead) this.lounge(o.lie, T);
     if (dead) this.fallDown(dt, o); else { this.die = null; s.dead = 0; }
   }
   // Touch-down: the knees give, one roll over the shoulder, flat on the front, then hands, knee, and up. u runs 0..1.

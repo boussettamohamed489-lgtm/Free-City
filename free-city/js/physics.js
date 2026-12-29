@@ -16,13 +16,13 @@ export function near(x, z, r, fn) {
 }
 export function groundAt(x, z, y, r = .2, step = .55) {
   let g = heightAt(x, z);
-  near(x, z, r, b => { if (b.y1 > g && b.y1 <= y + step && x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) g = b.y1; });
+  near(x, z, r, b => { const t = b.sl ? b.sl(x, z) : b.y1; if (t > g && t <= y + step && x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) g = t; });
   return g;
 }
 export function collide(p, r, h, step = .5) {
   let hit = false;
   near(p.x, p.z, r, b => {
-    if (b.y1 <= p.y + step || b.y0 >= p.y + h) return;
+    if ((b.sl ? b.sl(clamp(p.x, b.x0, b.x1), clamp(p.z, b.z0, b.z1)) : b.y1) <= p.y + step || b.y0 >= p.y + h) return;
     const cx = clamp(p.x, b.x0, b.x1), cz = clamp(p.z, b.z0, b.z1); let dx = p.x - cx, dz = p.z - cz; const d2 = dx * dx + dz * dz;
     if (d2 >= r * r) return; hit = true;
     if (d2 > 1e-8) { const d = Math.sqrt(d2); p.x = cx + dx / d * r; p.z = cz + dz / d * r; }
@@ -44,7 +44,8 @@ export function raycast(ox, oy, oz, dx, dy, dz, max) {
       if (seen[id] === stamp) continue; seen[id] = stamp; const b = B[id]; if (b.off) continue;
       const ax = (b.x0 - ox) * ix, bx = (b.x1 - ox) * ix, ay = (b.y0 - oy) * iy, by = (b.y1 - oy) * iy, az = (b.z0 - oz) * iz, bz = (b.z1 - oz) * iz;
       const nX = Math.min(ax, bx), nY = Math.min(ay, by), nZ = Math.min(az, bz), n = Math.max(nX, nY, nZ), f = Math.min(Math.max(ax, bx), Math.max(ay, by), Math.max(az, bz));
-      if (n > f || n < 0 || n >= best) continue;
+      if (n > f || n < 0 && !b.sl || n >= best) continue;
+      if (b.sl) { const a = Math.max(0, n), e = Math.min(f, best); let q = -1; for (let k = 0; k <= 10; k++) { const s = a + (e - a) * k / 10; if (oy + dy * s < b.sl(ox + dx * s, oz + dz * s)) { q = s; break; } } if (q < 0) continue; best = q; kind = b.tag; nx = nz = 0; ny = 1; continue; }
       best = n; kind = b.tag || 'stone'; nx = ny = nz = 0; if (n === nX) nx = -si; else if (n === nY) ny = dy > 0 ? -1 : 1; else nz = -sj;
     }
     if (tx < tz) { t = tx; tx += ddx; i += si; } else { t = tz; tz += ddz; j += sj; }

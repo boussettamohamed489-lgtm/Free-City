@@ -51,6 +51,7 @@ export const play = {
   click(f = 1800, d = 0) { if (!ac) return; burst(sfx, ac.currentTime + d, f, .035, .3, 'bandpass', 3); },
   empty() { if (ac && !strike('empty', sfx, 0, .6)) this.click(900); },
   reload(len) { if (!ac) return; if (strike('magout', sfx, len * .14, .6)) { strike('magin', sfx, len * .5, .75); strike('rack', sfx, len * .82, .7); return; } this.click(1500); this.click(1000, len * .4); this.click(1300, len * .7); this.click(2300, len * .92); },
+  shine(k = 1, up = 1) { if (!ac) return; const t = ac.currentTime; [2093, 2637, 3136].forEach((f, i) => tone(sfx, t + i * .07, f * up, f * up, .35, .035 * k, 'sine')); },
   pick() { if (!ac) return; const t = ac.currentTime; tone(sfx, t, 520, 760, .09, .13, 'triangle'); burst(sfx, t, 2600, .05, .12, 'bandpass', 2); },
   heal() { if (!ac) return; const t = ac.currentTime;[392, 494, 587].forEach((f, i) => tone(sfx, t + i * .08, f, f, .28, .1)); },
   skill() { if (!ac) return; const t = ac.currentTime; burst(sfx, t, 500, .5, .4, 'bandpass', 1.2, 3200); tone(sfx, t, 220, 660, .35, .16, 'triangle'); },
