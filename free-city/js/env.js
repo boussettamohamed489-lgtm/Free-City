@@ -44,9 +44,10 @@ export class Env {
     const W = WX[this.wx]; for (const k of ['cl', 'wet', 'fog', 'rain', 'dim']) this.w[k] = damp(this.w[k], W[k], k === 'wet' ? (W.wet > this.w.wet ? .12 : .035) : .16, dt);
     this.flash = Math.max(0, this.flash - dt * 3.5); this.bang = false; if (this.w.rain > .7 && (this.thunder -= dt) < 0) { this.thunder = 9 + Math.random() * 22; this.flash = 1; this.bang = true; }
     this.apply(false, dt);
-    const s = this.sun, D = this.key, r = this.rng || 60, st = r * 2 / 1024, cx = Math.round((cam.x + fwd.x * r * .55) / st) * st, cz = Math.round((cam.z + fwd.z * r * .55) / st) * st, cy = Math.min(cam.y, 60); s.target.position.set(cx, cy - 2, cz); s.position.set(cx + D.x * 200, cy - 2 + D.y * 200, cz + D.z * 200);
-    this.rain.visible = this.w.rain > .04; this.rainM.uniforms.a.value = this.w.rain; this.rainM.uniforms.lum.value = .3 + this.day * .7;
+    const s = this.sun, D = this.key, r = this.rng || 60, st = r * 2 / 1024, cx = Math.round((cam.x + fwd.x * r * .55) / st) * st, cz = Math.round((cam.z + fwd.z * r * .55) / st) * st, cy = this.inside ? cam.y : Math.min(cam.y, 60); s.target.position.set(cx, cy - 2, cz); if (this.inside) { s.position.set(cx + 52, cy + 190, cz + 66); s.intensity = 1.5; s.color.setHex(0xfff0dc); this.hemi.color.setHex(0xfff3e4); this.hemi.groundColor.setHex(0x9a8a78); this.hemi.intensity = 1.55; this.scene.environmentIntensity = .5; } else s.position.set(cx + D.x * 200, cy - 2 + D.y * 200, cz + D.z * 200);
+    this.rain.visible = this.w.rain > .04 && !this.inside; this.rainM.uniforms.a.value = this.w.rain; this.rainM.uniforms.lum.value = .3 + this.day * .7;
   }
+  skyC() { return (this.sc ||= new THREE.Color()).copy(U.sky.hor.value).lerp(U.sky.zen.value, .35); }
   apply(force, dt = 0) {
     const a = (this.h - 6) / 24 * 6.2832, S = U.sky, el = Math.sin(a) * .9 + .15; S.sun.value.set(Math.cos(a) * .86, el, .42 + .08 * el).normalize(); const y = S.sun.value.y; S.moon.value.set(-Math.cos(a) * .7, Math.max(.35, -el), -.45).normalize();
     let i = 0; while (i < KEY.length - 2 && y > KEY[i + 1][0]) i++; const A = KEY[i], B = KEY[i + 1], t = clamp((y - A[0]) / (B[0] - A[0]), 0, 1), w = this.w, gray = smooth(.5, 1, w.cl), day = smooth(-.12, .22, y); this.day = day; S.uDay.value = day; S.uT.value = U.time.value; S.cloud.value = w.cl;
