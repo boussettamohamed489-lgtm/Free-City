@@ -47,7 +47,7 @@ function groundMat(tex, std) {
         gW+=in1*vec3(1.,.78,.5)*.34*step(.25,q1)*smoothstep(0.,bl,y)*(1.-smoothstep(4.-bl,4.2+bl,y)); vec3 hu=.5+.5*cos(6.2832*(q1*3.7+vec3(0.,.33,.67))); gW+=in1*mix(hu*hu,vec3(.5),.25)*.75*step(.45,q1)*smoothstep(3.6-bl,4.6,y)*(1.-smoothstep(5.2,5.8+bl,y))*smoothstep(.12,.25,f)*(1.-smoothstep(.75,.88,f));
         float cn=max(1.,floor(L/31.+.5)),sp=L/cn,tl=7.2/ry; vec2 rd=vec2(Rx,Ru)/max(length(vec2(Rx,Ru)),.01); for(int i=0;i<2;i++){ float side=i==0?1.:-1.; vec2 hp=vec2(X,v)+vec2(Rx,Ru)*tl; float k=clamp(floor(hp.y/sp),0.,cn-1.); vec2 e=vec2(side*(H-1.2),(k+.5)*sp)-hp; float pe=e.x*rd.y-e.y*rd.x,pa=dot(e,rd),w1=.34+.012*tl,w2=2.5+tl*.45; gW+=vec3(1.,.72,.40)*2.6*exp(-pe*pe/(w1*w1)-pa*pa/(w2*w2)); }
         gW*=uNight*smoothstep(.05,.8,uWet)*(.05+.95*pow(1.-clamp(-V.y,0.,1.),3.))*(.28+.72*pud)*smoothstep(150.,70.,dist); }
-      diffuseColor.rgb=a; gE=gE*a*2.1+gW;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <normal_fragment_maps>', std ? 'normal=normalize((viewMatrix*vec4(normalize(normalize(vWn)+gN),0.)).xyz);' : '').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gE;');
+      diffuseColor.rgb=K==0?mix(a,vec3(dot(a,vec3(.33))),.25)*(1.+.4*(1.-uNight)*(1.-smoothstep(.12,.4,a.g))):a; gE=gE*a*2.1+gW;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <normal_fragment_maps>', std ? 'normal=normalize((viewMatrix*vec4(normalize(normalize(vWn)+gN),0.)).xyz);' : '').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gE;');
   }; m.customProgramCacheKey = () => 'ground' + std; return m;
 }
 function plainMat(tex, std, k) { // painted plaster, concrete and metal; k 1 corrugated, 2 roof tiles
