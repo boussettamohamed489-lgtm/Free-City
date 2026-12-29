@@ -196,7 +196,9 @@
      "للعرض فقط، لا تشترِ الآن": "Só prévia, não compre",
      "قريبًا": "Em breve"
     }
-   }
+   },
+   "soon": true,
+   "set": "clock"
   }
  ]
 }
