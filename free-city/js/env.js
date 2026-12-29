@@ -2,7 +2,7 @@
 import { THREE, clamp, lerp, smooth, damp } from './util.js';
 import { H, HW, HD, HX0, HZ0, HS } from './map.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h);
-export const U = {
+export const U = { br: { value: [] },
   time: { value: 0 }, night: { value: 0 }, wet: { value: 0 }, fogD: { value: .0011 }, height: { value: null }, hrect: { value: new THREE.Vector4(HX0 - HS / 2, HZ0 - HS / 2, HW * HS, HD * HS) },
   sky: { uNoiseS: { value: null }, sun: { value: V(0, 1, 0) }, moon: { value: V(0, 1, 0) }, uDay: { value: 1 }, zen: { value: C(0) }, hor: { value: C(0) }, glow: { value: C(0) }, sunC: { value: C(0) }, cloud: { value: .4 }, uT: { value: 0 }, flashS: { value: 0 } },
 };
