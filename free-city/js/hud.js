@@ -4,7 +4,7 @@ import { XR, ZR, BLOCKS, HILL, PLACES, AIR, PORT, CITY, heightAt, SEA, VIEW, rou
 import { G } from './person.js';
 import { GUNS, gunGeo as realGeo } from './weapons.js';
 import { propGeo } from './gear.js';
-const gunGeo = { ...realGeo, bat: propGeo.bat.clone().rotateX(-Math.PI / 2), fire: propGeo.fire, frag: propGeo.frag, smoke: propGeo.smoke };
+const gunGeo = { ...realGeo, bat: propGeo.bat.clone().rotateX(-Math.PI / 2), knife: propGeo.knife.clone().rotateX(-Math.PI / 2).rotateZ(Math.PI / 2), fire: propGeo.fire, frag: propGeo.frag, smoke: propGeo.smoke };
 import { play } from './audio.js';
 import { Metro } from './metro.js';
 const $ = i => document.getElementById(i), MS = .5, MX = -1240, MZ = -1040, MW = 2360, MD = 2040;

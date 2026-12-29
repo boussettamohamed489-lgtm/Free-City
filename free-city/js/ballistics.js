@@ -23,7 +23,7 @@ export function limb(p, e, dm, by) {
 }
 /** The empty magazine leaves the gun */
 export function dropMag(p) {
-  const id = p.gun, ch = p.ch; if (TUBE[id] || GUNS[id].beam || !ch.gm.visible) return; let m = mags.length > 9 ? mags.shift() : null; if (!m) { m = { o: new THREE.Mesh(gunSplit.star.mag, gunMat), v: new THREE.Vector3(), c: new THREE.Vector3() }; m.o.castShadow = true; m.o.matrixAutoUpdate = true; G.scene.add(m.o); }
+  const id = p.gun, ch = p.ch; if (TUBE[id] || id === 'hawk' || GUNS[id].beam || !ch.gm.visible) return; let m = mags.length > 9 ? mags.shift() : null; if (!m) { m = { o: new THREE.Mesh(gunSplit.star.mag, gunMat), v: new THREE.Vector3(), c: new THREE.Vector3() }; m.o.castShadow = true; m.o.matrixAutoUpdate = true; G.scene.add(m.o); }
   m.o.visible = true; m.o.geometry = gunSplit[id].mag; m.o.material = ch.gm.material; ch.gm.updateWorldMatrix(true, false); ch.gm.matrixWorld.decompose(m.o.position, m.o.quaternion, m.o.scale); m.o.geometry.computeBoundingBox(); m.o.geometry.boundingBox.getCenter(m.c); m.v.set(p.vel.x * .5 + (Math.random() - .5) * .5, -.4, p.vel.z * .5 + (Math.random() - .5) * .5); m.w = 2 + Math.random() * 3; m.ax = new THREE.Vector3(Math.random() - .5, 0, Math.random() - .5).normalize(); m.t = 25; m.on = 0; mags.push(m);
 }
 let echoT = 0, smoke = 0;

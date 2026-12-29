@@ -4,7 +4,7 @@ import { G } from './person.js';
 import { addBox } from './physics.js';
 import { GUNS, gunGeo, gunMat } from './weapons.js';
 import { play } from './audio.js';
-const Y = 300, HOLD = ['noon', 'bolt', 'arrow', 'horizon', 'ember', 'thunder', 'volcano', 'whirl', 'pulse', 'comet'];
+const Y = 300, HOLD = ['noon', 'bolt', 'arrow', 'horizon', 'ember', 'thunder', 'volcano', 'whirl', 'storm', 'hawk'];
 const SIZE = { gun: [12, 26, 3.6], food: [12, 10, 3.5], wear: [11, 10, 3.6], home: [11, 9, 3.1] };
 const LOOK = { gun1: 0x9a8770, gun2: 0x7f8d8b, wear1: 0xd9cfc2, wear2: 0xc9d0d2, food1: 0xd8a27c, food2: 0xc9a67a, food3: 0x8a9a86, food4: 0xc98f62, home: 0xb9b3a4, villa: 0xe0d6c4, pent: 0x9aa4ae };
 let tex, mats; const V = (x, y, z) => new THREE.Vector3(x, y, z);
