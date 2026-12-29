@@ -1,0 +1,94 @@
+{
+ "events": [
+  {
+   "id": "xdragon",
+   "type": "spin",
+   "head": "dragon",
+   "n": "تنين الجمر AK",
+   "s": "سلاح نيزك من نوع AK: رصاصه نار، وكل إقصاء عمود من اللهب.",
+   "items": {
+    "gun": "نيزك تنين الجمر",
+    "wing": "جناح التنين"
+   },
+   "k": 13,
+   "c": [
+    "#1a0f0b",
+    "#ff4a12",
+    "#ffc23a"
+   ],
+   "from": "2026-12-29T19:26:00Z",
+   "to": "2027-01-12T20:26:00Z",
+   "words": {
+    "en": {
+     "تنين الجمر AK": "Ember Dragon AK",
+     "سلاح نيزك من نوع AK: رصاصه نار، وكل إقصاء عمود من اللهب.": "The AK-type Meteor: bullets of fire, and a pillar of flame for every elimination.",
+     "نيزك تنين الجمر": "Ember Dragon Meteor",
+     "جناح التنين": "Dragon wings"
+    },
+    "fr": {
+     "تنين الجمر AK": "Dragon de braise AK",
+     "سلاح نيزك من نوع AK: رصاصه نار، وكل إقصاء عمود من اللهب.": "Le Météore de type AK : balles de feu et colonne de flammes à chaque élimination.",
+     "نيزك تنين الجمر": "Météore Dragon de braise",
+     "جناح التنين": "Ailes du dragon"
+    },
+    "ja": {
+     "تنين الجمر AK": "残り火の竜 AK",
+     "سلاح نيزك من نوع AK: رصاصه نار، وكل إقصاء عمود من اللهب.": "AKタイプの「流星」。炎の弾、倒すたびに火柱が上がる。",
+     "نيزك تنين الجمر": "流星・残り火の竜",
+     "جناح التنين": "竜の翼"
+    },
+    "pt": {
+     "تنين الجمر AK": "Dragão de Brasa AK",
+     "سلاح نيزك من نوع AK: رصاصه نار، وكل إقصاء عمود من اللهب.": "O Meteoro do tipo AK: balas de fogo e um pilar de chamas a cada eliminação.",
+     "نيزك تنين الجمر": "Meteoro Dragão de Brasa",
+     "جناح التنين": "Asas do dragão"
+    }
+   }
+  },
+  {
+   "id": "xbull",
+   "type": "spin",
+   "head": "bull",
+   "n": "ثور الرعد شوتجن",
+   "s": "شوتجن رعد: كل إقصاء ينزل عليه البرق من السماء.",
+   "items": {
+    "gun": "رعد ثور البرق",
+    "wing": "جناح العاصفة"
+   },
+   "k": 6,
+   "c": [
+    "#0d1e2c",
+    "#bff0ff",
+    "#1f9fff"
+   ],
+   "from": "2026-12-29T19:26:00Z",
+   "to": "2027-01-12T20:26:00Z",
+   "words": {
+    "en": {
+     "ثور الرعد شوتجن": "Thunder Bull Shotgun",
+     "شوتجن رعد: كل إقصاء ينزل عليه البرق من السماء.": "The Thunder shotgun: lightning falls from the sky on every elimination.",
+     "رعد ثور البرق": "Lightning Bull Thunder",
+     "جناح العاصفة": "Storm wings"
+    },
+    "fr": {
+     "ثور الرعد شوتجن": "Taureau du tonnerre",
+     "شوتجن رعد: كل إقصاء ينزل عليه البرق من السماء.": "Le fusil à pompe Tonnerre : la foudre tombe du ciel à chaque élimination.",
+     "رعد ثور البرق": "Tonnerre Taureau de foudre",
+     "جناح العاصفة": "Ailes de la tempête"
+    },
+    "ja": {
+     "ثور الرعد شوتجن": "雷の雄牛ショットガン",
+     "شوتجن رعد: كل إقصاء ينزل عليه البرق من السماء.": "ショットガン「雷鳴」。倒すたびに空から稲妻が落ちる。",
+     "رعد ثور البرق": "雷鳴・稲妻の雄牛",
+     "جناح العاصفة": "嵐の翼"
+    },
+    "pt": {
+     "ثور الرعد شوتجن": "Touro do Trovão Shotgun",
+     "شوتجن رعد: كل إقصاء ينزل عليه البرق من السماء.": "A espingarda Trovão: um raio cai do céu a cada eliminação.",
+     "رعد ثور البرق": "Trovão Touro de Raio",
+     "جناح العاصفة": "Asas da tempestade"
+    }
+   }
+  }
+ ]
+}
