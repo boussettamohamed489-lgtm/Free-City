@@ -1,4 +1,4 @@
-import { heightAt } from './map.js';
+import { heightAt, CITY, AIR, PORT } from './map.js';
 import { clamp } from './util.js';
 // Axis-aligned boxes in a spatial hash, plus the height field.
 const C = 8, OFF = 170, W = 340, grid = new Map(), B = []; let stamp = 0; const seen = [];
@@ -57,7 +57,7 @@ export function raycast(ox, oy, oz, dx, dy, dz, max) {
     const q = Math.min(pt + s, best), y = oy + dy * q; if (y > 95 && dy >= 0) break;
     if (y < heightAt(ox + dx * q, oz + dz * q)) {
       let a = pt, b = q; for (let k = 0; k < 7; k++) { const m = (a + b) / 2; if (oy + dy * m < heightAt(ox + dx * m, oz + dz * m)) b = m; else a = m; }
-      best = b; kind = 'sand'; const X = ox + dx * b, Z = oz + dz * b; nx = heightAt(X - .5, Z) - heightAt(X + .5, Z); nz = heightAt(X, Z - .5) - heightAt(X, Z + .5); const L = Math.hypot(nx, 1, nz); nx /= L; ny = 1 / L; nz /= L; break;
+      best = b; const X = ox + dx * b, Z = oz + dz * b; kind = heightAt(X, Z) >= 0 && X < CITY.x1 && X > PORT.x0 - 12 && Z > AIR.z0 && Z < PORT.z && (Z < CITY.z1 || X < PORT.x1) && (Z > CITY.z0 || X > AIR.x0 && X < AIR.x1) ? 'road' : 'sand'; nx = heightAt(X - .5, Z) - heightAt(X + .5, Z); nz = heightAt(X, Z - .5) - heightAt(X, Z + .5); const L = Math.hypot(nx, 1, nz); nx /= L; ny = 1 / L; nz /= L; break;
     }
     pt = q;
   }
