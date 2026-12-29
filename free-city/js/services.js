@@ -8,6 +8,7 @@ const lamp = (c, on) => { c.siren = on; if (c.fl) { const f = Math.floor(G.time 
 export class Services {
   constructor(S, events, traffic, lite) { this.S = S; this.ev = events; this.tr = traffic; this.lite = lite; this.job = null; this.t = 3; this.show = null; this.showT = 20; }
   update(dt, fx, fz) {
+    for (const c of G.cars) if (c.alarm > 0) { c.alarm -= dt; if (c.hp <= 0 || c === G.me.car && c.wired && !(c.start > 0)) c.alarm = 0; else if ((c.alT = (c.alT || 0) - dt) < 0) { c.alT = .76; play.beep?.(c.pos); } }
     if (this.job) this.ride(dt); if (this.show) this.perform(dt); if ((this.t -= dt) > 0 || G.in) return; this.t = 1; const m = G.me; if (!this.job && !m.dead && G.police.stars < 3 && inCity(m.pos)) this.call(m, fx, fz); if (G.env.h > 7 && G.env.h < 23 && G.env.w.rain < .4) { this.bench(m); if (!this.show && (this.showT -= 1) < 0) this.busk(m); }
   }
   // ---- the ambulance

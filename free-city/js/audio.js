@@ -31,6 +31,8 @@ export const play = {
   coin() { if (!ac) return; const t = ac.currentTime; tone(sfx, t, 1320, 1320, .07, .12, 'triangle'); tone(sfx, t + .07, 1980, 1970, .22, .13, 'triangle'); },
   tick() { if (ac) burst(sfx, ac.currentTime, 2600, .02, .28, 'bandpass', 5); },
   prize(r = 1) { if (!ac) return; const t = ac.currentTime; [392, 523, 659, 784, 1047].slice(0, 2 + r).forEach((f, i) => tone(sfx, t + i * .09, f, f, .5, .16, 'triangle')); },
+  crank() { if (!ac) return; const t = ac.currentTime; for (let i = 0; i < 5; i++) burst(sfx, t + i * .085, 240, .06, .3, 'bandpass', 2, 150); tone(sfx, t, 62, 74, .45, .22, 'sawtooth'); },
+  beep(pos) { if (!ac) return; const o = out(pos, 90); if (!o) return; const t = ac.currentTime; tone(o, t, 440, 440, .34, .2, 'square'); tone(o, t, 554, 554, .34, .16, 'square'); },
   door() { if (!ac) return; const t = ac.currentTime; burst(sfx, t, 420, .09, .5, 'lowpass', 1, 160); burst(sfx, t + .01, 1900, .04, .15, 'bandpass', 2); },
   breath(inn) { if (!ac) return; const t = ac.currentTime; burst(sfx, t, inn ? 900 : 620, inn ? .28 : .5, .16, 'bandpass', 1.1, inn ? 1500 : 380); },
   whiz(pan) { if (!ac) return; const t = ac.currentTime, p = ac.createStereoPanner(); p.pan.value = pan; p.connect(sfx); burst(p, t, 5200, .11, .42, 'bandpass', 2.4, 900); burst(p, t, 7000, .02, .3, 'highpass'); },
