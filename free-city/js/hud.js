@@ -7,7 +7,7 @@ import { propGeo } from './gear.js';
 const gunGeo = { ...realGeo, bat: propGeo.bat.clone().rotateX(-Math.PI / 2), fire: propGeo.fire, frag: propGeo.frag, smoke: propGeo.smoke };
 import { play } from './audio.js';
 const $ = i => document.getElementById(i), MS = .5, MX = -1240, MZ = -1040, MW = 2360, MD = 2040;
-export const PCOL = { home: ['#7bd88f', 'م'], gun: ['#e85d4a', 'س'], wear: ['#d782ff', 'ز'], food: ['#ffb13d', 'ط'], car: ['#54a9ff', 'ع'], fix: ['#9fb3bf', 'و'], hosp: ['#ffffff', '+'], cop: ['#4a7dff', 'ش'], bank: ['#c6e377', 'ب'], gym: ['#ff8f6b', 'ق'], job: ['#ffe066', 'ش'], story: ['#ffd166', '!'], race: ['#39d0d8', 'س'], jump: ['#ff7ad0', '^'], me: ['#fff', ''], goal: ['#ffd166', ''], foe: ['#ff4438', ''], cop1: ['#4a8dff', ''], ally: ['#69d2ff', ''], mine: ['#7bd88f', 'ك'], way: ['#c86bff', ''], heli: ['#fff', 'ط'] };
+export const PCOL = { home: ['#7bd88f', 'م'], gun: ['#e85d4a', 'س'], wear: ['#d782ff', 'ز'], food: ['#ffb13d', 'ط'], car: ['#54a9ff', 'ع'], fix: ['#9fb3bf', 'و'], hosp: ['#ffffff', '+'], cop: ['#4a7dff', 'ش'], bank: ['#c6e377', 'ب'], gym: ['#ff8f6b', 'ق'], job: ['#ffe066', 'ش'], story: ['#ffd166', '!'], race: ['#39d0d8', 'س'], jump: ['#ff7ad0', '^'], me: ['#fff', ''], goal: ['#ffd166', ''], foe: ['#ff4438', ''], cop1: ['#4a8dff', ''], ally: ['#69d2ff', ''], mine: ['#7bd88f', 'ك'], way: ['#c86bff', ''], heli: ['#fff', 'ط'], plane: ['#9fd8ff', 'ط'] };
 export class Hud {
   constructor() {
     this.map = this.draw(); this.x = $('mini').getContext('2d'); this.blips = []; this.t = 0; this.tt = {}; this.pics = {}; this.zone = ''; this.q = [];
