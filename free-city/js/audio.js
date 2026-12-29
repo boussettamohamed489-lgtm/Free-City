@@ -42,6 +42,7 @@ export const play = {
   whoof(pos) { if (!ac) return; const o = out(pos, 120); if (!o) return; const t = ac.currentTime; burst(o, t, 900, .7, .9, 'lowpass', .6, 140); burst(o, t + .08, 420, 2.6, .35, 'bandpass', .5); },
   hiss(pos) { if (!ac) return; const o = out(pos, 60); if (!o) return; const t = ac.currentTime; burst(o, t, 3400, 4.5, .4, 'bandpass', .8, 1800); },
   bat(metal) { if (!ac) return; const t = ac.currentTime; tone(sfx, t, metal ? 210 : 150, 60, .13, .7); burst(sfx, t, metal ? 2600 : 1100, .06, .5, 'bandpass', 2); },
+  bark(pos, k = 1) { if (!ac) return; const o = out(pos, 60); if (!o) return; for (let i = 0; i < 1 + (Math.random() * 2 | 0); i++) { const t = ac.currentTime + i * .24; tone(o, t, 330 * k, 150 * k, .13, .3, 'sawtooth'); tone(o, t, 520 * k, 240 * k, .1, .16, 'square'); burst(o, t, 1100 * k, .12, .3, 'bandpass', 1.4, 500); } },
   ping() { if (!ac) return; const t = ac.currentTime, f = 1900 + Math.random() * 500; tone(sfx, t, f, f * .995, .5, .16, 'sine'); tone(sfx, t, f * 2.41, f * 2.4, .22, .08, 'sine'); burst(sfx, t, 4200, .03, .3, 'bandpass', 4); },
   glass(pos) { if (!ac) return; const o = out(pos, 70); if (!o) return; const t = ac.currentTime; burst(o, t, 5200, .05, .3, 'highpass'); for (let i = 0; i < 5; i++) burst(o, t + .01 + Math.random() * .22, 3200 + Math.random() * 4600, .05 + Math.random() * .06, .16, 'bandpass', 14); },
   hit(pos) { if (!ac) return; const o = out(pos, 60); if (o) burst(o, ac.currentTime, 2400, .08, .3, 'bandpass', 1.5, 700); },

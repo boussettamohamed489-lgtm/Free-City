@@ -85,10 +85,14 @@ export const ARMS = {
     tu(-.27, -.088, .0145, .07, PARK), sh([[-.2, .094], [-.2, .05], [-.24, .03], [-.29, -.02], [-.32, -.026], [-.326, -.01], [-.326, .088], [-.31, .1]], .038, POLY, { b: .01, r: 4 }), cu(-.33, .034, .04, .122, .016, GRIPB, 0, .005), ...both(s => [pin(-.06, .04, s * .0225, .005, STL), pin(.0, .06, s * .0225, .004, STL), pin(-.02, .03, s * .0228, .006, PARK)])],
     mag: [tu(.05, .182, .0625, .022, PARK, 0, .0625, 36), ...n(6).flatMap(i => { const a = i * 1.047 + .52, x = Math.cos(a) * .0405, y = .022 + Math.sin(a) * .0405, b = a + .52; return [tu(.0494, .183, .0178, y, HOLE, x), tu(.048, .0506, .0172, y, BR, x), cu(.115, .022 + Math.sin(b) * .062, .013, .013, .11, BLACK, Math.cos(b) * .062, .004)]; }), tu(.046, .186, .008, .022, STL)], bolt: [cu(-.075, .1, .03, .012, .02, PARK)] },
 };
+/** Where a red dot sits: [forward, up] of its base */
+export const OPTIC = { star: [-.03, .083], flash: [.03, .083], bolt: [.02, .1], ember: [.0, .117], thunder: [.05, .09] };
 /** Parts that can be fitted: suppressor, longer magazine base, laser box */
 export function fitted(id, m) {
   const d = ARMS[id], F = -d.m[2], y = d.m[1], p = [], sm = id === 'star', r = sm ? .0155 : .0195; if (!d) return p;
   if (m.sup) p.push(tu(F - .012, F + .012, r * .72, y, PARK), tu(F + .01, F + .165, r, y, BLACK), tu(F + .163, F + .17, r * .82, y, PARK), tu(F + .1695, F + .1706, .0058, y, HOLE), ...n(6).map(i => tu(F + .022 + i * .006, F + .025 + i * .006, r * 1.035, y, PARK)));
   if (m.las) { const f = sm ? .108 : id === 'flash' ? .125 : F * .62, x = sm ? 0 : .03, Y = sm ? .003 : y - .004; p.push(cu(f, Y, .02, .019, .05, BLACK, x, .003), tu(f + .024, f + .029, .006, Y, PARK, x), tu(f + .0285, f + .0295, .0036, Y, RD, x), pin(f - .012, Y, x + (sm ? .0105 : .0105), .003, STL)); if (!sm) p.push(cu(f, Y, .012, .01, .03, PARK, x - .012, .001)); }
+  if (m.opt && OPTIC[id]) { const [f, h] = OPTIC[id]; p.push(...aimdot(f, h), cu(f, h, .022, .008, .056, PARK)); }
+  if (m.grp) { const f = -d.f[2] - .015, h = d.f[1]; p.push(cu(f, h - .012, .024, .014, .05, POLY, 0, .003), ...[0, 1, 2, 3, 4].map(i => up(f - i * .002, h - .028 - i * .017, .0128 + (i === 4 ? .0018 : i % 2 * .0007), .0175, i % 2 ? GRIPB : POLY))); }
   return p;
 }

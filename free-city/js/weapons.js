@@ -1,5 +1,6 @@
 import { THREE } from './util.js';
 import { ARMS, FINS, fitted } from './arms.js';
+export { OPTIC } from './arms.js';
 export const TIERS = [{ n: 'عادي', c: 0xd8d2c4 }, { n: 'نادر', c: 0x3fb6c9 }, { n: 'ملحمي', c: 0xd15bb0 }, { n: 'أسطوري', c: 0xffa62b }];
 // rate = shots per second, spread in radians, fall = [full-damage range, minimum-damage range]
 // pat = [climb, drift, wobble]: how the muzzle walks during sustained fire
@@ -64,10 +65,10 @@ const LIT = {}, OLD = { star: [.02, .11, .034, .0275, GLOW], flash: [.02, .13, .
 Object.assign(def, ARMS); export const gunLow = {}, gunGeo = {}, gunPts = {}, gunSplit = {};
 for (const k in def) { const d = def[k]; gunGeo[k] = merge([...d.parts, ...d.mag, ...d.bolt]); gunSplit[k] = { body: merge(d.parts), mag: merge(d.mag), bolt: merge(d.bolt) }; gunPts[k] = { m: new THREE.Vector3(...d.m), f: new THREE.Vector3(...d.f), g: new THREE.Vector3(0, -.035, .012) }; gunLow[k] = merge([...d.parts, ...d.mag, ...d.bolt].filter(([g]) => { g.computeBoundingSphere(); return g.boundingSphere.radius > .021 && !(g.type === 'TorusGeometry'); })); const mg = gunSplit[k].mag.boundingSphere.center; gunPts[k].mag = mg.clone(); }
 // ---- parts and finishes from the gun shop
-export const MODS = { sup: { n: 'كاتم صوت', d: 'طلقة خافتة لا تنبّه أحدًا بعيدًا', p: 1800, no: ['thunder', 'volcano', 'ember'] }, ext: { n: 'مخزن موسّع', d: 'طلقات أكثر بمقدار النصف', p: 900, no: ['thunder', 'volcano'] }, las: { n: 'ليزر', d: 'أدق عند إطلاق النار من الورك', p: 750, no: ['horizon', 'volcano'] }, tun: { n: 'نابض ارتداد محسّن', d: 'ارتداد أقل بمقدار الثلث', p: 1200, no: [] } };
+export const MODS = { sup: { n: 'كاتم صوت', d: 'طلقة خافتة لا تنبّه أحدًا بعيدًا', p: 1800, no: ['thunder', 'volcano', 'ember'] }, ext: { n: 'مخزن موسّع', d: 'طلقات أكثر بمقدار النصف', p: 900, no: ['thunder', 'volcano'] }, las: { n: 'ليزر', d: 'أدق عند إطلاق النار من الورك', p: 750, no: ['horizon', 'volcano'] }, opt: { n: 'منظار نقطة حمراء', d: 'تصويب أسرع وأوضح', p: 850, no: ['whirl', 'noon', 'arrow', 'horizon', 'volcano'] }, grp: { n: 'مقبض أمامي', d: 'انحراف أقل في الرشق الطويل', p: 650, no: ['star', 'flash', 'noon', 'ember', 'thunder', 'arrow', 'horizon', 'volcano'] }, tun: { n: 'نابض ارتداد محسّن', d: 'ارتداد أقل بمقدار الثلث', p: 1200, no: [] } };
 export const FINISH = { base: ['أصلي', 0], sand: ['رملي', 400], camo: ['مموّه', 700], neon: ['نيون', 2500], zellige: ['زليج', 3000], gold: ['ذهبي', 9000] };
-export const stat = (id, m) => { const g = GUNS[id]; return !m || !g ? g : { ...g, mag: m.ext ? Math.round(g.mag * 1.5) : g.mag, quiet: !!m.sup, kick: g.kick * (m.tun ? .67 : 1) * (m.sup ? .93 : 1), spread: g.spread * (m.las ? .75 : 1), reload: g.reload * (m.ext ? 1.08 : 1) }; };
-const xg = new Map(); export function extra(id, m) { if (!m || !(m.sup || m.las) || !ARMS[id]) return null; const k = id + !!m.sup + !!m.las; if (!xg.has(k)) xg.set(k, merge(fitted(id, m))); return xg.get(k); }
+export const stat = (id, m) => { const g = GUNS[id]; return !m || !g ? g : { ...g, mag: m.ext ? Math.round(g.mag * 1.5) : g.mag, quiet: !!m.sup, kick: g.kick * (m.tun ? .67 : 1) * (m.sup ? .93 : 1), spread: g.spread * (m.las ? .75 : 1), reload: g.reload * (m.ext ? 1.08 : 1), zoom: g.zoom * (m.opt ? 1.18 : 1), pat: m.grp ? [g.pat[0] * .9, g.pat[1] * .5, g.pat[2] * .6] : g.pat }; };
+const xg = new Map(); export function extra(id, m) { if (!m || !(m.sup || m.las || m.opt || m.grp) || !ARMS[id]) return null; const k = id + !!m.sup + !!m.las + !!m.opt + !!m.grp; if (!xg.has(k)) xg.set(k, merge(fitted(id, m))); return xg.get(k); }
 export const gunMat = new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.6 });
 gunMat.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 mr; varying vec2 vMR; varying vec3 vOP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMR=mr; vOP=position;');
@@ -76,7 +77,7 @@ gunMat.onBeforeCompile = s => {
     float gn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
     .replace('#include <color_fragment>', `#include <color_fragment>
 float gw=gn(vOP*vec3(90.,90.,16.)),gs=gn(vOP*vec3(420.,420.,30.)); diffuseColor.rgb*=.86+gw*.24+(gs-.5)*.1*vMR.y;
-      float wood=step(vMR.y,.01)*step(vMR.x,.45)*step(diffuseColor.b*2.2,diffuseColor.r); float gr=sin((vOP.y*2.2+vOP.x)*420.+gn(vOP*vec3(60.,60.,9.))*9.); diffuseColor.rgb*=1.+wood*(gr*.16+(gn(vOP*vec3(500.,500.,22.))-.5)*.4);
+      float wood=step(vMR.y,.01)*step(vMR.x,.45)*step(diffuseColor.b*2.2,diffuseColor.r)*step(diffuseColor.r,diffuseColor.g*4.5); float gr=sin((vOP.y*2.2+vOP.x)*420.+gn(vOP*vec3(60.,60.,9.))*9.); diffuseColor.rgb*=1.+wood*(gr*.16+(gn(vOP*vec3(500.,500.,22.))-.5)*.4);
       float ed=length(fwidth(normalize(vNormal)))/max(length(fwidth(vOP))*900.,.0001); float wear=vMR.y*smoothstep(.35,1.3,ed)*smoothstep(.35,.75,gn(vOP*130.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.43,.44),wear*.55);`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float st=step(.6,vMR.x)*step(vMR.y,.01), hh=(gn(vOP*1500.)*.00009*st+gn(vOP*1500.)*.00005*vMR.y)*smoothstep(1.6,.4,length(vViewPosition)); vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gd=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); normal=normalize(abs(dt)*normal-gd); }`)
