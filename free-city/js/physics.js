@@ -63,5 +63,7 @@ export function raycast(ox, oy, oz, dx, dy, dz, max) {
   if (!kind) return null;
   res.t = best; res.kind = kind; res.nx = nx; res.ny = ny; res.nz = nz; return res;
 }
-export function los(a, b) { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz) || 1; return !raycast(a.x, a.y, a.z, dx / d, dy / d, dz / d, d - .3); }
+/** Smoke clouds that nobody sees through: { x, y, z, r } */
+export const haze = [];
+export function los(a, b) { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz) || 1; for (const h of haze) { const t = Math.max(0, Math.min(1, ((h.x - a.x) * dx + (h.y - a.y) * dy + (h.z - a.z) * dz) / (d * d))); if (Math.hypot(a.x + dx * t - h.x, a.y + dy * t - h.y, a.z + dz * t - h.z) < h.r * .8) return false; } return !raycast(a.x, a.y, a.z, dx / d, dy / d, dz / d, d - .3); }
 
