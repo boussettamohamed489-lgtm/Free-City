@@ -2,6 +2,7 @@
 import { THREE } from './util.js';
 import { XR, ZR, CITY, heightAt } from './map.js';
 import { G, dist2 } from './person.js';
+import { PILLARS } from './metro.js';
 import { makeCar, dropCar, Driver } from './traffic.js';
 import { COP, SWAT } from './npc.js';
 import { play } from './audio.js';
@@ -14,7 +15,7 @@ export class Block {
   /** Ahead of a car that is running, square to its road; null when there is no straight stretch there */
   static ahead(c) {
     const p = c.pos, v = c.vel, z = Math.abs(v.z) > Math.abs(v.x), A = z ? XR : ZR, B = z ? ZR : XR, at = z ? p.x : p.z, r = A.find(r => Math.abs(r.c - at) < r.w / 2 + 2); if (!r) return null; const s = Math.sign(z ? v.z : v.x); let t = (z ? p.z : p.x) + s * 125;
-    for (const o of B) if (Math.abs(o.c - t) < o.w / 2 + 24) t = o.c + s * (o.w / 2 + 25); if (z ? t < CITY.z0 + 20 || t > CITY.z1 - 20 : t < CITY.x0 + 20 || t > CITY.x1 - 20) return null; const x = z ? r.c : t, Z = z ? t : r.c; if (G.cars.some(q => q.keep && dist2(q.pos, { x, z: Z }) < 900)) return null; return new Block(x, Z, z ? [0, s] : [s, 0], r.w);
+    for (const o of B) if (Math.abs(o.c - t) < o.w / 2 + 24) t = o.c + s * (o.w / 2 + 25); if (z ? t < CITY.z0 + 20 || t > CITY.z1 - 20 : t < CITY.x0 + 20 || t > CITY.x1 - 20) return null; for (const q of PILLARS) if (Math.hypot(q.x - (z ? r.c : t), q.z - (z ? t : r.c)) < 5) { t += s * 8; break; } const x = z ? r.c : t, Z = z ? t : r.c; if (G.cars.some(q => q.keep && dist2(q.pos, { x, z: Z }) < 900)) return null; return new Block(x, Z, z ? [0, s] : [s, 0], r.w);
   }
   constructor(x, z, f, w) { // f: the way the runaway is heading
     this.x = x; this.z = z; this.cars = []; this.men = []; this.f = f; this.w = w; const at = (a, b) => [x - f[1] * a + f[0] * b, z + f[0] * a + f[1] * b], yaw = Math.atan2(-f[0], -f[1]), hot = G.police.stars > 3;
