@@ -52,6 +52,7 @@ const game = G.game = {
   give(id, n) { me.give(id, n); me.equip(id); G.hud.toast(GUNS[id].name); },
   ally() { const f = this.friend = G.npc.make({ m: sv.hero === 'najm' ? 'reem' : 'najm', w: {} }, me.pos.x + 2, me.pos.z + 1, 0, 'ally'); f.fixed = true; f.hp = f.max = 650; G.npc.arm(f, 'whirl', .035); return f; },
   heroName: () => sv.hero === 'reem' ? 'ريم' : 'نجم',
+  quiet(id) { const o = (me.mods ||= {})[id] ||= {}; if (o.sup === undefined) { me.mods[id] = { ...o, sup: 1 }; if (me.gun === id) me.refit(); } },
   spawnPlanes() { this.planes = (this.planes || []).filter(h => h.hp > 0); for (const [x, z, a, col] of PARK) { if (this.planes.some(h => dist2(h.pos, { x, z }) < 100 || h.col === col && h === me?.car)) continue; const h = new Plane(x, z, a, col); h.col = col; h.keep = h.mine = true; scene.add(h.m); G.cars.push(h); this.planes.push(h); } },
   spawnHelis() { this.helis = this.helis.filter(h => h.hp > 0); for (const [i, p] of HELI.entries()) { if (this.helis.some(h => dist2(h.pos, p) < 60)) continue; const h = new Heli(p.x, p.z, Math.PI, [0x9a1f1a, 0x1c3f5e][i]); h.keep = true; h.mine = true; scene.add(h.m); G.cars.push(h); this.helis.push(h); } return this.helis; },
   get life() { return life; },

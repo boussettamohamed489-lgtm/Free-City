@@ -50,7 +50,7 @@ export class Extras {
     if (F.dn === 0) { F.d = Math.hypot(p.x - F.x, p.z - F.z); F.wet = gr < -1.6; } if (F.dn > .12 || F.t > 6 || c.wade > .3) this.land(F, c);
   }
   land(F, c) {
-    this.fly = null; this.k = 1; const d = Math.round(F.d || 0), s = this.sv.jumps, old = s[F.j.i] || 0; if (d < 18 || F.wet) { G.hud.toast(F.wet ? 'انتهت القفزة في الماء' : `قفزة قصيرة: ${d} م، تحتاج إلى سرعة أكبر`); return; }
+    this.fly = null; this.k = 1; if (!F.wet && F.d > 14) this.last = { i: F.j.i, d: F.d }; const d = Math.round(F.d || 0), s = this.sv.jumps, old = s[F.j.i] || 0; if (d < 18 || F.wet) { G.hud.toast(F.wet ? 'انتهت القفزة في الماء' : `قفزة قصيرة: ${d} م، تحتاج إلى سرعة أكبر`); return; }
     const first = !old, rec = d > old; if (rec) s[F.j.i] = d; const n = this.done, pay = first ? 400 + d * 10 : rec ? d * 4 : 60; G.deed?.('air', { now: 1 }); play.cash(); this.g.cash(pay); G.hud.card(`${F.j.n}: ${d} م`, `${first ? `قفزة جديدة، ${n} من ${JUMPS.length}` : rec ? 'رقم قياسي جديد' : `أفضل قفزة لك ${old} م`}  ‎+$${pay}`, '', 3); if (first && n === JUMPS.length) { this.g.cash(12000); setTimeout(() => G.hud.card('ملك القفزات', 'أكملت كل القفزات  ‎+$12000'), 3400); } this.g.save?.();
   }
   /** Trackside camera while in the air */
