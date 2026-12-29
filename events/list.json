@@ -89,6 +89,64 @@
      "جناح العاصفة": "Asas da tempestade"
     }
    }
+  },
+  {
+   "id": "xnewyear",
+   "n": "ليلة رأس السنة",
+   "s": "عدّ تنازلي، ثم تضيء السماء.",
+   "t": "أقصِ 15 خصمًا",
+   "items": {
+    "outfit": "بدلة الاحتفال",
+    "gun": "ألعاب نارية",
+    "wing": "جناح الشرارات"
+   },
+   "k": 22,
+   "c": [
+    "#11140f",
+    "#ffb52e",
+    "#fff0c0"
+   ],
+   "task": "bolt",
+   "goal": 15,
+   "fall": "spark",
+   "gem": 80,
+   "gold": 2500,
+   "from": "2026-12-29T20:39:00Z",
+   "to": "2027-01-05T21:04:00Z",
+   "words": {
+    "en": {
+     "ليلة رأس السنة": "New Year's Night",
+     "عدّ تنازلي، ثم تضيء السماء.": "A countdown, then the sky lights up.",
+     "أقصِ 15 خصمًا": "Eliminate 15 opponents",
+     "بدلة الاحتفال": "Party suit",
+     "ألعاب نارية": "Fireworks",
+     "جناح الشرارات": "Spark wings"
+    },
+    "fr": {
+     "ليلة رأس السنة": "Nuit du Nouvel An",
+     "عدّ تنازلي، ثم تضيء السماء.": "Un compte à rebours, puis le ciel s'illumine.",
+     "أقصِ 15 خصمًا": "Élimine 15 adversaires",
+     "بدلة الاحتفال": "Tenue de fête",
+     "ألعاب نارية": "Feux d'artifice",
+     "جناح الشرارات": "Ailes d'étincelles"
+    },
+    "ja": {
+     "ليلة رأس السنة": "大晦日の夜",
+     "عدّ تنازلي، ثم تضيء السماء.": "カウントダウンのあと、空が輝く。",
+     "أقصِ 15 خصمًا": "敵を15人倒す",
+     "بدلة الاحتفال": "お祝いスーツ",
+     "ألعاب نارية": "花火",
+     "جناح الشرارات": "火花の翼"
+    },
+    "pt": {
+     "ليلة رأس السنة": "Noite de Ano Novo",
+     "عدّ تنازلي، ثم تضيء السماء.": "Contagem regressiva, e o céu se ilumina.",
+     "أقصِ 15 خصمًا": "Elimine 15 adversários",
+     "بدلة الاحتفال": "Traje de festa",
+     "ألعاب نارية": "Fogos de artifício",
+     "جناح الشرارات": "Asas de faíscas"
+    }
+   }
   }
  ]
 }
