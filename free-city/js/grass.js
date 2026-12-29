@@ -1,0 +1,34 @@
+// Blades of grass round the player: lawns, parks and hillsides. A fixed carpet of tufts wraps round as he walks.
+import { THREE, clamp } from './util.js';
+import { CURB, WALK, CITY, blockOf, heightAt, slopeAt, roadDist } from './map.js';
+import { near } from './physics.js';
+import { U } from './env.js';
+const LAWN = { park: 1, villa: 1, garden: 1 }, hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+export class Grass {
+  constructor(scene, tex, S, q) {
+    this.S = S; this.c = q === 'low' ? .44 : q === 'mid' ? .34 : .3; const R = q === 'low' ? 6 : q === 'mid' ? 10 : 13; this.N = Math.ceil(R * 2 / this.c); const N = this.N, n = N * N; this.at = new Int32Array(n * 2).fill(1 << 30); this.bad = [...S.path, ...S.drive, ...S.pool.map(p => [p[0] - .7, p[1] - .7, p[2] + .7, p[3] + .7])];
+    const g = this.geo = new THREE.InstancedBufferGeometry(), P = [], ix = [], B = q === 'low' ? 9 : q === 'mid' ? 14 : 18; for (let b = 0; b < B; b++) { const a = b * 2.4, r = this.c * .68 * Math.sqrt((b + .5) / B), x = Math.cos(a) * r, z = Math.sin(a) * r, t = b * 1.9, k = P.length / 3; for (const [s, h] of [[-1, 0], [1, 0], [-.7, .5], [.7, .5], [0, 1]]) P.push(x + Math.cos(t) * s * .0085, h * .98 + b, z + Math.sin(t) * s * .0085); ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(ix); this.a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('it', this.a); g.instanceCount = 0; this.live = new Float32Array(n * 4);
+    const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); this.u = { uP: { value: new THREE.Vector3() }, uR: { value: R } }; m.onBeforeCompile = s => { Object.assign(s.uniforms, this.u, { uT: U.time, uAlb: { value: tex.alb }, uNoise: { value: tex.noise }, uWet: U.wet });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 it; uniform vec3 uP; uniform float uR,uT; varying vec3 vG; varying float vHill;').replace('#include <begin_vertex>', `float bl=floor(position.y+.001),h=min(1.,(position.y-bl)/.98);
+        float w=fract(abs(it.w)*7.13+bl*.37),H=abs(it.w)*(.65+.7*w); float an=abs(it.w)*91.; vec2 o=mat2(cos(an),sin(an),-sin(an),cos(an))*position.xz; vec2 g0=it.xz+o; float d=distance(g0,uP.xz); H*=1.-smoothstep(uR*.6,uR*.97,d);
+        vec2 ln=vec2(cos(an+bl*2.),sin(an+bl*2.))*(.3+.5*w)*H; float wi=sin(uT*1.7+g0.x*.55+g0.y*.4)*.5+sin(uT*3.9+g0.x*1.7)*.2+.35; ln+=vec2(.55,.3)*wi*H*.6; vec2 aw=g0-uP.xz; float ps=smoothstep(.55,.12,length(aw)); ln+=normalize(aw+1e-4)*ps*H*1.1; float up=H*(1.-ps*.65);
+        vec3 transformed=vec3(g0.x+ln.x*h*h,it.y+up*h*(1.-.18*h*h),g0.y+ln.y*h*h); vG=vec3(g0.x,h,g0.y); vHill=it.w<0.?1.:0.;`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform mediump sampler2DArray uAlb; uniform sampler2D uNoise; uniform float uWet; varying vec3 vG; varying float vHill;').replace('#include <color_fragment>', `vec2 p=vG.xz; vec3 n1=texture2D(uNoise,p*.013).rgb,n2=texture2D(uNoise,p*.11).rgb; vec3 g=texture(uAlb,vec3(p/4.2,3.),2.5).rgb*mix(vec3(.72,.82,.55),vec3(1.12,1.05,.72),n1.r)*mix(.85,1.15,n2.g); if(vHill>.5){ float gl=dot(g,vec3(.3,.59,.11)); vec3 ga=mix(vec3(.075,.115,.032),vec3(.15,.165,.062),smoothstep(.3,.7,n1.g*.6+texture2D(uNoise,p*.0031).r*.5)); g=mix(g,ga*(.72+gl*2.6),.55); }
+        diffuseColor.rgb=g*mix(.62,2.1,vG.y*vG.y)*(1.-.3*uWet)*mix(vec3(1.),vec3(1.12,1.04,.78),vG.y*fract(p.x*3.7+p.y*2.3));`).replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'); }; m.customProgramCacheKey = () => 'grass';
+    this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.receiveShadow = q !== 'low'; this.m.matrixAutoUpdate = false; scene.add(this.m); this.dirty = true;
+  }
+  /** Nothing grows through a blanket */
+  hole(s, off) { this.rugs = (this.rugs || []).filter(q => q !== s); if (!off) this.rugs.push(s); for (let k = 0; k < this.at.length; k += 2) if (Math.abs(this.at[k] * this.c - s.x) < 2.5 && Math.abs(this.at[k + 1] * this.c - s.z) < 2.5) this.at[k] = 1 << 30; this.more = true; }
+  /** Height of a tuft here, 0 for none, below zero on the hills */
+  tuft(x, z, r) {
+    if (x > CITY.x0 && x < CITY.x1 && z > CITY.z0 && z < CITY.z1) { const b = blockOf(x, z), W = WALK + .2; if (!b || !LAWN[b.k] || x < b.x0 + W || x > b.x1 - W || z < b.z0 + W || z > b.z1 - W) return 0; for (const q of this.bad) if (x > q[0] - .1 && x < q[2] + .1 && z > q[1] - .1 && z < q[3] + .1) return 0; for (const f of this.S.fount) if ((x - f[0]) ** 2 + (z - f[1]) ** 2 < (f[2] + .4) ** 2) return 0; if (this.rugs) for (const s of this.rugs) { const a = s.g.rotation.y, c = Math.cos(a), n = Math.sin(a), u = x - s.x, w = z - s.z; if (Math.abs(u * c - w * n) < 1.42 && Math.abs(u * n + w * c) < 1.17) return 0; } this.y = CURB; } else {
+      if (x > CITY.x0 - 5 && z > CITY.z0 - 5) return 0; const h = heightAt(x, z); if (h < .95 || slopeAt(x, z) > .55 || roadDist(x, z) < 5) return 0; this.y = h - .02; }
+    let hit = false; near(x, z, .15, o => { if (o.y0 < this.y + .4 && o.y1 > this.y + .05 && x > o.x0 - .1 && x < o.x1 + .1 && z > o.z0 - .1 && z < o.z1 + .1) hit = true; }); if (hit) return 0; return this.y === CURB ? .075 + r * .085 : -(.11 + r * r * .3);
+  }
+  update(p) {
+    this.u.uP.value.copy(p); if (p.y > 250) { this.m.visible = false; return; } const c = this.c, N = this.N, ci = Math.floor(p.x / c), cj = Math.floor(p.z / c); if (ci === this.ci && cj === this.cj && !this.more) { this.m.visible = this.geo.instanceCount > 0; return; } this.ci = ci; this.cj = cj; const L = this.live, A = this.at; let ch = false, left = 420; this.more = false;
+    for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) { const k = a * N + b, i = ci - (N >> 1) + (((a - ci + (N >> 1)) % N) + N) % N, j = cj - (N >> 1) + (((b - cj + (N >> 1)) % N) + N) % N; if (A[k * 2] === i && A[k * 2 + 1] === j) continue; if (left-- < 0) { this.more = true; L[k * 4 + 3] = 0; continue; } A[k * 2] = i; A[k * 2 + 1] = j; const r = hash(i, j), x = (i + .5 + (r - .5) * .8) * c, z = (j + .5 + (hash(j, i) - .5) * .8) * c, h = this.tuft(x, z, hash(i + 9, j)); L[k * 4] = x; L[k * 4 + 1] = this.y || 0; L[k * 4 + 2] = z; L[k * 4 + 3] = h; ch = true; }
+    if (!ch) return; let n = 0; const O = this.a.array; for (let k = 0; k < N * N; k++) if (L[k * 4 + 3]) { O[n * 4] = L[k * 4]; O[n * 4 + 1] = L[k * 4 + 1]; O[n * 4 + 2] = L[k * 4 + 2]; O[n * 4 + 3] = L[k * 4 + 3]; n++; } this.geo.instanceCount = n; this.m.visible = n > 0; this.a.clearUpdateRanges(); this.a.addUpdateRange(0, n * 4); this.a.needsUpdate = true;
+  }
+}
