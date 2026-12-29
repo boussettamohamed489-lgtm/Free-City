@@ -6,6 +6,15 @@ export const U = {
   time: { value: 0 }, night: { value: 0 }, wet: { value: 0 }, fogD: { value: .0011 }, height: { value: null }, hrect: { value: new THREE.Vector4(HX0 - HS / 2, HZ0 - HS / 2, HW * HS, HD * HS) },
   sky: { uNoiseS: { value: null }, sun: { value: V(0, 1, 0) }, moon: { value: V(0, 1, 0) }, uDay: { value: 1 }, zen: { value: C(0) }, hor: { value: C(0) }, glow: { value: C(0) }, sunC: { value: C(0) }, cloud: { value: .4 }, uT: { value: 0 }, flashS: { value: 0 } },
 };
+// The nearest street lamps, in view space, light people and cars the way they light the road under them
+export const NL = 6; U.lamps = { value: Array.from({ length: NL }, () => new THREE.Vector4()) };
+U.lampGL = `uniform vec4 uLamps[${NL}]; vec3 lampLit(vec3 p,vec3 n){ float s=0.; for(int i=0;i<${NL};i++){ vec4 q=uLamps[i]; if(q.w<.01) continue; vec3 d=q.xyz-p; float r=dot(d,d); s+=q.w*max(0.,dot(n,d)/sqrt(r)*.72+.28)/(1.+r*.05); } return vec3(1.,.70,.40)*s; }\n`;
+const near = []; let lampT = 0, lastX = 1e9, lastZ = 0; const LV = new THREE.Vector3();
+export function lampsUp(dt, all, cam, at, on) {
+  if ((lampT -= dt) < 0 || (at.x - lastX) ** 2 + (at.z - lastZ) ** 2 > 60) { lampT = .2; lastX = at.x; lastZ = at.z; near.length = 0; for (const o of all) { if (o.off) continue; const r = (o.x - at.x) ** 2 + (o.z - at.z) ** 2; if (r < 8100) near.push([r, o]); } near.sort((a, b) => a[0] - b[0]); near.length = Math.min(near.length, NL + 1); }
+  const L = U.lamps.value, R = Math.sqrt(near[NL]?.[0] ?? 8100); for (let i = 0; i < NL; i++) { const o = near[i]?.[1]; if (!o || !on) { L[i].w = 0; continue; } LV.set(o.x + Math.sin(o.ry) * 1.9, (o.y || 0) + 7.1, o.z + Math.cos(o.ry) * 1.9).applyMatrix4(cam.matrixWorldInverse); L[i].set(LV.x, LV.y, LV.z, on * 3.4 * smooth(R, R * .72, Math.hypot(o.x - at.x, o.z - at.z))); }
+}
+U.rained = { value: 0 };
 U.skyGL = `uniform sampler2D uNoiseS; uniform vec3 sun,moon,zen,hor,glow,sunC; uniform float uDay,cloud,uT,flashS;
   float sh(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
   vec3 skyCol(vec3 v,float full){ float y=max(v.y,0.), s=max(dot(v,sun),0.); vec3 c=mix(hor,zen,pow(smoothstep(0.,.75,y),.55)); c+=glow*(pow(s,6.)*.55+pow(s,2.)*.18)*(1.-y*.7);
@@ -43,7 +52,7 @@ export class Env {
     if ((this.nextWx -= dt) < 0) { const r = Math.random(); this.set(r < .52 ? 'clear' : r < .74 ? 'cloudy' : r < .92 ? 'rain' : 'fog'); }
     const W = WX[this.wx]; for (const k of ['cl', 'wet', 'fog', 'rain', 'dim']) this.w[k] = damp(this.w[k], W[k], k === 'wet' ? (W.wet > this.w.wet ? .12 : .035) : .16, dt);
     this.flash = Math.max(0, this.flash - dt * 3.5); this.bang = false; if (this.w.rain > .7 && (this.thunder -= dt) < 0) { this.thunder = 9 + Math.random() * 22; this.flash = 1; this.bang = true; }
-    this.apply(false, dt);
+    this.apply(false, dt); U.rained.value = damp(U.rained.value, this.inside ? 0 : this.w.rain > .3 ? 1 : 0, this.w.rain > .3 && !this.inside ? .16 : .05, dt);
     const s = this.sun, D = this.key, r = this.rng || 60, st = r * 2 / 1024, cx = Math.round((cam.x + fwd.x * r * .55) / st) * st, cz = Math.round((cam.z + fwd.z * r * .55) / st) * st, cy = this.inside ? cam.y : Math.min(cam.y, 60); s.target.position.set(cx, cy - 2, cz); if (this.inside) { s.position.set(cx + 52, cy + 190, cz + 66); s.intensity = 1.5; s.color.setHex(0xfff0dc); this.hemi.color.setHex(0xfff3e4); this.hemi.groundColor.setHex(0x9a8a78); this.hemi.intensity = 1.55; this.scene.environmentIntensity = .5; } else s.position.set(cx + D.x * 200, cy - 2 + D.y * 200, cz + D.z * 200);
     this.rain.visible = this.w.rain > .04 && !this.inside; this.rainM.uniforms.a.value = this.w.rain; this.rainM.uniforms.lum.value = .3 + this.day * .7;
   }
