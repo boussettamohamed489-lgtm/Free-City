@@ -4,7 +4,7 @@ import { G, dist2 } from './person.js';
 import { gunSplit, gunMat, GUNS } from './weapons.js';
 import { groundAt, raycast } from './physics.js';
 import { play } from './audio.js';
-const D = new THREE.Vector3(), E = new THREE.Vector3(), A = new THREE.Vector3(), Q1 = new THREE.Quaternion(), mags = [], TUBE = { thunder: .46, volcano: .58 };
+const D = new THREE.Vector3(), E = new THREE.Vector3(), A = new THREE.Vector3(), Q1 = new THREE.Quaternion(), mags = [], TUBE = { thunder: .46, volcano: .58, titan: .34, twin: .62 };
 export const tube = k => TUBE[k];
 /** After a hit has been dealt with: does the round fly on? h is a copy of the hit */
 export function onward(who, h, e, g, d, deep) {

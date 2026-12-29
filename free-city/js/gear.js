@@ -18,7 +18,7 @@ export const propGeo = {
 };
 export const THROW = { frag: 'قنبلة يدوية', fire: 'زجاجة حارقة', smoke: 'قنبلة دخان' };
 const holster = merge([box(.05, .15, .03, 0, -.045, .0, DARK), box(.056, .02, .07, 0, .02, 0, DARK), box(.012, .16, .034, -.03, .06, 0, 0x222426)]);
-const SMALL = ['star', 'flash'], q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), Q0 = new THREE.Vector3(), Q1 = new THREE.Vector3();
+const SMALL = ['star', 'flash', 'titan'], q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), Q0 = new THREE.Vector3(), Q1 = new THREE.Vector3();
 /** Shows the long gun on the back and the pistol on the thigh while they are not in hand */
 export function carry(p) {
   const ch = p.ch; if (!ch.sling) { const mk = b => { const m = new THREE.Mesh(gunGeo.star, gunMat); m.castShadow = true; m.visible = false; b.add(m); return m; }; ch.sling = mk(ch.b.chest); ch.side = mk(ch.b.thR); ch.hol = mk(ch.b.thR); ch.hol.geometry = holster; ch.hol.position.set(.118, -.09, .0); ch.side.position.set(.122, -.035, .012); ch.side.quaternion.setFromAxisAngle(X, -PI / 2); }
