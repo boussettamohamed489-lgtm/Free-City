@@ -1,2 +1,2 @@
-min=17
-url=https://github.com/boussettamohamed489-lgtm/Free-City/raw/main/fire-city-2.0.apk
+min=19
+url=https://github.com/boussettamohamed489-lgtm/Free-City/raw/main/fire-city-2.2.apk

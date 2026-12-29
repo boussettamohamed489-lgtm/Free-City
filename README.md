@@ -1,6 +1,6 @@
 # Fire City
 
-لعبة باتل رويال لهواتف أندرويد (7 أو أحدث). النسخة 2.0
+لعبة باتل رويال لهواتف أندرويد (7 أو أحدث). النسخة 2.2
 
 ## [تحميل اللعبة](https://github.com/boussettamohamed489-lgtm/Free-City/raw/main/fire-city.apk)
 
