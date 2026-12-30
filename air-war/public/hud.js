@@ -7,7 +7,7 @@ const HUD = {
   draw(dt) {
     const x = this.x, W = this.W, H = this.H, m = G.me; x.setTransform(this.d, 0, 0, this.d, 0, 0); x.clearRect(0, 0, W, H); if (G.state != 'play' || !m) return;
     const S = Math.min(1.15, Math.max(.72, H / 720)), g = '#7dffa0', F = (n, w) => { x.font = `${w || 600} ${Math.round(n * S)}px "Share Tech Mono","IBM Plex Sans Arabic",monospace`; }, T = (s, a, b, al, c) => { x.textAlign = al || 'center'; x.fillStyle = c || g; x.fillText(s, a, b); }, LN = (...p) => { x.beginPath(); for (let i = 0; i < p.length; i += 4) { x.moveTo(p[i], p[i + 1]); x.lineTo(p[i + 2], p[i + 3]); } x.stroke(); };
-    x.textBaseline = 'middle'; x.lineWidth = 1.6; x.strokeStyle = g; x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 3; x.direction = 'ltr';
+    x.textBaseline = 'middle'; x.lineWidth = 1.6; x.strokeStyle = g; x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = this.fast ? 0 : 3; x.direction = 'ltr';
     if (G.hurt > 0) { const q = x.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .62); q.addColorStop(0, 'rgba(150,10,0,0)'); q.addColorStop(1, `rgba(170,15,0,${G.hurt * 1.2})`); x.fillStyle = q; x.fillRect(0, 0, W, H); }
     G.gfx = (G.gfx || 0) + ((m.gl > 7.4 && !m.dead ? 1 : 0) - (G.gfx || 0)) * dt * .55; if (G.gfx > .03) { const q = x.createRadialGradient(W / 2, H / 2, H * .22, W / 2, H / 2, W * .58); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, `rgba(0,0,0,${G.gfx * .9})`); x.fillStyle = q; x.fillRect(0, 0, W, H); }
     if (!m.dead) {

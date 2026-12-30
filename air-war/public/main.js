@@ -5,7 +5,7 @@ let CAM;
   const $ = i => document.getElementById(i), store = { get(k, d) { try { return localStorage.getItem('ash_' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('ash_' + k, v); } catch { } } };
   const touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
   let R, scene, sun, ji = Math.max(0, JET_IDS.indexOf(store.get('jet', 'f35'))), show, paused = false, last = 0, q, spin = 2.5;
-  for (const [i, d] of [['ctl', '0'], ['dif', '1'], ['sta', '0'], ['qua', '1']]) { const kk = i == 'qua' ? 'gfx2' : i; $(i).value = store.get(kk, d); $(i).onchange = () => { store.set(kk, $(i).value); if (i == 'qua') location.reload(); }; }
+  for (const [i, d] of [['ctl', '0'], ['dif', '1'], ['sta', '0'], ['qua', touch ? '2' : '1']]) { const kk = i == 'qua' ? 'gfx2' : i; $(i).value = store.get(kk, d); $(i).onchange = () => { store.set(kk, $(i).value); if (i == 'qua') location.reload(); }; }
   $('nick').value = store.get('nick', 'صقر ' + (10 + Math.random() * 89 | 0)); $('nick').oninput = () => store.set('nick', $('nick').value);
 
   const pick = d => { ji = (ji + d + JET_IDS.length) % JET_IDS.length; const id = JET_IDS[ji], J = JETS[id]; store.set('jet', id); if (show) scene.remove(show); show = makeJet(id); show.userData.gear.visible = true; setEngine(show, .2, 1); show.position.set(0, WORLD.base.y + 2.2, WORLD.base.z); scene.add(show);
@@ -53,21 +53,21 @@ let CAM;
     $('i2').textContent = (G.mode == 'pvp' ? '' : 'الموجة ' + G.wave + '، ') + 'أسقطت ' + G.kills + '، خسرت ' + G.deaths; const P = [...G.jets.values()].filter(j => j.peer); $('i3').textContent = G.mode == 'solo' ? 'أهداف أرضية: ' + G.grd.filter(g => !g.dead && !(g.adv && !G.elite())).length + '، مدفع ' + (G.ammo.gun | 0) + '، شعلات ' + G.ammo.fl + '، رقائق ' + G.ammo.ch : NET.id ? (P.length + 1) + ' طيارين' + (P.length ? ': ' + P.sort((a, b) => b.kills - a.kills).slice(0, 4).map(p => p.name + ' ' + p.kills).join('، ') : '، بانتظار غيرك') : 'جاري الاتصال…';
     $('thr').firstChild.style.height = `calc(${G.thr / 1.3 * 100}% - 6px)`; $('thr').classList.toggle('ab', G.thr > 1);
   }
-  function resize() { const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1; R.setPixelRatio(Math.min(d, q.fx ? 2 : 1.25) * scale); R.setSize(w, h, false); CAM.aspect = w / h; CAM.updateProjectionMatrix(); HUD.size(w, h, Math.min(d, 2)); if (q.post) POST.size(R.domElement.width, R.domElement.height); }
-  let scale = 1, slow = 0, avg = 16;
+  function resize() { const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1; R.setPixelRatio(Math.min(d, q.pr) * scale); R.setSize(w, h, false); CAM.aspect = w / h; CAM.updateProjectionMatrix(); HUD.size(w, h, Math.min(d, HUD.fast ? 1.5 : 2)); if (q.post) POST.size(R.domElement.width, R.domElement.height); }
+  let scale = 1, slow = 0, avg = 16, seen = 0, hudT = 0;
   function frame(now) {
     requestAnimationFrame(frame); const raw = now - last, dt = Math.min(.05, raw / 1000 || .016); last = now; if (paused && G.mode == 'solo') return;
     // خفض الدقة تلقائيا إذا بطأ الجهاز
-    if (raw < 200) { avg += (raw - avg) * .04; if (avg > 27 && (slow += raw) > 2500 && scale > .55) { scale *= .85; slow = 0; resize(); } else if (avg < 27) slow = 0; }
+    if (raw < 1000 && ++seen > 20) { avg += (Math.min(raw, 250) - avg) * .1; if (avg > 24) { if ((slow += raw) > 900 && scale > .5) { scale = Math.max(.5, scale * clamp(Math.sqrt(19 / avg), .72, .92)); slow = 0; seen = 8; q.rub = Math.max(600, q.rub * .8); if (q.fx && scale < .72 && R.shadowMap.enabled) sun.castShadow = false; resize(); } } else slow = 0; }
     uTime.value += dt;
     if (G.state == 'play') { G.update(dt); G.camera(dt); SHD.update(G.me, q.fx); const p = G.me.pos; sun.target.position.copy(p); sun.position.copy(p).addScaledVector(SUN, 60); if ((uiT += dt) > .1) { uiT = 0; panel(); } }
     else { spin += dt * .12; const p = show.position, L = JETS[JET_IDS[ji]].L, w = innerWidth / innerHeight; const r = L * (w > 1.2 ? 1.12 : 1.9); CAM.fov = 42; CAM.updateProjectionMatrix(); show.rotation.y = spin; CAM.position.set(p.x + r * .32, p.y + L * .2, p.z + r); CAM.up.set(0, 1, 0); CAM.lookAt(p.x, p.y + L * .02, p.z); sun.target.position.copy(p); sun.position.copy(p).addScaledVector(t1.set(.3, .5, .6).normalize(), 60); }
-    CAM.updateMatrixWorld(); FX.update(dt); q.post ? POST.render(scene, CAM, G.state == 'play' && !G.me.dead ? clamp((G.me.vel.length() - 230) / 260, 0, 1) * .8 : 0) : R.render(scene, CAM); HUD.draw(dt);
+    CAM.updateMatrixWorld(); cullRubble(CAM.position, q.rub); FX.update(dt); q.post ? POST.render(scene, CAM, G.state == 'play' && !G.me.dead ? clamp((G.me.vel.length() - 230) / 260, 0, 1) * .8 : 0) : R.render(scene, CAM); hudT += dt; if (!HUD.fast || hudT > .03) { HUD.draw(hudT); hudT = 0; }
   }
   setTimeout(async () => {
     try {
       const pr = [0, 0], up = i => k => { pr[i] = k; $('lt').textContent = 'تحميل الطائرات والعالم… ' + Math.round((pr[0] * .3 + pr[1] * .7) * 100) + '%'; }; await Promise.all([loadTextures(up(0)), loadJets(up(1))]); await new Promise(f => setTimeout(f, 30));
-      const hi = $('qua').value == '1'; q = { fx: hi, city: hi, post: hi }; QHI = hi; R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: !hi, powerPreference: 'high-performance', logarithmicDepthBuffer: false }); if (!R.capabilities.isWebGL2 || !R.extensions.has('EXT_color_buffer_float') && !R.extensions.has('EXT_color_buffer_half_float')) q.post = false; if (q.post) POST.init(R); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
+      const hi = $('qua').value == '1', med = $('qua').value == '2'; LITE = !hi && !med; HUD.fast = touch || !hi; q = { fx: hi, city: hi || med, post: hi, rub: hi ? 2600 : med ? 1500 : 800, pr: hi ? touch ? 1.5 : 2 : med ? 1.25 : 1 }; QHI = hi; R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: !hi, powerPreference: 'high-performance', logarithmicDepthBuffer: false }); if (!R.capabilities.isWebGL2 || !R.extensions.has('EXT_color_buffer_float') && !R.extensions.has('EXT_color_buffer_half_float')) q.post = false; if (q.post) POST.init(R); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
       scene = new THREE.Scene(); CAM = new THREE.PerspectiveCamera(62, 1, 1.2, 42000); sun = buildWorld(scene, R, q).sun;
       if (hi) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = c.bottom = -16; c.right = c.top = 16; c.near = 5; c.far = 130; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; }
       FX.init(scene, q); HUD.init($('hud')); pick(0); G.init(scene); SHD.build(R, scene, G.grd); resize(); addEventListener('resize', resize); $('load').remove(); $('menu').hidden = false; requestAnimationFrame(frame);

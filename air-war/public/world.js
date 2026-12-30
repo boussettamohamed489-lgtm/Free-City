@@ -100,23 +100,26 @@ function loadTextures(cb) {
 }
 const uTime = { value: 0 };
 
-function terrainMesh() {
+function terrainMesh(cheap) {
   const g = new THREE.PlaneGeometry(WORLD.size, WORLD.size, WORLD.n, WORLD.n); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, H[i]);
   g.computeVertexNormals();
-  const m = new THREE.MeshStandardMaterial({ roughness: .96, metalness: 0, envMapIntensity: .35 });
+  const m = cheap ? new THREE.MeshLambertMaterial() : new THREE.MeshStandardMaterial({ roughness: .96, metalness: 0, envMapIntensity: .35 }), U = { tB: { value: null }, uB: { value: 1 } };
   m.onBeforeCompile = s => {
-    s.uniforms.nz = { value: NOISE }; s.uniforms.uT = uTime; s.uniforms.tD = { value: TEX.dirt }; s.uniforms.tG = { value: TEX.grass }; s.uniforms.tR = { value: TEX.rock }; s.uniforms.tN = { value: TEX.rock_n };
+    s.uniforms.tB = U.tB; s.uniforms.uB = U.uB; s.uniforms.nz = { value: NOISE }; s.uniforms.uT = uTime; s.uniforms.tD = { value: TEX.dirt }; s.uniforms.tG = { value: TEX.grass }; s.uniforms.tR = { value: TEX.rock }; s.uniforms.tN = { value: TEX.rock_n };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vN2;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position; vN2=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vW; varying vec3 vN2; uniform sampler2D nz,tD,tG,tR,tN; uniform float uT; vec3 ember; float gPave;
-vec3 ph(sampler2D t,vec2 w,float k){ return mix(texture2D(t,w/13.).rgb,texture2D(t,w/71.+.37).rgb,.5)*k+texture2D(t,w.yx/370.+.11).rgb*(1.-k); }
+varying vec3 vW; varying vec3 vN2; uniform sampler2D nz,tD,tG,tR,tN,tB; uniform float uT,uB; vec3 ember; float gPave;
+vec3 ph(sampler2D t,vec2 w,float k){ ${LITE ? 'return mix(texture2D(t,w/19.).rgb,texture2D(t,w.yx/370.+.11).rgb,1.-k);' : ''} return mix(texture2D(t,w/13.).rgb,texture2D(t,w/71.+.37).rgb,.5)*k+texture2D(t,w.yx/370.+.11).rgb*(1.-k); }
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float box(vec2 p,vec2 b,float e){vec2 d=abs(p)-b;return 1.-smoothstep(-e,e,max(d.x,d.y));}`)
       .replace('#include <color_fragment>', `
-vec2 w=vW.xz; float r=length(w); ember=vec3(0.);
+vec2 w=vW.xz; float r=length(w); ember=vec3(0.); gPave=0.;
+float dst=uB>.5?1250.:length(vW-cameraPosition), farK=uB>.5?0.:smoothstep(${cheap ? '450.,750.' : '1100.,1500.'},dst); vec3 fcol=vec3(0.);
+if(farK>0.){ fcol=texture2D(tB,vec2(w.x,-w.y)/${WORLD.size}.+.5).rgb; fcol*=fcol; fcol*=.62+1.5*dot(texture2D(tD,w/97.).rgb,vec3(.33)); }
+if(farK<1.){
 vec4 a=texture2D(nz,w*.00021),b=texture2D(nz,w*.0023),c=texture2D(nz,w*.021),e=texture2D(nz,w*.16);
-float dst=length(vW-cameraPosition), nearK=1.-smoothstep(300.,2600.,dst);
+float nearK=1.-smoothstep(300.,2600.,dst);
 float slope=1.-normalize(vN2).y;
 float pk=.65*(1.-smoothstep(200.,3500.,dst))+.1;
 vec3 pd=ph(tD,w,pk),pg=ph(tG,w,pk),pr=ph(tR,w,pk);
@@ -167,11 +170,16 @@ conc=mix(conc,vec3(.62),clamp(ln,0.,1.)*rw*(.6+.3*c.g));
 col=mix(col,conc,pave); ember*=1.-pave;
 gPave=pave;
 col*=mix(1.,.8+.4*e.g,nearK);
-diffuseColor.rgb=col*1.2;`)
-      .replace('#include <normal_fragment_maps>', `{ float nk=1.-smoothstep(150.,1800.,length(vW-cameraPosition)); vec3 n1=texture2D(tN,vW.xz/13.).xyz*2.-1.,n2=texture2D(tN,vW.xz/71.+.37).xyz*2.-1.; vec2 nn=(n1.xy*.8+n2.xy*1.1)*mix(1.,.2,gPave)*nk; vec3 wn=normalize(vN2+vec3(nn.x,0.,-nn.y)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); }`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=ember;');
+diffuseColor.rgb=col*1.2; }
+diffuseColor.rgb=mix(diffuseColor.rgb,fcol,farK);${cheap ? ' ember+=diffuseColor.rgb*vec3(.16,.155,.17);' : ''}`)
+      .replace('#include <normal_fragment_maps>', `{ float nk=1.-smoothstep(150.,1400.,length(vW-cameraPosition)); if(nk>0.){ vec3 n1=texture2D(tN,vW.xz/13.).xyz*2.-1.,n2=texture2D(tN,vW.xz/71.+.37).xyz*2.-1.; vec2 nn=(n1.xy*.8+n2.xy*1.1)*mix(1.,.2,gPave)*nk; vec3 wn=normalize(vN2+vec3(nn.x,0.,-nn.y)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); } }`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=ember;')
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif(uB>.5) gl_FragColor=vec4(sqrt(clamp(diffuseColor.rgb,0.,1.)),1.);');
   };
-  const t = new THREE.Mesh(g, m); t.receiveShadow = true; return t;
+  const t = new THREE.Mesh(g, m); t.receiveShadow = true;
+  t.bake = (R, n) => { // صورة علوية للأرض تُحسب مرة عند التحميل وتُستخدم للمسافات البعيدة
+    const h = WORLD.size / 2, rt = new THREE.WebGLRenderTarget(n, n, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: true }), c = new THREE.OrthographicCamera(-h, h, h, -h, 10, 20000), S = new THREE.Scene(), p = t.parent; rt.texture.anisotropy = 8;
+    c.position.set(0, 9000, 0); c.up.set(0, 0, -1); c.lookAt(0, 0, 0); S.add(t); U.uB.value = 1; U.tB.value = null; const o = R.getRenderTarget(); R.setRenderTarget(rt); R.render(S, c); R.setRenderTarget(o); U.tB.value = rt.texture; U.uB.value = 0; p?.add(t); }; return t;
 }
 
 function waterMesh() {
@@ -242,6 +250,8 @@ function ruinGeo(seed, w, d, h, dmg, n) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.userData = { h: hs.reduce((a, b) => a + b) / hs.length, top: Math.max(...hs), w, d }; return g;
 }
+const RUB = []; function cullRubble(p, d) { for (const m of RUB) m.visible = m.cc.distanceTo(p) - m.cr < d; }
+let LITE = false;
 const BLD = new Map(); // تصادم المباني حسب المربع
 function buildCity(scene, q) {
   const kinds = [ruinGeo(1, 44, 38, 150, .75, 4), ruinGeo(2, 36, 40, 105, .8, 4), ruinGeo(3, 46, 44, 64, .85, 3), ruinGeo(4, 40, 48, 42, .7, 3), ruinGeo(5, 50, 42, 26, .9, 3), ruinGeo(6, 48, 50, 13, .9, 4), ruinGeo(7, 34, 34, 190, .5, 4)];
@@ -273,7 +283,8 @@ function buildCity(scene, q) {
   }
   // أكوام الركام حول المباني
   const pg = new THREE.IcosahedronGeometry(1, q.fx ? 3 : 2), pp = pg.attributes.position, uv = pg.attributes.uv; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), y = pp.getY(i), z = pp.getZ(i), k = .55 + .8 * fbm(x * 2.6 + 9, z * 2.6 + y * 2 + 5, 4) + (noise2(x * 9 + 40, z * 9 + y * 7 + 40) > .62 ? .16 : 0); pp.setXYZ(i, x * k, y * k * .34, z * k); uv.setXY(i, x * 1.1, z * 1.1); } pg.computeVertexNormals();
-  const pm = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ map: TEX.rock, normalMap: TEX.rock_n, color: 0xb9b2a8, roughness: 1, envMapIntensity: .8 }), piles.length); piles.forEach((b, i) => { M.compose(new V3(b[0], groundY(b[0], b[1]) - .5, b[1]), Q.setFromAxisAngle(up, b[3]), new V3(b[2], b[2], b[2])); pm.setMatrixAt(i, M); }); pm.computeBoundingSphere(); scene.add(pm);
+  const pmat = new THREE.MeshStandardMaterial({ map: TEX.rock, normalMap: TEX.rock_n, color: 0xb9b2a8, roughness: 1, envMapIntensity: .8 }), cells = {}; for (const b of piles) (cells[Math.floor(b[0] / 700) + '|' + Math.floor(b[1] / 700)] ||= []).push(b);
+  for (const c of Object.values(cells)) { const pm = new THREE.InstancedMesh(pg, pmat, c.length); c.forEach((b, i) => { M.compose(new V3(b[0], groundY(b[0], b[1]) - .5, b[1]), Q.setFromAxisAngle(up, b[3]), new V3(b[2], b[2], b[2])); pm.setMatrixAt(i, M); }); pm.computeBoundingSphere(); pm.cc = pm.boundingSphere.center; pm.cr = pm.boundingSphere.radius; scene.add(pm); RUB.push(pm); }
   return fires;
 }
 function hitBuilding(x, y, z, pad) {
@@ -375,11 +386,11 @@ function buildWorld(scene, renderer, q) {
   buildHeights(); NOISE = noiseTexture(); PUFF = puffTexture();
   scene.fog = new THREE.FogExp2(0x888888, .0001);
   const sky = skyDome(); { const s = new THREE.Scene(); s.add(sky); const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(s, 0, .1, 100).texture; }
-  scene.add(sky, terrainMesh(), waterMesh());
+  const ter = terrainMesh(!q.fx); scene.add(sky, ter, waterMesh()); ter.bake(renderer, Math.min(LITE ? 2048 : 4096, renderer.capabilities.maxTextureSize));
   const fires = buildCity(scene, q), R = rng(808);
   for (let i = 0; i < 70; i++) { const a = R() * 6.28, r = 3600 + R() * 8500, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x - WORLD.base.x, (z - WORLD.base.z) * .5) < 1200 || groundY(x, z) < 8) { R(); continue; } fires.push([x, groundY(x, z) + 1, z, 14 + R() * 24]); }
   const F = fires.filter((_, i) => q.fx || i % 2 == 0);
-  scene.add(columns(F, q.fx ? 10 : 6, true), columns(F.filter((_, i) => i % (q.fx ? 3 : 4) == 0).map((f, i) => [f[0], f[1], f[2], f[3] * (i % 4 ? 1 : 1.9)]), q.fx ? 22 : 13, false), clouds(q.fx ? 46 : 18));
+  scene.add(columns(F, q.fx ? 10 : LITE ? 4 : 6, true), columns(F.filter((_, i) => i % (q.fx ? 3 : 4) == 0).map((f, i) => [f[0], f[1], f[2], f[3] * (i % 4 ? 1 : 1.9)]), q.fx ? 22 : LITE ? 8 : 13, false), clouds(q.fx ? 46 : 18));
   buildBase(scene);
   const sun = new THREE.DirectionalLight(0xffa565, 4.2); sun.position.copy(SUN).multiplyScalar(60); scene.add(sun, sun.target, new THREE.HemisphereLight(0x9aa3bd, 0x6b5443, 1.9));
   return { sun };
