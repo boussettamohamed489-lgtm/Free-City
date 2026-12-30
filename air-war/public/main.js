@@ -60,7 +60,7 @@ let CAM;
     // خفض الدقة تلقائيا إذا بطأ الجهاز
     if (raw < 200) { avg += (raw - avg) * .04; if (avg > 27 && (slow += raw) > 2500 && scale > .55) { scale *= .85; slow = 0; resize(); } else if (avg < 27) slow = 0; }
     uTime.value += dt;
-    if (G.state == 'play') { G.update(dt); G.camera(dt); const p = G.me.pos; sun.target.position.copy(p); sun.position.copy(p).addScaledVector(SUN, 60); if ((uiT += dt) > .1) { uiT = 0; panel(); } }
+    if (G.state == 'play') { G.update(dt); G.camera(dt); SHD.update(G.me, q.fx); const p = G.me.pos; sun.target.position.copy(p); sun.position.copy(p).addScaledVector(SUN, 60); if ((uiT += dt) > .1) { uiT = 0; panel(); } }
     else { spin += dt * .12; const p = show.position, L = JETS[JET_IDS[ji]].L, w = innerWidth / innerHeight; const r = L * (w > 1.2 ? 1.12 : 1.9); CAM.fov = 42; CAM.updateProjectionMatrix(); show.rotation.y = spin; CAM.position.set(p.x + r * .32, p.y + L * .2, p.z + r); CAM.up.set(0, 1, 0); CAM.lookAt(p.x, p.y + L * .02, p.z); sun.target.position.copy(p); sun.position.copy(p).addScaledVector(t1.set(.3, .5, .6).normalize(), 60); }
     CAM.updateMatrixWorld(); FX.update(dt); q.post ? POST.render(scene, CAM, G.state == 'play' && !G.me.dead ? clamp((G.me.vel.length() - 230) / 260, 0, 1) * .8 : 0) : R.render(scene, CAM); HUD.draw(dt);
   }
@@ -70,7 +70,7 @@ let CAM;
       const hi = $('qua').value == '1'; q = { fx: hi, city: hi, post: hi }; QHI = hi; R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: !hi, powerPreference: 'high-performance', logarithmicDepthBuffer: false }); if (!R.capabilities.isWebGL2 || !R.extensions.has('EXT_color_buffer_float') && !R.extensions.has('EXT_color_buffer_half_float')) q.post = false; if (q.post) POST.init(R); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
       scene = new THREE.Scene(); CAM = new THREE.PerspectiveCamera(62, 1, 1.2, 42000); sun = buildWorld(scene, R, q).sun;
       if (hi) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = c.bottom = -16; c.right = c.top = 16; c.near = 5; c.far = 130; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; }
-      FX.init(scene, q); HUD.init($('hud')); pick(0); G.init(scene); resize(); addEventListener('resize', resize); $('load').remove(); $('menu').hidden = false; requestAnimationFrame(frame);
+      FX.init(scene, q); HUD.init($('hud')); pick(0); G.init(scene); SHD.build(R, scene, G.grd); resize(); addEventListener('resize', resize); $('load').remove(); $('menu').hidden = false; requestAnimationFrame(frame);
     } catch (e) { console.error(e); $('lt').textContent = 'تعذر تشغيل الرسوم ثلاثية الأبعاد على هذا المتصفح. حدّث المتصفح أو جرّب جهازا آخر.'; }
   }, 60);
 }

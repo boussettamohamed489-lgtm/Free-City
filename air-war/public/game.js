@@ -251,17 +251,17 @@ const G = {
   },
   advanced(g, dt, D, m, d) {
     const W = WPN[g.kind]; if (g.m.userData.spin) g.m.userData.spin.rotation.y += dt * 1.6;
-    if ((g.ck = (g.ck || g.i * .03) - dt) <= 0) { g.ck = .25; g.see = !m.dead && !m.ground && m.pos.distanceTo(WORLD.base) > 3400 && this.sees(g, m, W.det * (this.net ? 1 : .72)); }
+    if ((g.ck = (g.ck || g.i * .03) - dt) <= 0) { g.ck = .25; const D = g.m.userData.lod; g.m.geometry = g.pos.distanceTo(CAM.position) > 1100 ? D.far : D.near; g.see = !m.dead && !m.ground && m.pos.distanceTo(WORLD.base) > 3400 && this.sees(g, m, W.det * (this.net ? 1 : .72)); }
     g.trk = clamp(g.trk + (g.see ? dt * D / 5 : -dt / 3.5), 0, 1); const st = g.trk >= 1 ? 2 : g.see && g.trk > .08 ? 1 : 0;
     if (st > g.st) { if (st == 1 && !(this.rwT > this.t)) { this.rwT = this.t + 5; this.log('رادار ' + W.ar + ' كشفك', 0); SND.beep(420, .1); } if (st == 2) { this.log(W.ar + ' يتتبعك: انزل خلف التضاريس أو ابتعد', 0); SND.beep(980, .16); } } g.st = st;
     // اعتراض القنابل والصواريخ والقذائف
     if (g.kind == 'dome' || g.kind == 'sling') {
-      const el = this.elite(), R = g.kind == 'dome' ? 2600 : 1700, go = (t, x) => { const q = new Missile(g.kind, t1.copy(g.pos).setY(g.pos.y + W.h).clone(), t2.copy(t.pos).sub(g.pos).normalize().add(Y).normalize().multiplyScalar(190).clone(), t, g.kind, 1); q.icpt = x; q.hard = 0; this.msl.push(q); };
+      const el = this.elite(), R = g.kind == 'dome' ? 2600 : 1700, go = (t, x) => { const q = new Missile(g.kind, t1.copy(g.pos).setY(g.pos.y + g.m.userData.muz - 3).clone(), t2.copy(t.pos).sub(g.pos).normalize().add(Y).normalize().multiplyScalar(190).clone(), t, g.kind, 1); q.icpt = x; q.hard = 0; this.msl.push(q); };
       for (const x of this.msl) if (x.own == 'me' && x.W.gnd && !x.gone && !x.rl && x.p.distanceTo(g.pos) < R && x.l > .8) { x.rl = 1; if (Math.random() < (el ? .22 : .45)) go(x, x); }
       for (const s of this.shells) if (!s.rl && s.t < 2.2 && s.t > 1 && Math.hypot(s.p.x - g.pos.x, s.p.z - g.pos.z) < 1500) { s.rl = 1; if (Math.random() < .55) go({ pos: new V3(s.p.x, groundY(s.p.x, s.p.z) + 420, s.p.z), vel: this.zero }, s); }
     }
     if (g.st < 2 || g.cd > 0 || d > W.r * (m.J.rcs < .4 ? .8 : 1) || this.inb >= [1, 2, 3][this.opt.diff]) return;
-    g.cd = (g.kind == 'dome' ? 17 : 26) + Math.random() * 10; this.inb++; const v = t1.copy(m.pos).sub(g.pos).normalize(); W.vl ? v.multiplyScalar(.12).setY(1) : v.setY(v.y + .55); this.msl.push(new Missile(g.kind, t2.copy(g.pos).setY(g.pos.y + W.h).clone(), v.normalize().multiplyScalar(75).clone(), m, g.kind, 1)); FX.smoke.add(g.pos, null, 5, 8, 34, .5, .47, .43, .6, 1); this.log(W.ar + ' أطلقت عليك', 0);
+    g.cd = (g.kind == 'dome' ? 17 : 26) + Math.random() * 10; this.inb++; const v = t1.copy(m.pos).sub(g.pos).normalize(); W.vl ? v.multiplyScalar(.12).setY(1) : v.setY(v.y + .55); this.msl.push(new Missile(g.kind, t2.copy(g.pos).setY(g.pos.y + g.m.userData.muz - 3).clone(), v.normalize().multiplyScalar(75).clone(), m, g.kind, 1)); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28, v = 14 + Math.random() * 16; FX.smoke.add(t1.copy(g.pos).setY(g.pos.y - 1), t2.set(Math.cos(a) * v, 2 + Math.random() * 6, Math.sin(a) * v), 4.5 + Math.random() * 3, 5, 22, .62, .56, .48, .75, 1.1); } FX.fire.add(g.pos, null, .3, 12, 20, 9, 5, 2, 1); this.log(W.ar + ' أطلقت عليك', 0);
   },
   ground(dt) {
     const m = this.me, D = [.5, .8, 1.15][this.opt.diff]; this.net = this.grd.some(r => r.kind == 'radar' && !r.dead); this.inb = this.msl.filter(x => x.t === m && x.W.sk == 'r' && WPN[x.own]).length; for (const g of this.grd) {
