@@ -1,0 +1,69 @@
+package ash.sky;
+import android.app.Activity;
+import android.os.Bundle;
+import android.view.*;
+import android.webkit.*;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+
+/** غلاف اللعبة: يقدم ملفاتها من داخل التطبيق ولا يحتاج إنترنت */
+public class Main extends Activity {
+  static final String HOST = "ash.localhost";
+  WebView web; Relay relay;
+
+  public class Bridge {
+    /** تشغيل غرفة على الشبكة المحلية، والنتيجة عنوانها أو نص فارغ */
+    @JavascriptInterface public synchronized String host() {
+      try { if (relay == null) { Relay r = new Relay(8080); r.start(); relay = r; } String ip = ip(); return ip.length() == 0 ? "" : ip + ":8080"; } catch (IOException e) { return ""; }
+    }
+    @JavascriptInterface public void exit() { runOnUiThread(new Runnable() { public void run() { finish(); } }); }
+  }
+
+  static String ip() {
+    String best = "";
+    try {
+      for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+        if (!n.isUp() || n.isLoopback()) continue; String name = n.getName();
+        for (InetAddress a : Collections.list(n.getInetAddresses())) if (a instanceof Inet4Address && a.isSiteLocalAddress()) {
+          boolean wifi = name.startsWith("wlan") || name.startsWith("ap") || name.startsWith("swlan") || name.startsWith("eth");
+          if (best.length() == 0 || wifi) best = a.getHostAddress();
+        }
+      }
+    } catch (SocketException e) { }
+    return best;
+  }
+
+  static String type(String p) {
+    if (p.endsWith(".html")) return "text/html"; if (p.endsWith(".js")) return "text/javascript"; if (p.endsWith(".json")) return "application/json";
+    if (p.endsWith(".jpg")) return "image/jpeg"; if (p.endsWith(".woff2")) return "font/woff2"; return "text/plain";
+  }
+
+  @Override protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    web = new WebView(this); web.setBackgroundColor(0xff17120e); setContentView(web);
+    WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
+    web.setOverScrollMode(View.OVER_SCROLL_NEVER); web.setHapticFeedbackEnabled(false);
+    web.setWebChromeClient(new WebChromeClient());
+    web.addJavascriptInterface(new Bridge(), "AshApp");
+    web.setWebViewClient(new WebViewClient() {
+      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) {
+        if (!HOST.equals(q.getUrl().getHost())) return null;
+        String p = q.getUrl().getPath(); if (p == null || p.equals("/")) p = "/index.html"; p = p.substring(1);
+        String t = type(p); boolean text = t.startsWith("text/") || t.endsWith("json");
+        try { return new WebResourceResponse(t, text ? "utf-8" : null, getAssets().open("www/" + p)); }
+        catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0])); }
+      }
+      @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !HOST.equals(android.net.Uri.parse(url).getHost()); }
+    });
+    web.loadUrl("http://" + HOST + "/");
+  }
+
+  void full() { getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION); }
+  @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) full(); }
+  @Override public void onBackPressed() { web.evaluateJavascript("window.ashBack?ashBack():false", new ValueCallback<String>() { public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); } }); }
+  @Override protected void onPause() { web.evaluateJavascript("window.ashHide&&ashHide()", null); web.onPause(); super.onPause(); }
+  @Override protected void onResume() { super.onResume(); web.onResume(); full(); }
+  @Override protected void onDestroy() { if (relay != null) relay.close(); web.destroy(); super.onDestroy(); }
+}

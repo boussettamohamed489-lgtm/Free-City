@@ -3,13 +3,13 @@
 'use strict';
 const US = { ir: 'AIM-9X', rad: 'AIM-120D', agm: 'AGM-65', bomb: 'GBU-31' }, RU = { ir: 'R-74M', rad: 'R-77', agm: 'Kh-38', bomb: 'KAB-500' };
 const JETS = {
-  f35: { name: 'F-35A Lightning II', ar: 'شبح متعددة المهام', L: 15.7, span: 10.7, mass: 19500, S: 42.7, ab: 191, mil: 125, vsl: 340, g: 9, roll: 3.6, rcs: .22, gun: ['GAU-22/A عيار 25', 181, 55, 13], w: US, load: [2, 4, 2, 2], col: ['#5d6369', '#555b61', '#686e74'], gold: 1,
+  f35: { name: 'F-35A Lightning II', ar: 'شبح متعددة المهام', L: 15.7, span: 10.7, mass: 19500, S: 42.7, ab: 191, mil: 125, vsl: 340, g: 9, roll: 3.6, rcs: .22, gun: ['GAU-22/A عيار 25', 181, 55, 13], w: { ...US, agm: 'GBU-53/B' }, load: [2, 4, 2, 2], col: ['#5d6369', '#555b61', '#686e74'], gold: 1,
     fus: [[0, .03, .02, 0, 1.6], [.8, .42, .26, 0, 1.6], [2.4, .85, .6, .05, 1.6], [4.2, 1.35, .85, .05, 1.8], [6, 1.75, .95, 0, 2.4], [9, 1.85, .95, 0, 2.4], [12, 1.45, .8, 0, 2.2], [13.6, .85, .68, 0, 2], [14.2, .7, .62, 0, 2]],
     surf: [[[1.4, .12, 5.6, 7], [2, .1, 6.9, 5.4], [5.35, 0, 9.6, 1.5]], [[1.1, 0, 11.4, 2.9], [3.4, 0, 13.4, 1.3]]], fins: [[1.15, .6, 10.7, 3.1, 2.5, 13, 1.35, 22]], canopy: [4.1, 1.75, .5, .62, .55], intake: [[1.35, -.02, 4.5, 4, .42, .62]], eng: [[0, 0, 14.2, .62]] },
   f16: { name: 'F-16C Block 72', ar: 'مقاتلة خفيفة رشيقة', L: 15, span: 10, mass: 12200, S: 27.9, ab: 131, mil: 79, vsl: 410, g: 9, roll: 4.8, rcs: .75, gun: ['M61A1 عيار 20', 511, 100, 9], w: US, load: [4, 4, 4, 2], col: ['#767d83', '#5a6168', '#83898e'], gold: 1,
     fus: [[0, .02, .02, .02, 2], [.7, .2, .19, .01, 2], [2.2, .47, .47, .02, 2], [3.8, .62, .74, .02, 2], [6, .85, .85, 0, 2.2], [8.5, 1, .8, 0, 2.3], [11.5, .85, .74, .03, 2.1], [13.4, .6, .62, .04, 2], [14, .56, .58, .04, 2]],
     surf: [[[.5, .1, 4.4, 8], [1, .1, 6.7, 4.7], [4.75, .05, 9.75, 1.15]], [[.8, -.1, 11.7, 2.7], [2.8, -.28, 13.4, 1.05]]], fins: [[0, .65, 9.7, 4.3, 3.05, 12.9, 1.5, 0], [.55, -.55, 10.9, 1.3, -.8, 11.3, .8, -22]], canopy: [3.9, 1.95, .47, .68, .6], intake: [[0, -.78, 4.5, 4.6, .62, .42]], eng: [[0, .04, 14, .55]], tipMsl: 1 },
-  f22: { name: 'F-22A Raptor', ar: 'شبح للتفوق الجوي', L: 18.9, span: 13.6, mass: 25000, S: 78, ab: 312, mil: 232, vsl: 415, g: 9, roll: 4.3, rcs: .18, gun: ['M61A2 عيار 20', 480, 100, 9], w: US, load: [2, 6, 0, 2], col: ['#6b7177', '#555b60', '#777d82'], gold: 1,
+  f22: { name: 'F-22A Raptor', ar: 'شبح للتفوق الجوي', L: 18.9, span: 13.6, mass: 25000, S: 78, ab: 312, mil: 232, vsl: 415, g: 9, roll: 4.3, rcs: .18, gun: ['M61A2 عيار 20', 480, 100, 9], w: { ...US, agm: 'GBU-53/B' }, load: [2, 6, 0, 2], col: ['#6b7177', '#555b60', '#777d82'], gold: 1,
     fus: [[0, .03, .02, 0, 1.5], [1, .48, .28, 0, 1.5], [3, .95, .7, .05, 1.6], [5.4, 1.5, .9, .05, 2], [7.5, 2.1, .95, 0, 2.8], [11, 2.2, .92, 0, 3], [14.5, 1.95, .75, 0, 3], [16.6, 1.5, .5, 0, 3.4], [17.2, 1.4, .42, 0, 3.4]],
     surf: [[[1.7, .15, 6.4, 9], [2.1, .13, 7.8, 7], [6.8, 0, 12.1, 1.7]], [[1.8, 0, 14.3, 3.8], [4.4, 0, 16.4, 1.6]]], fins: [[1.75, .6, 12.2, 4, 2.7, 14.4, 1.9, 28]], canopy: [4.9, 2, .52, .72, .6], intake: [[1.6, .02, 5.2, 4, .55, .62]], eng: [[.75, 0, 17.2, .55, 1], [-.75, 0, 17.2, .55, 1]] },
   f15: { name: 'F-15EX Eagle II', ar: 'ثقيلة بأكبر حمولة صواريخ', L: 19.4, span: 13, mass: 24000, S: 56.5, ab: 262, mil: 158, vsl: 412, g: 9, roll: 3.8, rcs: 1.25, gun: ['M61A1 عيار 20', 500, 100, 9], w: US, load: [4, 8, 4, 4], col: ['#535a60', '#454b51', '#5d646a'],
@@ -33,7 +33,7 @@ const JETS = {
   typhoon: { name: 'Eurofighter Typhoon', ar: 'أوروبية بجناح دلتا', L: 15.96, span: 10.95, mass: 15500, S: 51.2, ab: 180, mil: 120, vsl: 420, g: 9, roll: 4.4, rcs: .55, gun: ['BK-27 عيار 27', 150, 28, 19], w: { ir: 'IRIS-T', rad: 'AIM-120C', agm: 'Brimstone', bomb: 'Paveway IV' }, load: [4, 4, 6, 4], col: ['#858c91', '#7a8186', '#91979b'],
     fus: [[0, .02, .02, .05, 2], [.9, .28, .28, .04, 2], [2.8, .58, .65, .05, 2], [4.6, .68, .92, .05, 2], [7, .95, .95, 0, 2.6], [10, 1.15, .85, 0, 2.8], [13, 1.05, .7, 0, 2.6], [14.6, .9, .5, 0, 2.4]],
     surf: [[[.8, -.35, 6, 8.6], [1.2, -.35, 6.6, 7.9], [5.4, -.45, 12.2, 1.6]], [[.55, .22, 2.4, 1.7], [2.05, .02, 4, .6]]], fins: [[0, .8, 9.2, 4.8, 3.1, 13, 1.6, 0]], canopy: [4.1, 1.8, .48, .78, .68], intake: [[0, -.92, 5, 5, .85, .45]], eng: [[.47, -.05, 14.6, .45], [-.47, -.05, 14.6, .45]], tipPod: 1 },
-  rafale: { name: 'Dassault Rafale C', ar: 'فرنسية لكل المهام', L: 15.3, span: 10.9, mass: 14500, S: 45.7, ab: 150, mil: 100, vsl: 385, g: 9, roll: 4.5, rcs: .55, gun: ['30M791 عيار 30', 125, 42, 24], w: { ir: 'MICA IR', rad: 'MICA EM', agm: 'AASM', bomb: 'GBU-24' }, load: [4, 4, 4, 3], col: ['#6a7076', '#5d6368', '#757b80'],
+  rafale: { name: 'Dassault Rafale F5', ar: 'فرنسية متطورة ضد الدفاعات', L: 15.3, span: 10.9, mass: 14500, S: 45.7, ab: 150, mil: 100, vsl: 385, g: 9, roll: 4.5, rcs: .55, gun: ['30M791 عيار 30', 125, 42, 24], w: { ir: 'MICA IR', rad: 'MICA EM', agm: 'AASM', bomb: 'GBU-24' }, load: [4, 4, 4, 3], col: ['#6a7076', '#5d6368', '#757b80'],
     fus: [[0, .02, .02, -.05, 2], [.9, .3, .3, -.03, 2], [2.7, .6, .65, .02, 2], [4.4, .7, .9, .05, 2], [6.5, 1, .95, 0, 2.1], [9.5, 1.15, .82, 0, 2.4], [12.5, 1, .65, 0, 2.4], [14.2, .88, .5, 0, 2.4]],
     surf: [[[.8, 0, 5.6, 8], [1.15, 0, 6.2, 7.2], [5.35, -.08, 11.3, 1.6]], [[.85, .4, 4.3, 1.9], [2.6, .42, 5.8, .75]]], fins: [[0, .75, 8.6, 4.5, 3, 12.3, 1.5, 0]], canopy: [4, 1.7, .47, .75, .68], intake: [[.95, -.38, 5, 4, .42, .48]], eng: [[.45, 0, 14.2, .43], [-.45, 0, 14.2, .43]], tipMsl: 1 },
   j20: { name: 'J-20 Mighty Dragon', ar: 'شبح بعيدة المدى', L: 21.2, span: 13, mass: 27000, S: 73, ab: 290, mil: 180, vsl: 400, g: 9, roll: 3.7, rcs: .28, gun: null, w: { ir: 'PL-10', rad: 'PL-12', agm: 'KD-88', bomb: 'LS-6' }, load: [2, 6, 2, 2], col: ['#474e54', '#3d4449', '#535a60'], gold: 1,
@@ -42,7 +42,7 @@ const JETS = {
 };
 Object.assign(JETS.f35, { ext: { lr: ['AIM-260A', 2], arm: ['AGM-88G', 2] } });
 Object.assign(JETS.f16, { ext: { lr: [0, 0], arm: ['AGM-88E', 2] } });
-Object.assign(JETS.f22, { ext: { lr: ['AIM-260A', 2], arm: [0, 0] } });
+Object.assign(JETS.f22, { ext: { lr: ['AIM-260A', 2], arm: ['AGM-88G', 2] } });
 Object.assign(JETS.f15, { ext: { lr: ['AIM-260A', 4], arm: [0, 0] } });
 Object.assign(JETS.f18, { ext: { lr: ['AIM-174B', 2], arm: ['AGM-88E', 2] } });
 Object.assign(JETS.a10, { ext: { lr: [0, 0], arm: [0, 0] } });
@@ -50,19 +50,20 @@ Object.assign(JETS.su35, { ext: { lr: ['R-37M', 2], arm: ['Kh-31P', 2] } });
 Object.assign(JETS.su57, { ext: { lr: ['R-37M', 2], arm: ['Kh-58U', 2] } });
 Object.assign(JETS.mig29, { ext: { lr: [0, 0], arm: ['Kh-31P', 1] } });
 Object.assign(JETS.typhoon, { ext: { lr: ['Meteor', 4], arm: [0, 0] } });
-Object.assign(JETS.rafale, { ext: { lr: ['Meteor', 2], arm: [0, 0] } });
-Object.assign(JETS.j20, { ext: { lr: ['PL-15', 4], arm: [0, 0] } });
+Object.assign(JETS.rafale, { ext: { lr: ['Meteor', 2], arm: ['RJ10', 2] } });
+Object.assign(JETS.j20, { ext: { lr: ['PL-15', 4], arm: ['YJ-91', 2] } });
 const JET_IDS = Object.keys(JETS);
 
 function mergeGeo(list) {
-  const P = [], N = [], U = [], I = []; let o = 0;
+  const P = [], N = [], U = [], I = [], C = [], col = list.some(g => g.attributes.color); let o = 0;
   for (const g of list) {
     const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
     for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); u ? U.push(u.getX(i), u.getY(i)) : U.push(0, 0); }
+    if (col) { const c = g.attributes.color; for (let i = 0; i < p.count; i++) c ? C.push(c.getX(i), c.getY(i), c.getZ(i)) : C.push(1, 1, 1); }
     if (g.index) for (const i of g.index.array) I.push(i + o); else for (let i = 0; i < p.count; i++) I.push(i + o);
     o += p.count;
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+  const g = new THREE.BufferGeometry(); if (col) g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
 }
 function loft(rings, uvs, cap) { // حلقات من النقاط => سطح أملس
   const m = rings[0].length, P = [], U = [], I = [];
@@ -110,7 +111,8 @@ const JCACHE = {};
 const MSHAPE = {
   ir: [3, .064, [[-.4, .3, .22], [.33, .2, .15]], '#b9bcbd', '#23282b', '#8a6d1c'], rad: [3.65, .089, [[-.44, .22, .23], [-.02, .36, .2]], '#c3c6c6', '#d9d9d4', '#8a6d1c'], lr: [4.1, .115, [[-.43, .34, .24], [.02, 1.1, .07]], '#a4a9ab', '#c9cac4', '#8a3a1c'],
   agm: [2.6, .155, [[-.36, .85, .2]], '#565b4c', '#15181a', '#8a6d1c'], arm: [4.2, .127, [[-.42, .4, .24], [.03, .5, .38]], '#d2d2cc', '#8f8a7c', '#8a3a1c'],
-  sam: [5.6, .17, [[-.44, .5, .3], [-.05, 1.6, .16]], '#c9cabf', '#dcdcd3', '#8a3a1c'], lsam: [7.2, .26, [[-.45, .7, .34]], '#b7b9ae', '#d5d3c6', '#8a3a1c'], manpad: [1.55, .04, [[-.44, .14, .07], [.36, .08, .05]], '#5a5f4b', '#1c2022', '#8a6d1c']
+  sam: [5.6, .17, [[-.44, .5, .3], [-.05, 1.6, .16]], '#c9cabf', '#dcdcd3', '#8a3a1c'], lsam: [7.2, .26, [[-.45, .7, .34]], '#b7b9ae', '#d5d3c6', '#8a3a1c'], patriot: [5.2, .13, [[-.43, .34, .22], [.2, .3, .16]], '#c9cabf', '#b9bab0', '#8a3a1c'], barak: [4.5, .115, [[-.43, .34, .2], [-.05, 1.3, .08]], '#d2d3cc', '#d9d9d4', '#1c3f8a'], sling: [4.6, .15, [[-.43, .4, .2], [-.02, 1.5, .1]], '#c9cbc8', '#7e8890', '#1c3f8a'], dome: [3, .08, [[-.42, .3, .16], [.3, .22, .14]], '#cfd0c4', '#5b6167', '#8a6d1c'],
+  manpad: [1.55, .04, [[-.44, .14, .07], [.36, .08, .05]], '#5a5f4b', '#1c2022', '#8a6d1c']
 };
 const MCACHE = {};
 function missileGeo(k) {
@@ -126,7 +128,49 @@ function mslParts(k) {
 }
 const mslMesh = k => { const p = mslParts(k); return new THREE.Mesh(p.geo, p.mat); };
 let MATS;
+// نماذج FlightGear الحقيقية (GPL): انظر jets/CREDITS.txt. eng: [x, y, z, نصف القطر, تسطيح, فوهة إضافية]، st: تسليح ظاهر
+const REAL = {
+  f35: { tone: .68, eng: [[0, .45, 6.2, .55, 1, 1]], tip: [5.3, .55, 3], st: [] },
+  f16: { tone: .66, eng: [[0, .05, 5, .5, 1, 1]], tip: [4.8, .05, 2], st: [[4.85, .02, 1.4, 'ir'], [3.1, -.55, 1.2, 'rad']] },
+  f22: { tone: .66, eng: [[.72, -.72, 6.75, .42, .7], [-.72, -.72, 6.75, .42, .7]], tip: [6.6, -.6, 3.5], st: [] },
+  f15: { tone: .7, eng: [[.7, .1, 7, .5, 1, 1], [-.7, .1, 7, .5, 1, 1]], tip: [6.3, .3, 4.5], st: [[3.05, -.35, 1.6, 'rad'], [3.75, -.2, 1.6, 'ir'], [1.62, -.85, -.6, 'lr'], [1.62, -.85, 3.8, 'rad']] },
+  f18: { tone: .62, eng: [[.52, 0, 6.45, .42], [-.52, 0, 6.45, .42]], tip: [5.8, .3, 2.5], st: [] },
+  typhoon: { tone: .66, eng: [[.5, 0, 6.1, .42], [-.5, 0, 6.1, .42]], tip: [5.5, -.3, 4], st: [[4, -.72, 2.4, 'ir'], [2.9, -.75, 2, 'rad'], [1.05, -1.02, .2, 'rad']] },
+  mig29: { tone: .66, eng: [[1, -.2, 6, .45, 1, 1], [-1, -.2, 6, .45, 1, 1]], tip: [5.6, .3, 3], st: [[3.9, -.2, 1.6, 'ir'], [2.9, -.25, 1.2, 'rad']] },
+  su35: { tone: .62, eng: [[1.25, -1.1, 8.1, .55], [-1.25, -1.1, 8.1, .55]], tip: [7.2, -.4, 4.5], st: [[7.2, -.42, 2.6, 'ir'], [4.6, -.95, 1.6, 'rad'], [1.3, -2, .6, 'rad']] },
+  a10: { tone: .56, eng: [[1.5, 1.2, 4, .5], [-1.5, 1.2, 4, .5]], tip: [8.9, .7, 1.4], st: [[3.9, -.65, -.6, 'agm'], [6.3, -.35, -.5, 'ir']] },
+  su57: { tone: .62, eng: [[1.42, 0, 7.55, .5], [-1.42, 0, 7.55, .5]], tip: [7.1, .05, 5], st: [] },
+  rafale: { tone: .56, eng: [[.52, -.45, 6.75, .48, 1, 1], [-.52, -.45, 6.75, .48, 1, 1]], tip: [5.7, -.6, 4.2], st: [[5.72, -.62, 3.4, 'ir'], [3.6, -1.05, 2.6, 'rad'], [2.4, -1.05, 2.2, 'agm']] },
+  j20: { tone: .5, eng: [[.72, -.72, 8, .58, 1, 1], [-.72, -.72, 8, .58, 1, 1]], tip: [6.6, -.6, 3.5], st: [] }
+};
+const RAW = {};
+async function loadJets(cb) {
+  const ids = Object.keys(REAL), TL = new THREE.TextureLoader(); let n = 0;
+  await Promise.all(ids.map(async id => { const d = await (await fetch('jets/' + id + '.json')).json(); RAW[id] = d; d.tex = {}; await Promise.all([...new Set(d.groups.map(g => g.t).filter(Boolean))].map(t => new Promise((ok, no) => TL.load('jets/' + t, x => { x.colorSpace = THREE.SRGBColorSpace; x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; d.tex[t] = x; ok(); }, undefined, no)))); cb(++n / ids.length); }));
+}
+// نسخة خفيفة للمسافات البعيدة: ندمج الرؤوس المتقاربة
+function lite(geo, q) {
+  const P = geo.attributes.position.array, N = geo.attributes.normal, I = geo.index.array, m = new Map(), id = [], o = [];
+  for (let i = 0; i < P.length / 3; i++) { const k = Math.round(P[i * 3] / q) + ',' + Math.round(P[i * 3 + 1] / q * 2) + ',' + Math.round(P[i * 3 + 2] / q) + ',' + (N.getY(i) > .2 ? 1 : N.getY(i) < -.2 ? 2 : 0); if (!m.has(k)) m.set(k, i); id.push(m.get(k)); }
+  for (let i = 0; i < I.length; i += 3) { const a = id[I[i]], b = id[I[i + 1]], c = id[I[i + 2]]; if (a != b && b != c && a != c) o.push(a, b, c); }
+  const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(o); return g;
+}
+function realParts(id) {
+  const d = RAW[id], R = REAL[id], J = JETS[id], bin = Uint8Array.from(atob(d.b), c => c.charCodeAt(0)).buffer, meshes = [], metal = [], dark = [];
+  for (const g of d.groups) {
+    const geo = new THREE.BufferGeometry(), P = new Int16Array(bin, g.o[0], g.n * 3), N = new Int8Array(bin, g.o[1], g.n * 3), U = new Uint16Array(bin, g.o[2], g.n * 2), u = new Float32Array(g.n * 2), p = new Float32Array(g.n * 3);
+    for (let i = 0; i < p.length; i++) p[i] = P[i] / 1500; for (let i = 0; i < u.length; i++) u[i] = U[i] / 65535 * g.us + g.u0[i & 1];
+    geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); geo.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, g.o[3], g.i), 1));
+    let mat; if (g.r == 'glass') mat = 'glass'; else if (g.t) { const t = d.tex[g.t]; mat = new THREE.MeshStandardMaterial({ map: t, color: g.r == 'gear' ? 0xffffff : new THREE.Color().setScalar(R.tone), bumpMap: t, bumpScale: 1.2, roughness: .5, metalness: g.r == 'gear' ? .15 : .28, envMapIntensity: 1.15, side: THREE.DoubleSide }); } else { const c = new THREE.Color().setRGB(...g.c.map(v => Math.min(.62, v)), THREE.SRGBColorSpace); mat = new THREE.MeshStandardMaterial({ color: c, roughness: .6, metalness: .25, side: THREE.DoubleSide }); }
+    meshes.push([geo, mat, g.r]);
+  }
+  for (const [x, y, z, r, sy, own] of R.eng) if (own) { metal.push(loft([ring(r * 1.1, r * 1.1, x, y, z - 1, 2, 32), ring(r * 1.06, r * 1.06, x, y, z - .7, 2, 32), ring(r * .8, r * .8, x, y, z, 2, 32), ring(r * .76, r * .76, x, y, z - .02, 2, 32), ring(r * .92, r * .92, x, y, z - .9, 2, 32)], (p, u, v) => [v, u])); }
+  const st = {}; for (const [x, y, z, k] of R.st) for (const m of [1, -1]) { const g = mslParts(k).geo.clone(); g.translate(x * m, y, z); (st[k] ||= []).push(g); }
+  const far = meshes.filter(m => m[2] != 'gear').map(([g, m]) => [lite(g, .34), m]).filter(m => m[0].index.count);
+  return JCACHE[id] = { real: meshes, far, metal: metal.length ? mergeGeo(metal) : null, stores: Object.entries(st).map(([k, l]) => [mergeGeo(l), mslParts(k).mat]), eng: R.eng.map(e => [e[0], e[1], e[2], e[3] * .78, e[4] || 1]), tip: R.tip };
+}
 function jetParts(id) {
+  if (!JCACHE[id] && RAW[id]) return realParts(id);
   if (JCACHE[id]) return JCACHE[id];
   const J = JETS[id], L = J.L, z0 = L * .56, body = [], dark = [], metal = [], F = J.fus, zE = F[F.length - 1][0], rings = [];
   const pilot = [];
@@ -182,11 +226,19 @@ function makeJet(id) {
     pilot: new THREE.MeshStandardMaterial({ color: 0x4b5240, roughness: .8 }), visor: new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: .08, metalness: .9 }),
     decal: new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: .7, map: canvasTex(128, 128, c => { c.strokeStyle = 'rgba(30,34,38,.62)'; c.lineWidth = 9; c.beginPath(); c.arc(64, 64, 50, 0, 7); c.stroke(); c.fillStyle = 'rgba(30,34,38,.62)'; c.beginPath(); for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * 2.094; c.lineTo(64 + Math.cos(a) * 36, 64 + Math.sin(a) * 36); } c.fill(); }) }),
     gold: new THREE.MeshStandardMaterial({ color: 0x7a5a24, roughness: .03, metalness: .75, envMapIntensity: 1.3, transparent: true, opacity: .7, depthWrite: false }), glass: new THREE.MeshStandardMaterial({ color: 0x2c3a40, roughness: .03, metalness: .6, envMapIntensity: 1.3, transparent: true, opacity: .62, depthWrite: false }) };
+  if (P.real) {
+    const add = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = m !== MATS.gold && m !== MATS.glass; if (!o.castShadow) o.renderOrder = 1; return o; }, lod = new THREE.LOD(), near = new THREE.Group(), far = new THREE.Group(), gear = g.userData.gear = new THREE.Group(), M = m => m == 'glass' ? (J.gold ? MATS.gold : MATS.glass) : m; gear.visible = false; near.add(gear); lod.addLevel(near, 0); lod.addLevel(far, 380); g.add(lod);
+    for (const [geo, m, r] of P.real) (r == 'gear' ? gear : near).add(add(geo, M(m))); for (const [geo, m] of P.far) far.add(add(geo, M(m))); if (P.metal) near.add(add(P.metal, MATS.metal)); for (const [q, m] of P.stores) near.add(add(q, m));
+    return finishJet(g, P, J);
+  }
   P.mat ||= new THREE.MeshStandardMaterial({ map: P.map, normalMap: P.nor, normalScale: new THREE.Vector2(.55, .55), roughnessMap: P.rough, roughness: .82, metalness: .3, envMapIntensity: 1.35, side: THREE.DoubleSide });
   const add = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
   add(P.body, P.mat); add(P.dark, MATS.dark); add(P.metal, MATS.metal); add(P.pilot, MATS.pilot); { const v = new THREE.Mesh(new THREE.SphereGeometry(.135, 14, 10), MATS.visor); v.position.set(...P.vis); g.add(v); const d = new THREE.Mesh(P.decal, MATS.decal); d.receiveShadow = true; g.add(d); const n = add(P.canopy, J.gold ? MATS.gold : MATS.glass); n.castShadow = n.receiveShadow = false; n.renderOrder = 1; }
   for (const [q, m] of P.stores) add(q, m);
   g.userData.gear = add(P.gear, MATS.gear); g.userData.gear.visible = false;
+  return finishJet(g, P, J);
+}
+function finishJet(g, P, J) {
   const fm = flameMat(), glow = new THREE.MeshBasicMaterial({ color: 0xff7a30 }); g.userData.flame = fm; g.userData.glow = glow; g.userData.cones = [];
   for (const [x, y, z, r, sy] of P.eng) {
     const d = new THREE.Mesh(new THREE.CircleGeometry(r * .98, 20), glow); d.position.set(x, y, z - .35); d.scale.y = sy; g.add(d);
@@ -202,9 +254,14 @@ function setEngine(g, thr, dt) { // thr: 0..1 عادي، حتى 1.3 حارق
 }
 
 // أهداف أرضية
+let GTEX; const gndTex = () => GTEX ||= canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#d8d8d8'; c.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(${i % 2 ? '70,66,56' : '255,250,235'},.22)`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 20 + Math.random() * 45, 12 + Math.random() * 28, Math.random() * 3, 0, 7); c.fill(); } for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(30,24,16,${Math.random() * .25})`; c.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 9); } c.strokeStyle = 'rgba(0,0,0,.4)'; for (let i = 0; i <= 4; i++) { c.strokeRect(i * 64, -2, 64, 260); c.strokeRect(-2, i * 64, 260, 64); } }, true);
 function groundModel(kind) {
-  const B = (w, h, d, x, y, z, rx, rz) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return g; }, C = (r, l, x, y, z, rx, rz, n) => { const g = new THREE.CylinderGeometry(r, r, l, n || 10); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return g; };
-  const wh = (n, w, l, r) => { const a = []; for (let i = 0; i < n; i++) for (const m of [1, -1]) a.push(C(r, .5, m * w, r, -l / 2 + i * l / (n - 1), 0, Math.PI / 2)); return a; };
+  let tn = 1; const paintC = g => { const n = g.attributes.position.count, a = new Float32Array(n * 3).fill(tn); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }, B = (w, h, d, x, y, z, rx, rz) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return paintC(g); }, C = (r, l, x, y, z, rx, rz, n) => { const g = new THREE.CylinderGeometry(r, r, l, n || 10); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return paintC(g); };
+  const wh = (n, w, l, r) => { const a = [], o = tn; tn = .22; for (let i = 0; i < n; i++) for (const m of [1, -1]) a.push(C(r, .5, m * w, r, -l / 2 + i * l / (n - 1), 0, Math.PI / 2)); tn = o; return a; }, tt = (v, ...l) => l, K = (v, f) => { const o = tn; tn = v; const g = f(); tn = o; return g; },
+    // شاحنة 8x8 مع كابينة وزجاج، ولوح رادار، وصناديق إطلاق
+    truck = (x, z, l) => { const G2 = [B(2.9, .55, l, 0, 1.45, 0), B(2.8, 1.9, 2.3, 0, 2.6, -l / 2 + 1.1), K(.12, () => B(2.5, .75, .1, 0, 3.05, -l / 2 - .06)), K(.12, () => B(2.86, .7, 1, 0, 3.05, -l / 2 + .9)), K(.5, () => B(2.4, .9, .9, 0, 2.2, -l / 2 + 2.9)), ...wh(4, 1.25, l - 2, .62)]; for (const g of G2) g.translate(x, 0, z); return G2; },
+    box = (x, y, z, w, h, l, rx) => { const G2 = [B(w, h, l, x, y, z, rx)], e = new THREE.BoxGeometry(w * .86, h * .86, .08); e.translate(0, 0, -l / 2 - .02); e.rotateX(rx); e.translate(x, y, z); G2.push(K(.3, () => paintC(e))); for (const f of [-.3, .1, .4]) { const q = new THREE.BoxGeometry(w * 1.05, h * 1.05, .14); q.translate(0, 0, l * f); q.rotateX(rx); q.translate(x, y, z); G2.push(K(.75, () => paintC(q))); } return G2; };
+  let spin = null;
   let g, col = 0x4a4a36;
   if (kind == 'tank') g = [B(3.4, .9, 7, 0, 1.15, 0), B(.7, 1, 7.2, 1.6, .7, 0), B(.7, 1, 7.2, -1.6, .7, 0), B(2.4, .8, 3.2, 0, 2, .3), C(.11, 5.4, 0, 2.05, -3.8, Math.PI / 2), B(.8, .4, .8, .5, 2.55, .5), ...wh(6, 1.6, 6, .42)];
   else if (kind == 'sam') g = [B(3, .8, 11, 0, 1.6, 0), B(2.8, 1.8, 2.4, 0, 2.6, -4.6), ...wh(4, 1.3, 9, .65), ...[[-.75, 2.9], [.75, 2.9], [-.75, 4.1], [.75, 4.1]].map(([x, y]) => C(.52, 7.4, x, y + 1.6, 1.4, Math.PI / 2 - .75))];
@@ -212,8 +269,12 @@ function groundModel(kind) {
   else if (kind == 'manpad') g = [...[-.9, .9].map(x => C(.24, 1.1, x, 1, 0)), ...[-.9, .9].map(x => C(.15, .3, x, 1.75, 0)), C(.09, 1.7, .9, 1.75, -.2, Math.PI / 2 - .5), B(4, .8, .8, 0, .4, -1.3), B(.8, .8, 2, -2, .4, -.4), B(.8, .8, 2, 2, .4, -.4)];
   else if (kind == 'aaa') g = [B(3.2, 1.1, 6.6, 0, 1.2, 0), ...wh(6, 1.5, 5.6, .42), B(2.6, 1.2, 2.8, 0, 2.3, 0), ...[-1.1, -.8, .8, 1.1].map(x => C(.07, 3.6, x, 3.3, -2, Math.PI / 2 - .6)), B(1.6, 1, .2, 0, 3.6, 1.3)];
   else if (kind == 'art') g = [B(3.2, 1.1, 6.8, 0, 1.2, 0), ...wh(6, 1.5, 5.8, .42), B(2.9, 1.5, 3.6, 0, 2.5, 1), C(.17, 7.4, 0, 4.2, -3.2, Math.PI / 2 - .5)];
-  else if (kind == 'radar') g = [B(3, .8, 9, 0, 1.6, 0), ...wh(4, 1.3, 7, .6), B(2.7, 1.7, 2.2, 0, 2.6, -3.6), C(.35, 5, 0, 4, 1), B(7, 4.4, .4, 0, 7.4, 1, -.25)];
+  else if (kind == 'radar') g = [B(3, .8, 9, 0, 1.6, 0), ...wh(4, 1.3, 7, .6), B(2.7, 1.7, 2.2, 0, 2.6, -3.6), C(.35, 5, 0, 4, 1)], spin = [B(7, 4.4, .3, 0, 7.4, 0, -.2), ...[-1.6, -.5, .6, 1.7].map(y => K(.45, () => B(6.8, .14, .5, 0, 7.4 + y, -.1, -.2))), K(.4, () => B(1.2, .8, 1.6, 0, 6.6, 1))];
+  else if (kind == 'patriot') { col = 0x8d7f5e; g = [...truck(0, 0, 11), ...[[-.68, 0], [.68, 0], [-.68, 1.25], [.68, 1.25]].flatMap(([x, y]) => box(x, 4.4 + y * .8, .9 + y * .62, 1.2, 1.12, 5.6, .67)), B(2.6, .4, 3.4, 0, 2.2, 1.6), ...truck(17, 4, 10), K(.8, () => B(2.9, 3.6, .8, 17, 4.7, 4.4, .38)), K(.35, () => B(2.5, 2.5, .1, 17, 5.0, 3.86, .38)), K(.6, () => B(2.7, 2.2, 3.4, 17, 2.9, 7.4)), ...truck(-16, 7, 9), B(2.8, 2.5, 5, -16, 3, 8.4), K(.4, () => C(.09, 11, -15, 7, 9))]; }
+  else if (kind == 'barak') { col = 0x6e6e54; g = [...truck(0, 0, 12), ...[-1, 0, 1, 2].flatMap(i => [-.62, .62].flatMap(x => box(x, 4.6, 1 + i * 1.12, 1.02, 1.02, 5.4, Math.PI / 2))), B(2.9, .5, 5.4, 0, 2, 1.6), ...truck(17, 3, 10), C(.45, 3.4, 17, 3.4, 5), ...truck(-15, 6, 9), B(2.8, 2.4, 5, -15, 2.9, 7.4)]; spin = [B(4.4, 3.6, .7, 0, 6.8, 0, -.26), K(.3, () => B(4, 3.2, .1, 0, 6.9, -.42, -.26)), K(.6, () => B(1.6, 1.2, 1.4, 0, 5.4, .4))]; spin.at = [17, 5]; }
+  else if (kind == 'sling') { col = 0x7d7a62; g = [...truck(0, 0, 13), ...[-1, 0, 1].flatMap(i => [-.62, .62].flatMap(x => box(x, 5, 2.4 + i * 1.12, 1.02, 1.02, 6.6, 1.32))), B(2.9, .5, 5, 0, 2, 2.4), ...truck(18, 2, 11), K(.8, () => B(4.6, 4.6, .8, 18, 5.4, 4, .3)), K(.3, () => B(4.1, 4.1, .1, 18, 5.5, 3.56, .3)), ...truck(-16, 5, 9), B(2.8, 2.5, 5, -16, 3, 6.4), K(.4, () => C(.09, 12, -15, 7, 7))]; }
+  else if (kind == 'dome') { col = 0x9a8b69; g = [B(3.2, .35, 6.4, 0, 1.15, 0), ...[[-1.7, -2.8], [1.7, -2.8], [-1.7, 2.8], [1.7, 2.8]].map(([x, z]) => K(.5, () => C(.14, 1.3, x, .6, z))), B(2.9, 2.6, 4.2, 0, 3.9, .4, 1.0), ...[0, 1, 2, 3].flatMap(r => [0, 1, 2, 3, 4].map(c => { const e = new THREE.BoxGeometry(.44, .5, .1); e.translate(-1.14 + c * .57, -.92 + r * .61, -2.12); e.rotateX(1.0); e.translate(0, 3.9, .4); return K(.32, () => paintC(e)); })), K(.7, () => B(.4, 2.4, .4, -1.3, 2.2, 1.6)), K(.7, () => B(.4, 2.4, .4, 1.3, 2.2, 1.6)), ...truck(15, 3, 10), K(.8, () => B(3.6, 3.6, .7, 15, 4.9, 5, .3)), K(.3, () => B(3.2, 3.2, .1, 15, 5, 4.6, .3)), ...truck(-13, 5, 8), B(2.7, 2.3, 4.4, -13, 2.9, 6.2)]; }
   else { g = [B(34, 8, 24, 0, 4, 0), B(22, 5, 15, 0, 10.5, 0), C(.25, 22, 8, 18, 0), C(.25, 16, -7, 16, 3), B(8, 3, 26, 0, 1.5, 0)]; col = 0x57544c; }
-  const m = new THREE.Mesh(mergeGeo(g), new THREE.MeshStandardMaterial({ color: col, roughness: .85, metalness: .15 }));
+  const m = new THREE.Mesh(mergeGeo(g), new THREE.MeshStandardMaterial({ color: col, map: gndTex(), vertexColors: true, roughness: .82, metalness: .12 })); m.userData.col = col; if (spin) { const s = m.userData.spin = new THREE.Mesh(mergeGeo(spin), m.material); s.position.set(spin.at?.[0] || 0, 0, spin.at?.[1] ?? 1); m.add(s); }
   if (kind != 'hq') m.scale.setScalar(1.5); return m;
 }

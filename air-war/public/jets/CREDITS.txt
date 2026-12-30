@@ -1,0 +1,17 @@
+Aircraft models and textures in this folder are modified from FlightGear FGAddon
+https://sourceforge.net/p/flightgear/fgaddon/HEAD/tree/trunk/Aircraft/
+FGAddon is distributed under the GNU GPL. Texts: GPL-2.0.txt, GPL-3.0.txt.
+Changes (2026-12): converted from AC3D to JSON with tools/conv.py, parts removed, scaled, textures recoloured/resized.
+
+f16      f16                             GPL-2.0-or-later  Erik Hofman and others (upstream authors.txt)
+f35      F-35B                           GPL-3.0 file      Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown
+su57     T-50                            GPL-3.0 file      Petar Jedvaj, Ummon Karpe, StuartC
+typhoon  eurofighter                     GPL-2.0           Maverick Alex and others
+mig29    Mig-29                          GPL-2.0           see upstream README.txt
+a10      A-10                            GPL-2.0           see upstream A-10-readme.txt
+su35     Sukhoi-Su-33                    COPYING upstream  Emmanuel Baranger
+rafale   JAS39-Gripen, reshaped          GPL-2.0           Lionel Adam, Emmanuel Baranger
+f22      Lockheed-Martin-FA-22A-Raptor   GPL notice in its -set.xml   Fabrizio Fracaroli
+j20      same F-22 model, reshaped       as f22            Fabrizio Fracaroli
+f15      F-15                            no licence file in its folder; FGAddon terms   Richard Harrison and others
+f18      f18                             no licence file in its folder; FGAddon terms   Fabrice Kauffmann
