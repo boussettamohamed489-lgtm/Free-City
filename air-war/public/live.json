@@ -1,7 +1,7 @@
 {
-"v": 1,
+"v": 2,
 "app": 4,
-"note": "طائرة F-22X الجديدة بسحابة التخفي و4 صواريخ تصيد الدفاعات لحالها",
+"note": "وصل التحديث المباشر! رقمه يظهر تحت الشعار",
 "url": "https://github.com/boussettamohamed489-lgtm/Free-City",
 "files": {
 "arms.js": [
@@ -317,8 +317,8 @@
 43698
 ],
 "live.js": [
-"67186f296069be1fd3bd262262c30ef63d12586c058b0e06c02a65e2bc8b4dd6",
-2321
+"e13f7c1c93bed84f9cda92eaef051c5d4f45f1d6fb89e90cf099f5d8fe2e229c",
+2427
 ],
 "login.js": [
 "a6c14ba6b45460e69a4ee4f76618b4c055cfe6ac61504743a72c36e2d67f3290",
