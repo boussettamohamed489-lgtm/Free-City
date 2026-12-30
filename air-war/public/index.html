@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>سماء الرماد</title>
+<meta name="claude:search" content="Arabic 3D air combat game, a jet fighter simulator in the browser. Pick one of twelve fighter jets such as the F-35A or F-16, fly over a burning ruined city, and fight with cannon, missiles, bombs and artillery strikes. Solo waves, online co-op and online player versus player. Dark smoky sunset look, with touch and keyboard controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Share+Tech+Mono&display=swap">
+<style>
+:root{color-scheme:dark;--sand:#f3e4cb;--fire:#ff7a2f;--ash:#17130f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#17120e;color:var(--sand);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#hud{pointer-events:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#17120e;z-index:9}
+h1{font:400 clamp(34px,8vh,64px)/1 Lalezar,"IBM Plex Sans Arabic",sans-serif;margin:0;color:var(--sand);text-shadow:0 2px 18px #0009}
+#menu{position:fixed;inset:0;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:linear-gradient(#120d09b0,#120d0900 32%,#120d0900 55%,#120d09d9)}
+#menu>*{position:relative}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.set{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:560px}
+.set label{display:flex;align-items:center;gap:8px;background:#1a140fcc;padding:0 12px;min-height:44px;border-radius:4px;font-size:14px}
+.set input,.set select{background:none;border:0;border-bottom:1px solid #f3e4cb66;font-size:16px;padding:4px 2px;width:auto;max-width:130px}.set option{background:#221a13}
+.mid{flex:1;display:flex;align-items:center;justify-content:space-between;min-height:0}
+.mid button{width:52px;height:72px;border:0;background:#1a140faa;border-radius:4px;display:grid;place-items:center}.mid svg{width:22px;fill:none;stroke:var(--sand);stroke-width:3}
+.bot{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:end}
+#jn{font:700 clamp(22px,5vh,36px)/1.1 "IBM Plex Sans Arabic";direction:ltr;text-align:right;margin:0}#jd{margin:2px 0 8px;color:#e2c9a4;font-size:15px}
+#spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 20px;font-size:13px}#spec div{display:grid;grid-template-columns:58px minmax(0,1fr) 78px;gap:8px;align-items:center}#spec i{height:4px;background:#f3e4cb2b;display:block}#spec b{display:block;height:100%;background:var(--sand)}#spec span:last-child{direction:ltr;text-align:left;white-space:nowrap}
+#arms{font-size:13px;margin:8px 0 0;color:#e2c9a4}#arms bdi{color:var(--sand)}
+.go{display:grid;gap:8px}.go button{border:0;border-radius:4px;min-height:48px;font-weight:700;background:#2a2018e8;color:var(--sand);padding:6px 14px;text-align:right}.go button small{display:block;font-weight:400;font-size:13px;opacity:.8;line-height:1.3}
+.go #solo{background:var(--fire);color:#1b0e04;font-size:20px;min-height:58px}.go .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.go button:disabled{opacity:.5;cursor:default}
+#net{font-size:13px;margin:0;min-height:20px;color:#e2c9a4}
+#ui{position:fixed;inset:0;pointer-events:none}#ui>*{pointer-events:auto}
+.b{position:absolute;border:1.5px solid #f3e4cb80;background:#14100c70;border-radius:50%;width:58px;height:58px;font-size:13px;font-weight:600;line-height:1.1;padding:0;color:var(--sand);touch-action:none}.b.on,.b:active{background:#ff7a2fb0}
+.b em{display:block;font:15px "Share Tech Mono",monospace}
+#fire{width:84px;height:84px;right:22px;bottom:22px;border-color:#ff7a2f;font-size:15px}#gun{width:74px;height:74px;right:118px;bottom:16px}#flr{right:30px;bottom:120px}#wp{right:106px;bottom:100px;width:66px;height:66px}#tg{right:182px;bottom:84px;width:50px;height:50px;font-size:12px}#cam{right:98px;bottom:176px;width:46px;height:46px;font-size:12px}#brk{right:200px;bottom:20px;width:50px;height:50px;font-size:12px}
+#stk{position:absolute;left:18px;bottom:18px;width:150px;height:150px;border-radius:50%;border:1.5px solid #f3e4cb55;background:#14100c40;touch-action:none}#stk i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#f3e4cb66}
+#thr{position:absolute;left:186px;bottom:20px;width:44px;height:146px;border:1.5px solid #f3e4cb55;background:#14100c50;border-radius:4px;touch-action:none}#thr i{position:absolute;inset-inline:3px;bottom:3px;background:var(--sand);opacity:.65;border-radius:2px}#thr.ab i{background:var(--fire);opacity:.9}#thr u{position:absolute;inset-inline:0;bottom:76.9%;border-top:1.5px solid var(--fire)}
+#info{position:absolute;right:max(14px,env(safe-area-inset-right));top:12px;text-align:right;font-size:14px;line-height:1.55;text-shadow:0 1px 4px #000;pointer-events:none;max-width:44vw}#info strong{font-size:19px}#hpb{height:5px;width:130px;background:#0008;margin:3px 0}#hpb i{display:block;height:100%;background:#8df0a4}
+#pz{position:absolute;left:calc(2*min(66px,15vh) + 28px);top:14px;width:44px;height:44px;border-radius:4px;border:0;background:#14100c80}
+#arm2{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:6px;direction:rtl}#arm2 button{border:0;background:#14100c99;border-radius:4px;min-width:84px;min-height:44px;padding:4px 10px;font-size:13px;line-height:1.25}#arm2 .on{background:#ff7a2fd9;color:#1b0e04}#arm2 em{font:15px "Share Tech Mono",monospace;display:block}
+body.touch #arm2,body:not(.touch) .b,body:not(.touch) #stk,body:not(.touch) #thr{display:none}
+#pause{position:fixed;inset:0;background:#120d09d9;display:grid;place-content:center;padding:16px;overflow:auto;touch-action:auto}#pause>div{max-width:680px}#pause h2{margin:0 0 10px;font-size:28px}
+#pause p{margin:0 0 8px}#pause .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#pause button{border:0;border-radius:4px;min-height:48px;padding:0 20px;background:#3a2c20;font-weight:700}#pause #res{background:var(--fire);color:#1b0e04}
+kbd{font:14px "Share Tech Mono",monospace;background:#f3e4cb22;padding:1px 6px;border-radius:3px;direction:ltr;display:inline-block}
+#keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;font-size:14px}
+#rot{position:fixed;inset:0;background:#17120e;display:none;place-content:center;text-align:center;padding:24px;font-size:20px;z-index:8}
+@media(max-height:520px){.bot{gap:16px}#jd{margin-bottom:4px}.go{gap:6px}.go button{min-height:44px}.go #solo{min-height:46px;font-size:17px}.go small{display:none!important}.set label{min-height:40px}.mid button{height:52px}#arms{margin-top:4px}}
+@media(max-width:560px) and (orientation:portrait){body.touch #rot{display:grid}.bot{grid-template-columns:1fr}.top{flex-direction:column}.set{justify-content:flex-start}}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="hud"></canvas>
+<div id="load"><h1>سماء الرماد</h1><p id="lt">تجهيز ساحة المعركة…</p></div>
+<div id="menu" hidden>
+  <div class="top"><h1>سماء الرماد</h1>
+    <div class="set"><label for="nick">الاسم<input id="nick" maxlength="14" autocomplete="off"></label>
+      <label for="ctl">التحكم<select id="ctl"><option value="0">مساعد</option><option value="1">واقعي كامل</option></select></label>
+      <label for="dif">العدو<select id="dif"><option value="0">سهل</option><option value="1" selected>متوسط</option><option value="2">خبير</option></select></label>
+      <label for="sta">البداية<select id="sta"><option value="0">في الجو</option><option value="1">إقلاع من المدرج</option></select></label>
+      <label for="qua">الرسوم<select id="qua"><option value="1">عالية</option><option value="0">خفيفة</option></select></label></div></div>
+  <div class="mid"><button id="prev" aria-label="الطائرة السابقة"><svg viewBox="0 0 24 24"><path d="M8 3l9 9-9 9"/></svg></button><button id="next" aria-label="الطائرة التالية"><svg viewBox="0 0 24 24"><path d="M16 3l-9 9 9 9"/></svg></button></div>
+  <div class="bot"><div><p id="jn"></p><p id="jd"></p><div id="spec"></div><p id="arms"></p></div>
+    <div class="go"><button id="solo">ابدأ الحرب<small>موجات طائرات ودفاعات أرضية ومدينة تحترق</small></button>
+      <div class="two"><button id="coop" disabled>أونلاين: تعاون<small>فريق ضد الموجات</small></button><button id="pvp" disabled>أونلاين: قتال<small>لاعب ضد لاعب</small></button></div><p id="net">جاري فحص الاتصال…</p></div></div>
+</div>
+<div id="ui" hidden>
+  <div id="info"><strong id="sc"></strong><div id="hpb"><i></i></div><div id="i2"></div><div id="i3"></div></div>
+  <button id="pz" aria-label="إيقاف مؤقت"><svg viewBox="0 0 24 24" width="22" fill="#f3e4cb"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  <div id="arm2"></div>
+  <div id="stk"><i></i></div><div id="thr"><i></i><u></u></div>
+  <button class="b" id="fire">إطلاق<em></em></button><button class="b" id="gun">مدفع<em></em></button><button class="b" id="flr">مشتت<em></em></button><button class="b" id="wp"></button><button class="b" id="tg">هدف</button><button class="b" id="cam">كاميرا</button><button class="b" id="brk">فرامل</button>
+</div>
+<div id="pause" hidden><div><h2>استراحة</h2><p id="ph"></p><div id="keys"></div><div class="row"><button id="res">متابعة</button><button id="mut">كتم الصوت</button><button id="quit">الخروج للقائمة</button></div></div></div>
+<div id="rot">لف الجوال بالعرض عشان تطير</div>
+<script src="three.min.js"></script><script src="world.js"></script><script src="jets.js"></script><script src="fx.js"></script><script src="net.js"></script><script src="game.js"></script><script src="hud.js"></script>
+<script src="main.js"></script>
+</body></html>
