@@ -66,11 +66,12 @@ let CAM;
   }
   setTimeout(async () => {
     try {
-      const pr = [0, 0], up = i => k => { pr[i] = k; $('lt').textContent = 'تحميل الطائرات والعالم… ' + Math.round((pr[0] * .3 + pr[1] * .7) * 100) + '%'; }; await Promise.all([loadTextures(up(0)), loadJets(up(1))]); await new Promise(f => setTimeout(f, 30));
+      const TIPS = ['انزل تحت 75 متر وتختفي عن أغلب الرادارات', 'الباتريوت ما يشوف خلفه، هاجمه من ورا', 'الشعلات للصواريخ الحرارية، والرقائق للرادارية', 'J-20 وF-35 وF-22 ورافال F5 فقط يضربون المنظومات المتطورة', 'الحارق يعطيك سرعة، لكنه يخليك أوضح للصواريخ الحرارية']; $('tip').textContent = TIPS[Math.random() * TIPS.length | 0]; const bar = (k, t) => { $('lb').firstChild.style.width = k * 100 + '%'; $('lt').textContent = t + ' ' + Math.round(k * 100) + '%'; };
+      const pr = [0, 0], up = i => k => { pr[i] = k; bar((pr[0] * .3 + pr[1] * .7) * .85, 'تحميل الطائرات والعالم'); }; await Promise.all([loadTextures(up(0)), loadJets(up(1))]); bar(.92, 'بناء المدينة والتضاريس'); await new Promise(f => setTimeout(f, 300));
       const hi = $('qua').value == '1', med = $('qua').value == '2'; LITE = !hi && !med; HUD.fast = touch || !hi; q = { fx: hi, city: hi || med, post: hi, rub: hi ? 2600 : med ? 1500 : 800, pr: hi ? touch ? 1.5 : 2 : med ? 1.25 : 1 }; QHI = hi; R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: !hi, powerPreference: 'high-performance', logarithmicDepthBuffer: false }); if (!R.capabilities.isWebGL2 || !R.extensions.has('EXT_color_buffer_float') && !R.extensions.has('EXT_color_buffer_half_float')) q.post = false; if (q.post) POST.init(R); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
       scene = new THREE.Scene(); CAM = new THREE.PerspectiveCamera(62, 1, 1.2, 42000); sun = buildWorld(scene, R, q).sun;
       if (hi) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = c.bottom = -16; c.right = c.top = 16; c.near = 5; c.far = 130; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; }
-      FX.init(scene, q); HUD.init($('hud')); pick(0); G.init(scene); SHD.build(R, scene, G.grd); resize(); addEventListener('resize', resize); $('load').remove(); $('menu').hidden = false; requestAnimationFrame(frame);
+      FX.init(scene, q); HUD.init($('hud')); pick(0); G.init(scene); SHD.build(R, scene, G.grd); resize(); addEventListener('resize', resize); bar(1, 'جاهز'); $('load').classList.add('out'); setTimeout(() => $('load').remove(), 600); $('menu').hidden = false; requestAnimationFrame(frame);
     } catch (e) { console.error(e); $('lt').textContent = 'تعذر تشغيل الرسوم ثلاثية الأبعاد على هذا المتصفح. حدّث المتصفح أو جرّب جهازا آخر.'; }
   }, 60);
 }

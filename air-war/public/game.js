@@ -218,7 +218,7 @@ const G = {
   },
   release() { // من نقطة التعليق الحقيقية أو من مخزن البطن
     const m = this.me, P = this.pend, b = m.mesh.userData.bay; this.pend = null; this.side = -(this.side || 1); const o = b ? b.held : ARMS.take(m, P.w), p = (o ? t1.copy(o.position) : t1.set(P.w == 'bomb' ? 0 : this.side * 2.2, -1.3, 0)).applyQuaternion(m.q).add(m.pos).clone(), v = m.vel.clone().addScaledVector(t2.copy(Y).applyQuaternion(m.q), P.w == 'ir' && !b ? -1 : -7);
-    const x = new Missile(P.w, p, v, P.tg && !P.tg.dead ? P.tg : null, 'me', m.team); x.f0 = m.fwd.clone(); this.msl.push(x); if (b?.held) { b.remove(b.held); b.held = null; } ARMS.sync(m, this.ammo); SND.play('rel', .8);
+    const x = new Missile(P.w, p, v, P.tg && !P.tg.dead ? P.tg : null, 'me', m.team); x.f0 = m.fwd.clone(); this.msl.push(x); if (b?.held) { b.remove(b.held); b.held = null; } SND.play('rel', .8);
   },
   flare() { const m = this.me; if (!m || m.dead || this.ammo.fl <= 0 || this.flT > 0) return; this.flT = .7; this.ammo.fl -= 2; this.dropFlares(m); },
   chaff() { const m = this.me; if (!m || m.dead || this.ammo.ch <= 0 || this.chT > 0) return; this.chT = .7; this.ammo.ch -= 2; this.dropChaff(m); },
