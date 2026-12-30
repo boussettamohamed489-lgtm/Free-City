@@ -60,6 +60,12 @@ const FX = {
     // طلقات متوهجة
     this.tr = []; const g = new THREE.BoxGeometry(.1, .1, 8); this.tm = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), 260); this.tm.frustumCulled = false; this.tm.setColorAt(0, new THREE.Color(1, 1, 1)); this.tm.count = 0; scene.add(this.tm);
   },
+  // سحابة التخفي: كتلة كثيفة حول الطائرة وموجة تنتشر، ثم ذيل يستمر معها
+  cloud(p, v, k) {
+    const w = new V3(), r = Math.random, S = this.smoke, hi = QHI ? 1 : .6, n = (k ? 6 : 130) * hi;
+    for (let i = 0; i < n; i++) { w.set(r() - .5, (r() - .5) * .7, r() - .5).normalize().multiplyScalar(k ? 12 : 30 + r() * 95).addScaledVector(v, k ? .25 : .5); const c = .5 + r() * .22; S.add(p, w, k ? 3 + r() * 2 : 5 + r() * 5, k ? 5 : 10, k ? 26 : 34 + r() * 40, c, c * .97, c * .93, k ? .4 : .62, k ? .6 : .9, .5); }
+    if (!k) { for (let i = 0; i < 40 * hi; i++) { w.set(r() - .5, (r() - .5) * .6, r() - .5).normalize().multiplyScalar(140 + r() * 160).add(v); this.fire.add(p, w, .5 + r() * .8, .5, .1, 9, 7, 4, 1, 1.4); } const o = this.sw[this.swi = (this.swi + 1) % this.sw.length]; o.position.copy(p); o.l = o.t = 1.3; o.s = 900; o.visible = true; }
+  },
   boom(p, s, ground) {
     const v = new V3(), r = Math.random, d = p.distanceTo(CAM.position), F = this.fire, S = this.smoke, hi = QHI ? 1 : .55, Z = s * 1.25; p = p.clone();
     F.add(p, null, .1, Z * 3.4, Z * 5.5, 30, 22, 14, 1); F.add(p, null, .24, Z * 1.3, Z * 2.3, 16, 8, 2.6, 1); // وميض ثم قلب أبيض

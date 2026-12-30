@@ -10,7 +10,7 @@ import java.util.*;
 /** غلاف اللعبة: يقدم ملفاتها من داخل التطبيق ولا يحتاج إنترنت */
 public class Main extends Activity {
   static final String HOST = "ash.localhost";
-  WebView web; Relay relay; Discord disc;
+  WebView web; Relay relay; Discord disc; Live live;
 
   public class Bridge {
     /** تشغيل غرفة على الشبكة المحلية، والنتيجة عنوانها أو نص فارغ */
@@ -19,9 +19,15 @@ public class Main extends Activity {
     }
     @JavascriptInterface public void discord() { runOnUiThread(new Runnable() { public void run() { disc.open(); } }); }
     @JavascriptInterface public String takeAuth() { return disc.take(); }
+    @JavascriptInterface public void live() { new Thread(new Runnable() { public void run() { live.check(new Live.Say() { public void live(String s, String t) { js("window.ashLive&&ashLive(" + org.json.JSONObject.quote(s) + "," + org.json.JSONObject.quote(t) + ")"); } }); } }).start(); }
+    @JavascriptInterface public String liveInfo() { return live.info(); }
+    @JavascriptInterface public void liveOk() { live.ok(); }
+    @JavascriptInterface public void liveApply() { runOnUiThread(new Runnable() { public void run() { live.apply(); web.clearCache(true); web.loadUrl("http://" + HOST + "/"); } }); }
+    @JavascriptInterface public void openUrl(final String u) { if (u.startsWith("https://github.com/")) runOnUiThread(new Runnable() { public void run() { try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); } catch (Exception e) { } } }); }
     @JavascriptInterface public void exit() { runOnUiThread(new Runnable() { public void run() { finish(); } }); }
   }
 
+  void js(final String s) { runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript(s, null); } }); }
   static String ip() {
     String best = "";
     try {
@@ -42,7 +48,8 @@ public class Main extends Activity {
   }
 
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b); disc = new Discord(this);
+    super.onCreate(b); disc = new Discord(this); int code = 0; try { code = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { }
+    live = new Live(new File(getFilesDir(), "live"), new Live.Pack() { public InputStream open(String p) throws IOException { return getAssets().open("www/" + p); } }, code, Live.BASES);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     web = new WebView(this); web.setBackgroundColor(0xff17120e); setContentView(web);
     WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
@@ -54,7 +61,7 @@ public class Main extends Activity {
         if (!HOST.equals(q.getUrl().getHost())) return null;
         String p = q.getUrl().getPath(); if (p == null || p.equals("/")) p = "/index.html"; p = p.substring(1);
         String t = type(p); boolean text = t.startsWith("text/") || t.endsWith("json");
-        try { return new WebResourceResponse(t, text ? "utf-8" : null, getAssets().open("www/" + p)); }
+        try { InputStream in = live.open(p); if (in == null) in = getAssets().open("www/" + p); Map<String, String> h = new HashMap<String, String>(); h.put("Cache-Control", "no-store"); return new WebResourceResponse(t, text ? "utf-8" : null, 200, "OK", h, in); }
         catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0])); }
       }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !HOST.equals(android.net.Uri.parse(url).getHost()); }
