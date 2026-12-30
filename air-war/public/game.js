@@ -219,7 +219,7 @@ const G = {
   addBot(i, type, team, at) { const j = new Jet('b' + i, type, team); j.bot = i; j.msn = 0; j.ai = { t: 0, cd: 5 + Math.random() * 5, fl: 0, w: Math.random() * 6 }; if (at) j.spawn(at, Math.random() * 6.28, 220); this.jets.set(j.id, j); return j; },
   bots() { return [...this.jets.values()].filter(j => j.bot !== undefined); },
   spawnWave() {
-    const pvp = this.mode == 'pvp', n = pvp ? 2 : Math.min(7, 1 + this.wave + (this.mode == 'coop' ? 1 : 0)), pool = this.wave < 3 ? ['mig29', 'su35', 'f16'] : ['su35', 'su57', 'j20', 'mig29']; let id = 1;
+    const pvp = this.mode == 'pvp', n = pvp ? 2 : Math.min(7, 1 + this.wave + (this.mode == 'coop' ? 1 : 0)), pool = this.wave < 3 ? ['mig29', 'su35', 'f16'] : ['su35', 'su57', 'j20', 'j25']; let id = 1;
     const slot = () => { while (this.jets.has('b' + id)) id++; return id; }, a = Math.random() * 6.28;
     for (let i = 0; i < n; i++) { const r = 9500; this.addBot(slot(), pool[Math.random() * (this.wave < 3 ? 2 : 4) | 0], 1, new V3(Math.cos(a + i * .12) * r * .8, 1700 + Math.random() * 1500, -Math.abs(Math.sin(a + i * .12)) * r)); }
     if (this.mode == 'solo' && !this.bots().some(b => b.team == 0)) this.addBot(slot(), this.type == 'f35' ? 'f16' : 'f35', 0, this.me.pos.clone().add(new V3(160, 60, 200)));

@@ -36,7 +36,7 @@ public class Main extends Activity {
 
   static String type(String p) {
     if (p.endsWith(".html")) return "text/html"; if (p.endsWith(".js")) return "text/javascript"; if (p.endsWith(".json")) return "application/json";
-    if (p.endsWith(".jpg")) return "image/jpeg"; if (p.endsWith(".woff2")) return "font/woff2"; return "text/plain";
+    if (p.endsWith(".png")) return "image/png"; if (p.endsWith(".jpg")) return "image/jpeg"; if (p.endsWith(".woff2")) return "font/woff2"; return "text/plain";
   }
 
   @Override protected void onCreate(Bundle b) {

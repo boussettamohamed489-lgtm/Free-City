@@ -52,6 +52,11 @@ Object.assign(JETS.mig29, { ext: { lr: [0, 0], arm: ['Kh-31P', 1] } });
 Object.assign(JETS.typhoon, { ext: { lr: ['Meteor', 4], arm: [0, 0] } });
 Object.assign(JETS.rafale, { ext: { lr: ['Meteor', 2], arm: ['RJ10', 2] } });
 Object.assign(JETS.j20, { ext: { lr: ['PL-15', 4], arm: ['YJ-91', 2] } });
+{ // نسخ إضافية على صور اللاعب، بترتيب القائمة
+  const o = { ...JETS }; for (const k in o) delete JETS[k];
+  for (const k in o) { JETS[k] = o[k]; if (k == 'f16') JETS.f16b = { ...o.f16, name: 'F-16C Block 52', ar: 'النسخة الأقدم: أخف وبرادار أضعف', mass: 11900, ab: 129, rcs: .85, w: { ...US, rad: 'AIM-120C' }, load: [4, 4, 4, 3], ext: { lr: [0, 0], arm: ['AGM-88C', 2] } }; if (k == 'j20') JETS.j25 = { ...o.j20, name: 'J-25', ar: 'شبح ثقيلة بلا أجنحة أمامية', L: 22.4, span: 13.8, mass: 28500, S: 82, ab: 320, mil: 210, vsl: 425, roll: 3.9, rcs: .2, load: [2, 6, 3, 2], ext: { lr: ['PL-17', 4], arm: [0, 0] } }; }
+  JETS.f35.gold = JETS.j20.gold = JETS.j25.gold = JETS.f16.gold = JETS.f16b.gold = 0;
+}
 const JET_IDS = Object.keys(JETS);
 
 function mergeGeo(list) {
@@ -130,8 +135,9 @@ const mslMesh = k => { const p = mslParts(k); return new THREE.Mesh(p.geo, p.mat
 let MATS;
 // نماذج FlightGear الحقيقية (GPL): انظر jets/CREDITS.txt. eng: [x, y, z, نصف القطر, تسطيح, فوهة إضافية]، st: تسليح ظاهر
 const REAL = {
-  f35: { tone: .68, eng: [[0, .45, 6.2, .55, 1, 1]], tip: [5.3, .55, 3], st: [] },
-  f16: { tone: .66, eng: [[0, .05, 5, .5, 1, 1]], tip: [4.8, .05, 2], st: [[4.85, .02, 1.4, 'ir'], [3.1, -.55, 1.2, 'rad']] },
+  f35: { tone: 1, eng: [[0, .45, 6.2, .55, 1, 1]], tip: [5.3, .55, 3], st: [] },
+  f16: { tone: .5, tank: [[2.0, -.82, .5, 5.4, .34]], eng: [[0, .05, 5, .5, 1, 1]], tip: [4.8, .05, 2], st: [[4.85, .02, 1.4, 'ir'], [3.15, -.5, 1.2, 'rad']] },
+  f16b: { tone: .5, tank: [[2.0, -.82, .5, 5.4, .34]], eng: [[0, .05, 5, .5, 1, 1]], tip: [4.8, .05, 2], st: [[4.85, .02, 1.4, 'ir'], [3.15, -.5, 1.2, 'rad']] },
   f22: { tone: .66, eng: [[.72, -.72, 6.75, .42, .7], [-.72, -.72, 6.75, .42, .7]], tip: [6.6, -.6, 3.5], st: [] },
   f15: { tone: .7, eng: [[.7, .1, 7, .5, 1, 1], [-.7, .1, 7, .5, 1, 1]], tip: [6.3, .3, 4.5], st: [[3.05, -.35, 1.6, 'rad'], [3.75, -.2, 1.6, 'ir'], [1.62, -.85, -.6, 'lr'], [1.62, -.85, 3.8, 'rad']] },
   f18: { tone: .62, eng: [[.52, 0, 6.45, .42], [-.52, 0, 6.45, .42]], tip: [5.8, .3, 2.5], st: [] },
@@ -140,8 +146,9 @@ const REAL = {
   su35: { tone: .62, eng: [[1.25, -1.1, 8.1, .55], [-1.25, -1.1, 8.1, .55]], tip: [7.2, -.4, 4.5], st: [[7.2, -.42, 2.6, 'ir'], [4.6, -.95, 1.6, 'rad'], [1.3, -2, .6, 'rad']] },
   a10: { tone: .56, eng: [[1.5, 1.2, 4, .5], [-1.5, 1.2, 4, .5]], tip: [8.9, .7, 1.4], st: [[3.9, -.65, -.6, 'agm'], [6.3, -.35, -.5, 'ir']] },
   su57: { tone: .62, eng: [[1.42, 0, 7.55, .5], [-1.42, 0, 7.55, .5]], tip: [7.1, .05, 5], st: [] },
-  rafale: { tone: .56, eng: [[.52, -.45, 6.75, .48, 1, 1], [-.52, -.45, 6.75, .48, 1, 1]], tip: [5.7, -.6, 4.2], st: [[5.72, -.62, 3.4, 'ir'], [3.6, -1.05, 2.6, 'rad'], [2.4, -1.05, 2.2, 'agm']] },
-  j20: { tone: .5, eng: [[.72, -.72, 8, .58, 1, 1], [-.72, -.72, 8, .58, 1, 1]], tip: [6.6, -.6, 3.5], st: [] }
+  rafale: { tone: 1, crew: 2, probe: [[.26, -.2, -5.2], [.32, .12, -5.5], [.35, .3, -5.9], [.36, .33, -6.6]], eng: [[.52, -.45, 6.75, .48, 1, 1], [-.52, -.45, 6.75, .48, 1, 1]], tip: [5.7, -.6, 4.2], st: [[5.72, -.62, 3.4, 'ir'], [3.6, -1.05, 2.6, 'rad'], [2.4, -1.05, 2.2, 'agm']] },
+  j20: { tone: 1, eng: [[.72, -.72, 8, .58, 1, 1], [-.72, -.72, 8, .58, 1, 1]], tip: [6.6, -.6, 3.5], st: [] },
+  j25: { tone: 1, eng: [[.72, -.74, 8.6, .6, 1, 1], [-.72, -.74, 8.6, .6, 1, 1]], tip: [6.8, -.6, 3.6], st: [] }
 };
 const RAW = {};
 async function loadJets(cb) {
@@ -155,19 +162,25 @@ function lite(geo, q) {
   for (let i = 0; i < I.length; i += 3) { const a = id[I[i]], b = id[I[i + 1]], c = id[I[i + 2]]; if (a != b && b != c && a != c) o.push(a, b, c); }
   const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(o); return g;
 }
+const tint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); };
 function realParts(id) {
-  const d = RAW[id], R = REAL[id], J = JETS[id], bin = Uint8Array.from(atob(d.b), c => c.charCodeAt(0)).buffer, meshes = [], metal = [], dark = [];
+  const d = RAW[id], R = REAL[id], J = JETS[id], bin = Uint8Array.from(atob(d.b), c => c.charCodeAt(0)).buffer, meshes = [], metal = [], dark = [], crew = [], pods = []; let gb = null;
   for (const g of d.groups) {
     const geo = new THREE.BufferGeometry(), P = new Int16Array(bin, g.o[0], g.n * 3), N = new Int8Array(bin, g.o[1], g.n * 3), U = new Uint16Array(bin, g.o[2], g.n * 2), u = new Float32Array(g.n * 2), p = new Float32Array(g.n * 3);
     for (let i = 0; i < p.length; i++) p[i] = P[i] / 1500; for (let i = 0; i < u.length; i++) u[i] = U[i] / 65535 * g.us + g.u0[i & 1];
     geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); geo.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, g.o[3], g.i), 1));
-    let mat; if (g.r == 'glass') mat = 'glass'; else if (g.t) { const t = d.tex[g.t]; mat = new THREE.MeshStandardMaterial({ map: t, color: g.r == 'gear' ? 0xffffff : new THREE.Color().setScalar(R.tone), bumpMap: t, bumpScale: 1.2, roughness: g.r == 'gear' ? .5 : .34, metalness: g.r == 'gear' ? .2 : .42, envMapIntensity: 1.35, side: THREE.DoubleSide }); } else { const c = new THREE.Color().setRGB(...g.c.map(v => Math.min(.62, v)), THREE.SRGBColorSpace); mat = new THREE.MeshStandardMaterial({ color: c, roughness: .6, metalness: .25, side: THREE.DoubleSide }); }
+    let mat; if (g.r == 'glass') { mat = 'glass'; geo.computeBoundingBox(); const b = geo.boundingBox; if (b.max.z - b.min.z > (gb ? gb.max.z - gb.min.z : .8)) gb = b; } else if (g.r == 'decal') { d.tex[g.t].anisotropy = 16; mat = new THREE.MeshStandardMaterial({ map: d.tex[g.t], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, roughness: .6, metalness: .1 }); } else if (g.t) { const t = d.tex[g.t]; mat = new THREE.MeshStandardMaterial({ map: t, color: g.r == 'gear' ? 0xffffff : new THREE.Color().setScalar(R.tone), bumpMap: t, bumpScale: 1.2, roughness: g.r == 'gear' ? .5 : .34, metalness: g.r == 'gear' ? .2 : .42, envMapIntensity: 1.35, side: THREE.DoubleSide }); } else { const c = new THREE.Color().setRGB(...g.c.map(v => Math.min(.62, v)), THREE.SRGBColorSpace); mat = new THREE.MeshStandardMaterial({ color: c, roughness: .6, metalness: .25, side: THREE.DoubleSide }); }
     meshes.push([geo, mat, g.r]);
   }
   for (const [x, y, z, r, sy, own] of R.eng) if (own) { metal.push(loft([ring(r * 1.1, r * 1.1, x, y, z - 1, 2, 32), ring(r * 1.06, r * 1.06, x, y, z - .7, 2, 32), ring(r * .8, r * .8, x, y, z, 2, 32), ring(r * .76, r * .76, x, y, z - .02, 2, 32), ring(r * .92, r * .92, x, y, z - .9, 2, 32)], (p, u, v) => [v, u])); }
+  // طيار بخوذة ومقعد قذف داخل الزجاج
+  if (gb) { const n = R.crew || 1, L = gb.max.z - gb.min.z, cx = (gb.min.x + gb.max.x) / 2; for (let i = 0; i < n; i++) { const z = gb.min.z + L * (n == 2 ? .4 + i * .3 : .5), y = gb.max.y - (n == 2 ? .3 : .34), B = (w, h, l, a, b, c, t) => { const g = new THREE.BoxGeometry(w, h, l, 1, 1, 1); g.translate(cx + a, y + b, z + c); tint(g, t); crew.push(g); }, Sp = (r, a, b, c, t, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 18, 12); g.scale(1, sy, sz); g.translate(cx + a, y + b, z + c); tint(g, t); crew.push(g); }; Sp(.135, 0, 0, 0, [.16, .17, .16], 1.05, 1.12); Sp(.122, 0, .005, -.045, [.008, .008, .01], .8, 1.05); Sp(.06, 0, -.1, -.13, [.03, .03, .03], 1, 1.2); Sp(.2, 0, -.33, .02, [.09, .1, .07], 1.1, .75); B(.34, .5, .13, 0, -.12, .25, [.04, .04, .042]); B(.24, .16, .14, 0, .1, .22, [.05, .045, .04]); B(.42, .5, .1, 0, -.42, .3, [.03, .03, .03]); if (!i) B(.4, .16, .2, 0, -.3, -.55, [.02, .02, .022]); } }
+  if (R.probe) { const c = new THREE.CatmullRomCurve3(R.probe.map(p => new V3(...p))); pods.push(new THREE.TubeGeometry(c, 20, .045, 8)); const e = R.probe.at(-1), t = new THREE.CylinderGeometry(.035, .075, .3, 10); t.rotateX(-Math.PI / 2); t.translate(e[0], e[1], e[2] - .12); pods.push(t); }
+  for (const [x, y, z, l, r] of R.tank || []) for (const m of [1, -1]) { const p = []; for (let i = 0; i <= 22; i++) { const t = i / 22; p.push(new THREE.Vector2(Math.max(.004, r * Math.pow(Math.sin(Math.PI * Math.pow(t, .82)), .62)), (t - .5) * l)); } const g = new THREE.LatheGeometry(p, 20); g.rotateX(Math.PI / 2); g.translate(x * m, y, z); pods.push(g); const b = new THREE.BoxGeometry(.09, .5, 1.9); b.translate(x * m, y + r + .16, z + .1); pods.push(b); for (const a of [.8, -.8, 2.35, -2.35]) { const f = new THREE.BoxGeometry(.02, .42, .5); f.translate(0, r * .62 + .14, l * .42); f.rotateZ(a); f.translate(x * m, y, z); pods.push(f); } }
+  for (const [x, y, z, k] of R.st) if (x < R.tip[0] - .3) for (const m of [1, -1]) { const b = new THREE.BoxGeometry(.07, .3, 1.5); b.translate(x * m, y + .2, z + .1); pods.push(b); const a = new THREE.BoxGeometry(.12, .1, 2.2); a.translate(x * m, y + .12, z); pods.push(a); }
   const st = {}; for (const [x, y, z, k] of R.st) for (const m of [1, -1]) { const g = mslParts(k).geo.clone(); g.translate(x * m, y, z); (st[k] ||= []).push(g); }
-  const far = meshes.filter(m => m[2] != 'gear').map(([g, m]) => [lite(g, .34), m]).filter(m => m[0].index.count);
-  return JCACHE[id] = { real: meshes, far, metal: metal.length ? mergeGeo(metal) : null, stores: Object.entries(st).map(([k, l]) => [mergeGeo(l), mslParts(k).mat]), eng: R.eng.map(e => [e[0], e[1], e[2], e[3] * .78, e[4] || 1]), tip: R.tip };
+  const far = meshes.filter(m => m[2] != 'gear' && m[2] != 'decal').map(([g, m]) => [lite(g, .34), m]).filter(m => m[0].index.count);
+  return JCACHE[id] = { real: meshes, far, crew: crew.length ? mergeGeo(crew) : null, pods: pods.length ? mergeGeo(pods) : null, metal: metal.length ? mergeGeo(metal) : null, stores: Object.entries(st).map(([k, l]) => [mergeGeo(l), mslParts(k).mat]), eng: R.eng.map(e => [e[0], e[1], e[2], e[3] * .78, e[4] || 1]), tip: R.tip };
 }
 function jetParts(id) {
   if (!JCACHE[id] && RAW[id]) return realParts(id);
@@ -227,8 +240,8 @@ function makeJet(id) {
     decal: new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, roughness: .7, map: canvasTex(128, 128, c => { c.strokeStyle = 'rgba(30,34,38,.62)'; c.lineWidth = 9; c.beginPath(); c.arc(64, 64, 50, 0, 7); c.stroke(); c.fillStyle = 'rgba(30,34,38,.62)'; c.beginPath(); for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * 2.094; c.lineTo(64 + Math.cos(a) * 36, 64 + Math.sin(a) * 36); } c.fill(); }) }),
     gold: new THREE.MeshStandardMaterial({ color: 0x7a5a24, roughness: .03, metalness: .75, envMapIntensity: 1.3, transparent: true, opacity: .7, depthWrite: false }), glass: new THREE.MeshStandardMaterial({ color: 0x2c3a40, roughness: .03, metalness: .6, envMapIntensity: 1.3, transparent: true, opacity: .62, depthWrite: false }) };
   if (P.real) {
-    const add = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = m !== MATS.gold && m !== MATS.glass; if (!o.castShadow) o.renderOrder = 1; return o; }, lod = new THREE.LOD(), near = new THREE.Group(), far = new THREE.Group(), gear = g.userData.gear = new THREE.Group(), M = m => m == 'glass' ? (J.gold ? MATS.gold : MATS.glass) : m; gear.visible = false; near.add(gear); lod.addLevel(near, 0); lod.addLevel(far, 380); g.add(lod);
-    for (const [geo, m, r] of P.real) (r == 'gear' ? gear : near).add(add(geo, M(m))); for (const [geo, m] of P.far) far.add(add(geo, M(m))); if (P.metal) near.add(add(P.metal, MATS.metal)); for (const [q, m] of P.stores) near.add(add(q, m));
+    const add = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = m !== MATS.gold && m !== MATS.glass; if (!o.castShadow) o.renderOrder = 1; return o; }, lod = new THREE.LOD(), near = new THREE.Group(), far = new THREE.Group(), gear = g.userData.gear = new THREE.Group(), M = m => m == 'glass' ? (J.gold ? MATS.gold : MATS.glass) : m; gear.visible = false; near.add(gear); lod.addLevel(near, 0); lod.addLevel(far, 420); g.add(lod);
+    for (const [geo, m, r] of P.real) (r == 'gear' ? gear : near).add(add(geo, M(m))); for (const [geo, m] of P.far) far.add(add(geo, M(m))); if (P.metal) near.add(add(P.metal, MATS.metal)); if (P.pods) near.add(add(P.pods, MATS.pod ||= new THREE.MeshStandardMaterial({ color: 0x6a6e73, roughness: .4, metalness: .35, envMapIntensity: 1.3 }))); if (P.crew) near.add(add(P.crew, MATS.crew ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55 }))); for (const [q, m] of P.stores) near.add(add(q, m));
     return finishJet(g, P, J);
   }
   P.mat ||= new THREE.MeshStandardMaterial({ map: P.map, normalMap: P.nor, normalScale: new THREE.Vector2(.55, .55), roughnessMap: P.rough, roughness: .82, metalness: .3, envMapIntensity: 1.35, side: THREE.DoubleSide });

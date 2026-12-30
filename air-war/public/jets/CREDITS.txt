@@ -13,5 +13,10 @@ su35     Sukhoi-Su-33                    COPYING upstream  Emmanuel Baranger
 rafale   JAS39-Gripen, reshaped          GPL-2.0           Lionel Adam, Emmanuel Baranger
 f22      Lockheed-Martin-FA-22A-Raptor   GPL notice in its -set.xml   Fabrizio Fracaroli
 j20      same F-22 model, reshaped       as f22            Fabrizio Fracaroli
+j25      same F-22 model, reshaped       as f22            Fabrizio Fracaroli
+f16b     same F-16 model and textures    as f16            see f16
+
+The *_skin.jpg paint and *_decal.png markings (f35, j20, j25, rafale, f16, f16b)
+were generated for this game by tools/conv.py.
 f15      F-15                            no licence file in its folder; FGAddon terms   Richard Harrison and others
 f18      f18                             no licence file in its folder; FGAddon terms   Fabrice Kauffmann
