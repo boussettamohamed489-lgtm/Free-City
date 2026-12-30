@@ -35,17 +35,19 @@ const FX = {
   init(scene, q) {
     this.smoke = new Particles(scene, q.fx ? 2200 : 900, false); this.fire = new Particles(scene, q.fx ? 1100 : 500, true); this.shake = 0;
     // طلقات متوهجة
-    this.tr = []; const g = new THREE.BoxGeometry(.16, .16, 9); this.tm = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff }), 260); this.tm.frustumCulled = false; this.tm.setColorAt(0, new THREE.Color(1, 1, 1)); this.tm.count = 0; scene.add(this.tm);
+    this.tr = []; const g = new THREE.BoxGeometry(.1, .1, 8); this.tm = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), 260); this.tm.frustumCulled = false; this.tm.setColorAt(0, new THREE.Color(1, 1, 1)); this.tm.count = 0; scene.add(this.tm);
   },
   boom(p, s, ground) {
     const v = new V3(), r = Math.random;
-    this.fire.add(p, null, .22, s * 1.6, s * 2.6, 5, 3.6, 2, 1);
-    for (let i = 0; i < 12; i++) { v.set(r() - .5, r() - .35, r() - .5).multiplyScalar(s * 3.4); this.fire.add(p, v, .5 + r() * .7, s * .35, s * (.8 + r() * .5), 2.6, .95, .2, .9, 2.6, 4); }
+    this.fire.add(p, null, .22, s * 1.6, s * 2.6, 26, 17, 9, 1); for (let i = 0; i < 16; i++) { v.set(r() - .5, r() - .3, r() - .5).multiplyScalar(s * 9); this.fire.add(p, v, .5 + r() * .9, s * .035, s * .012, 14, 7, 2.2, 1, .6, -14); }
+    for (let i = 0; i < 12; i++) { v.set(r() - .5, r() - .35, r() - .5).multiplyScalar(s * 3.4); this.fire.add(p, v, .5 + r() * .7, s * .35, s * (.8 + r() * .5), 2.2, .55, .07, .9, 2.6, 4); }
     for (let i = 0; i < 14; i++) { v.set(r() - .5, r() * (ground ? 1.4 : 1) - .3, r() - .5).multiplyScalar(s * 2.8); const c = .035 + r() * .06; this.smoke.add(p, v, 2.5 + r() * 4, s * .4, s * (1.3 + r()), c, c * .93, c * .88, .8, 1.7, 3); }
     if (ground) for (let i = 0; i < 10; i++) { v.set((r() - .5) * .7, 1 + r() * 1.3, (r() - .5) * .7).multiplyScalar(s * 2.6); this.smoke.add(p, v, 1.6 + r() * 1.6, s * .2, s * .7, .12, .095, .07, .9, 1.2, -16); }
     const d = p.distanceTo(CAM.position); this.shake = Math.max(this.shake, clamp(s * 9 / (d + 40), 0, 1.6)); SND.boom(d, s);
   },
-  spark(p) { this.fire.add(p, null, .16, 1, 2.6, 3.5, 2.2, .9, 1); this.smoke.add(p, null, .9, .6, 3, .15, .14, .13, .5); },
+  launch(p, v, s) { // وميض ودخان الإطلاق
+    this.fire.add(p, v, .1, 1.6 * s, 3.4 * s, 9, 5, 2, 1); for (let i = 0; i < 7; i++) this.smoke.add(p, t1.set(Math.random() - .5, Math.random() - .3, Math.random() - .5).multiplyScalar(13 * s).addScaledVector(v, .08), 2.4 + Math.random() * 1.6, 1.2 * s, 7 * s, .5, .47, .44, .5, 1.6, .6); },
+  spark(p) { this.fire.add(p, null, .16, 1, 2.6, 12, 7, 2.5, 1); this.smoke.add(p, null, .9, .6, 3, .15, .14, .13, .5); },
   trail(p, s) { this.smoke.add(p, null, 3.4, s, s * 5, .52, .48, .45, .55); },
   tracer(p, v, team, own, dmg, life, big) { if (this.tr.length < 258) this.tr.push({ p: p.clone(), v: v.clone(), team, own, dmg, l: life || 1.7, big }); },
   update(dt) {
@@ -53,7 +55,7 @@ const FX = {
     const M = new THREE.Matrix4(), q = new Q4(), f = new V3(0, 0, -1), d = new V3(), c = new THREE.Color(), s = new V3(); let n = 0;
     this.tr = this.tr.filter(b => { b.l -= dt; if (b.l <= 0) { if (b.big) { this.smoke.add(b.p, null, 2, 3, 14, .05, .05, .05, .8); this.spark(b.p); } return false; }
       const pr = b.p.clone(); b.v.y -= 9.8 * dt; b.p.addScaledVector(b.v, dt); if (G.bullet(b, pr)) return false;
-      q.setFromUnitVectors(f, d.copy(b.v).normalize()); const w = 1 + b.p.distanceTo(CAM.position) / 260; M.compose(b.p, q, s.set(w, w, 1)); this.tm.setMatrixAt(n, M); this.tm.setColorAt(n++, b.team ? c.setRGB(1.6, 3, .7) : c.setRGB(4, 1.7, .5)); return true; });
+      q.setFromUnitVectors(f, d.copy(b.v).normalize()); const w = 1 + b.p.distanceTo(CAM.position) / 260; M.compose(b.p, q, s.set(w, w, 1)); this.tm.setMatrixAt(n, M); this.tm.setColorAt(n++, b.team ? c.setRGB(3, 9, 1.6) : c.setRGB(14, 6, 1.6)); return true; });
     this.tm.count = n; this.tm.instanceMatrix.needsUpdate = true; this.tm.instanceColor.needsUpdate = true;
   }
 };
