@@ -1,3 +1,6 @@
 node_modules/
 *.apk
 *.keystore
+
+# خامات 4K كبيرة، تُولّد بـ tools/hd.py
+public/hd/

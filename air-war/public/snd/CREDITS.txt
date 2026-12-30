@@ -1,0 +1,1 @@
+Sounds from FlightGear FGAddon aircraft (f16, F-15, A-10, T-50, F-35B, Lockheed-Martin-FA-22A-Raptor). Source paths: tools/snd.py. Licences: see ../jets/CREDITS.txt

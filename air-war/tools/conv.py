@@ -210,7 +210,7 @@ def run(k):
     fin=np.concatenate([o['V'] for o in O if re.search(r'(?i)^tail$|derive|vertical-stab$|USAF_Tailroot',o['name'])]) if k in DEC else None
     if k in DEC and not k.startswith('f16'): fin=np.concatenate([o['V'][o['V'][:,1]>0] for o in O if re.search(r'(?i)^tail$|^rudder|derive|vertical-stab$',o['name'])])
     if k.startswith('f16'): fin=np.concatenate([o['V'] for o in O if o['name']=='Tail'])
-    allP=np.concatenate([p for (r,_,_),l in B.items() if r!='gear' for p,_,_ in l]);lo,hi=allP.min(0),allP.max(0);s=L/(hi[0]-lo[0]);groups=[];blob=b'';conv=lambda P:(lambda q:np.stack([-q[:,2],q[:,1],q[:,0]-L*.56],1))((P-[lo[0],0,0])*s)
+    allP=np.concatenate([p for (r,_,_),l in B.items() if r!='gear' for p,_,_ in l]);lo,hi=allP.min(0),allP.max(0);s=L/(hi[0]-lo[0]);done=set();groups=[];blob=b'';conv=lambda P:(lambda q:np.stack([-q[:,2],q[:,1],q[:,0]-L*.56],1))((P-[lo[0],0,0])*s)
     if k in DEC: f=conv(fin);B[('decal',f'{k}_decal.png','')]=[decals(k,conv(np.concatenate([p for (r,_,_),l in B.items() if r=='body' for p,_,_ in l])),(f.min(0),f.max(0)))]
     for (r,t,c),l in sorted(B.items()):
         P,N,U=[np.concatenate(x) for x in zip(*l)]
@@ -228,7 +228,8 @@ def run(k):
         if main: groups[-1]['t']=f'{k}_skin.jpg';skin(k,L).save(OUT+groups[-1]['t'],quality=88)
         elif t and r!='decal' and k not in TA:
             f=[os.path.join(dp,t if k!='su57' or t!='Default.png' else 'Grey.png') for dp,_,fs in os.walk('fg/'+SRC[k].split('/')[0]) if (t if k!='su57' or t!='Default.png' else 'Grey.png') in fs]
-            if f: im=ptex(k,t,Image.open(f[0]).convert('RGB'));z=min(im.size[0],2048 if len(Q)>1500 else 512);im.resize((z,z*im.size[1]//im.size[0]),Image.LANCZOS).save(OUT+groups[-1]['t'],quality=86)
+            o=OUT+groups[-1]['t']
+            if f and not (os.path.exists(o) and o in done): im=ptex(k,t,Image.open(f[0]).convert('RGB'));z=min(im.size[0],2048 if len(Q)>1500 else 512);im.resize((z,z*im.size[1]//im.size[0]),Image.LANCZOS).save(OUT+groups[-1]['t'],quality=90);done.update([o] if z>512 else [])
     json.dump(dict(groups=groups,b=base64.b64encode(blob).decode()),open(OUT+k+'.json','w'))
     print(k,'tris',sum(g['i'] for g in groups)//3,'verts',sum(g['n'] for g in groups),[(g['r'],g['t'],g['c'],g['i']//3) for g in groups],'size',((hi-lo)*s).round(1),'y',(lo[1]*s).round(2),(hi[1]*s).round(2))
 import concurrent.futures as X

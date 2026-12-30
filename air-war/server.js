@@ -1,6 +1,6 @@
 // خادم اللعبة: يقدم الملفات ويمرر حالة اللاعبين داخل كل غرفة
 const http = require('http'), fs = require('fs'), path = require('path'), { WebSocketServer } = require('ws');
-const root = path.join(__dirname, 'public'), types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
+const root = path.join(__dirname, 'public'), types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.wav': 'audio/wav', '.json': 'application/json', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => {
   let p; try { p = decodeURIComponent(q.url.split('?')[0]); } catch { r.writeHead(400).end(); return; }
   const f = path.join(root, p == '/' ? 'index.html' : p); if (!f.startsWith(root + path.sep)) { r.writeHead(403).end(); return; }
