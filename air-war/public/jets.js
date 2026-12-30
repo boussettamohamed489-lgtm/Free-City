@@ -3,13 +3,13 @@
 'use strict';
 const US = { ir: 'AIM-9X', rad: 'AIM-120D', agm: 'AGM-65', bomb: 'GBU-31' }, RU = { ir: 'R-74M', rad: 'R-77', agm: 'Kh-38', bomb: 'KAB-500' };
 const JETS = {
-  f35: { name: 'F-35A Lightning II', ar: 'شبح متعددة المهام', L: 15.7, span: 10.7, mass: 19500, S: 42.7, ab: 191, mil: 125, vsl: 340, g: 9, roll: 3.6, rcs: .22, gun: ['GAU-22/A عيار 25', 181, 55, 13], w: { ...US, agm: 'GBU-53/B' }, load: [2, 4, 2, 2], col: ['#5d6369', '#555b61', '#686e74'], gold: 1,
+  f35: { name: 'F-35A Lightning II', ar: 'شبحية: ما يكشفها إلا مقلاع داوود', L: 15.7, span: 10.7, mass: 19500, S: 42.7, ab: 191, mil: 125, vsl: 340, g: 9, roll: 3.6, rcs: .22, gun: ['GAU-22/A عيار 25', 181, 55, 13], w: { ...US, agm: 'GBU-53/B' }, load: [2, 4, 2, 2], col: ['#5d6369', '#555b61', '#686e74'], gold: 1,
     fus: [[0, .03, .02, 0, 1.6], [.8, .42, .26, 0, 1.6], [2.4, .85, .6, .05, 1.6], [4.2, 1.35, .85, .05, 1.8], [6, 1.75, .95, 0, 2.4], [9, 1.85, .95, 0, 2.4], [12, 1.45, .8, 0, 2.2], [13.6, .85, .68, 0, 2], [14.2, .7, .62, 0, 2]],
     surf: [[[1.4, .12, 5.6, 7], [2, .1, 6.9, 5.4], [5.35, 0, 9.6, 1.5]], [[1.1, 0, 11.4, 2.9], [3.4, 0, 13.4, 1.3]]], fins: [[1.15, .6, 10.7, 3.1, 2.5, 13, 1.35, 22]], canopy: [4.1, 1.75, .5, .62, .55], intake: [[1.35, -.02, 4.5, 4, .42, .62]], eng: [[0, 0, 14.2, .62]] },
   f16: { name: 'F-16C Block 72', ar: 'مقاتلة خفيفة رشيقة', L: 15, span: 10, mass: 12200, S: 27.9, ab: 131, mil: 79, vsl: 410, g: 9, roll: 4.8, rcs: .75, gun: ['M61A1 عيار 20', 511, 100, 9], w: US, load: [4, 4, 4, 2], col: ['#767d83', '#5a6168', '#83898e'], gold: 1,
     fus: [[0, .02, .02, .02, 2], [.7, .2, .19, .01, 2], [2.2, .47, .47, .02, 2], [3.8, .62, .74, .02, 2], [6, .85, .85, 0, 2.2], [8.5, 1, .8, 0, 2.3], [11.5, .85, .74, .03, 2.1], [13.4, .6, .62, .04, 2], [14, .56, .58, .04, 2]],
     surf: [[[.5, .1, 4.4, 8], [1, .1, 6.7, 4.7], [4.75, .05, 9.75, 1.15]], [[.8, -.1, 11.7, 2.7], [2.8, -.28, 13.4, 1.05]]], fins: [[0, .65, 9.7, 4.3, 3.05, 12.9, 1.5, 0], [.55, -.55, 10.9, 1.3, -.8, 11.3, .8, -22]], canopy: [3.9, 1.95, .47, .68, .6], intake: [[0, -.78, 4.5, 4.6, .62, .42]], eng: [[0, .04, 14, .55]], tipMsl: 1 },
-  f22: { name: 'F-22A Raptor', ar: 'شبح للتفوق الجوي', L: 18.9, span: 13.6, mass: 25000, S: 78, ab: 312, mil: 232, vsl: 415, g: 9, roll: 4.3, rcs: .18, gun: ['M61A2 عيار 20', 480, 100, 9], w: { ...US, agm: 'GBU-53/B' }, load: [2, 6, 0, 2], col: ['#6b7177', '#555b60', '#777d82'], gold: 1,
+  f22: { name: 'F-22A Raptor', ar: 'شبحية للتفوق الجوي: ما يكشفها إلا مقلاع داوود', L: 18.9, span: 13.6, mass: 25000, S: 78, ab: 312, mil: 232, vsl: 415, g: 9, roll: 4.3, rcs: .18, gun: ['M61A2 عيار 20', 480, 100, 9], w: { ...US, agm: 'GBU-53/B' }, load: [2, 6, 0, 2], col: ['#6b7177', '#555b60', '#777d82'], gold: 1,
     fus: [[0, .03, .02, 0, 1.5], [1, .48, .28, 0, 1.5], [3, .95, .7, .05, 1.6], [5.4, 1.5, .9, .05, 2], [7.5, 2.1, .95, 0, 2.8], [11, 2.2, .92, 0, 3], [14.5, 1.95, .75, 0, 3], [16.6, 1.5, .5, 0, 3.4], [17.2, 1.4, .42, 0, 3.4]],
     surf: [[[1.7, .15, 6.4, 9], [2.1, .13, 7.8, 7], [6.8, 0, 12.1, 1.7]], [[1.8, 0, 14.3, 3.8], [4.4, 0, 16.4, 1.6]]], fins: [[1.75, .6, 12.2, 4, 2.7, 14.4, 1.9, 28]], canopy: [4.9, 2, .52, .72, .6], intake: [[1.6, .02, 5.2, 4, .55, .62]], eng: [[.75, 0, 17.2, .55, 1], [-.75, 0, 17.2, .55, 1]] },
   f15: { name: 'F-15EX Eagle II', ar: 'ثقيلة بأكبر حمولة صواريخ', L: 19.4, span: 13, mass: 24000, S: 56.5, ab: 262, mil: 158, vsl: 412, g: 9, roll: 3.8, rcs: 1.25, gun: ['M61A1 عيار 20', 500, 100, 9], w: US, load: [4, 8, 4, 4], col: ['#535a60', '#454b51', '#5d646a'],
@@ -24,7 +24,7 @@ const JETS = {
   su35: { name: 'Su-35S Flanker-E', ar: 'مناورة خارقة بدفع موجّه', L: 21.9, span: 15.3, mass: 25500, S: 62, ab: 284, mil: 172, vsl: 390, g: 9, roll: 3.9, aoa: 38, rcs: 1.1, gun: ['GSh-30-1 عيار 30', 150, 25, 24], w: RU, load: [4, 6, 4, 3], col: ['#5d7080', '#3f4e5b', '#7c8d99'],
     fus: [[0, .03, .03, -.35, 2], [1.2, .38, .38, -.3, 2], [3.4, .75, .8, -.12, 2], [5.5, .85, 1, .05, 2], [8, .95, .85, .1, 2.1], [11, 1.5, .55, .12, 2.6], [15, 1.4, .42, .1, 2.6], [18.5, .55, .4, .08, 2], [20.5, .28, .28, .08, 2], [21.6, .08, .08, .08, 2]],
     surf: [[[.6, .12, 5.6, 12.5], [1.6, .12, 7.4, 9.6], [2.2, .12, 9.4, 6.7], [7.4, .1, 14.6, 1.9]], [[2.1, -.05, 16.3, 3.6], [4.9, -.05, 18.8, 1.6]]], fins: [[2.15, .1, 13.8, 4, 3.5, 16.7, 1.7, 0]], canopy: [5.1, 2, .52, .82, .75], intake: [[1.25, -.72, 8, 9.5, .55, .62]], eng: [[1.25, -.42, 19.2, .6], [-1.25, -.42, 19.2, .6]], tipMsl: 1 },
-  su57: { name: 'Su-57 Felon', ar: 'الشبح الروسي', L: 20.1, span: 14.1, mass: 26000, S: 78.8, ab: 294, mil: 186, vsl: 400, g: 9, roll: 4.1, aoa: 36, rcs: .32, gun: ['GSh-30-1 عيار 30', 150, 25, 24], w: { ...RU, rad: 'R-77M' }, load: [2, 4, 2, 2], col: ['#7f8a93', '#4a545c', '#aab3b8'],
+  su57: { name: 'Su-57 Felon', ar: 'المقاتلة الروسية الثقيلة', L: 20.1, span: 14.1, mass: 26000, S: 78.8, ab: 294, mil: 186, vsl: 400, g: 9, roll: 4.1, aoa: 36, rcs: .32, gun: ['GSh-30-1 عيار 30', 150, 25, 24], w: { ...RU, rad: 'R-77M' }, load: [2, 4, 2, 2], col: ['#7f8a93', '#4a545c', '#aab3b8'],
     fus: [[0, .03, .02, -.1, 1.6], [1, .42, .3, -.08, 1.6], [3.2, .88, .75, .02, 1.7], [5.4, 1.05, .95, .08, 1.9], [8, 1.2, .8, .08, 2.2], [11.5, 1.5, .5, .08, 2.6], [15.5, 1.1, .42, .08, 2.4], [18.4, .4, .28, .08, 2], [19.8, .06, .08, .08, 2]],
     surf: [[[.8, .1, 5.2, 12.4], [2, .1, 6.8, 10.3], [2.5, .08, 9.1, 7.2], [6.9, .04, 14, 1.8]], [[2, 0, 15.5, 3.6], [4.8, 0, 18, 1.6]]], fins: [[1.95, .25, 14.1, 3, 2.3, 16, 1.6, 26]], canopy: [4.8, 1.9, .52, .75, .7], intake: [[1.5, -.5, 7.6, 9, .6, .5]], eng: [[1.5, -.28, 18.3, .58], [-1.5, -.28, 18.3, .58]] },
   mig29: { name: 'MiG-29SMT Fulcrum', ar: 'اعتراضية سريعة قريبة المدى', L: 17.3, span: 11.4, mass: 15300, S: 38, ab: 163, mil: 100, vsl: 415, g: 9, roll: 4, rcs: .95, gun: ['GSh-30-1 عيار 30', 150, 25, 24], w: { ...RU, ir: 'R-73', agm: 'Kh-29' }, load: [4, 2, 2, 2], col: ['#76806f', '#565f52', '#8d958a'],
@@ -36,7 +36,7 @@ const JETS = {
   rafale: { name: 'Dassault Rafale F5', ar: 'فرنسية متطورة ضد الدفاعات', L: 15.3, span: 10.9, mass: 14500, S: 45.7, ab: 150, mil: 100, vsl: 385, g: 9, roll: 4.5, rcs: .55, gun: ['30M791 عيار 30', 125, 42, 24], w: { ir: 'MICA IR', rad: 'MICA EM', agm: 'AASM', bomb: 'GBU-24' }, load: [4, 4, 4, 3], col: ['#6a7076', '#5d6368', '#757b80'],
     fus: [[0, .02, .02, -.05, 2], [.9, .3, .3, -.03, 2], [2.7, .6, .65, .02, 2], [4.4, .7, .9, .05, 2], [6.5, 1, .95, 0, 2.1], [9.5, 1.15, .82, 0, 2.4], [12.5, 1, .65, 0, 2.4], [14.2, .88, .5, 0, 2.4]],
     surf: [[[.8, 0, 5.6, 8], [1.15, 0, 6.2, 7.2], [5.35, -.08, 11.3, 1.6]], [[.85, .4, 4.3, 1.9], [2.6, .42, 5.8, .75]]], fins: [[0, .75, 8.6, 4.5, 3, 12.3, 1.5, 0]], canopy: [4, 1.7, .47, .75, .68], intake: [[.95, -.38, 5, 4, .42, .48]], eng: [[.45, 0, 14.2, .43], [-.45, 0, 14.2, .43]], tipMsl: 1 },
-  j20: { name: 'J-20 Mighty Dragon', ar: 'شبح بعيدة المدى', L: 21.2, span: 13, mass: 27000, S: 73, ab: 290, mil: 180, vsl: 400, g: 9, roll: 3.7, rcs: .28, gun: null, w: { ir: 'PL-10', rad: 'PL-12', agm: 'KD-88', bomb: 'LS-6' }, load: [2, 6, 2, 2], col: ['#474e54', '#3d4449', '#535a60'], gold: 1,
+  j20: { name: 'J-20 Mighty Dragon', ar: 'صينية بعيدة المدى', L: 21.2, span: 13, mass: 27000, S: 73, ab: 290, mil: 180, vsl: 400, g: 9, roll: 3.7, rcs: .28, gun: null, w: { ir: 'PL-10', rad: 'PL-12', agm: 'KD-88', bomb: 'LS-6' }, load: [2, 6, 2, 2], col: ['#474e54', '#3d4449', '#535a60'], gold: 1,
     fus: [[0, .03, .02, 0, 1.6], [1.1, .46, .3, 0, 1.6], [3.4, .95, .75, .05, 1.7], [6, 1.4, .95, .05, 2], [8.5, 1.8, .95, 0, 2.7], [13, 1.85, .88, 0, 2.8], [17, 1.55, .72, 0, 2.6], [19.4, 1.25, .5, 0, 2.6]],
     surf: [[[1.6, .1, 9, 9.4], [2, .08, 10, 8.3], [6.4, -.05, 15.3, 1.9]], [[1.55, .42, 6.6, 2.9], [3.8, .72, 8.9, 1.2]]], fins: [[1.45, .6, 15.4, 3.2, 2.2, 17.5, 1.6, 24], [1.3, -.45, 16, 2.6, -1, 17, 1.4, -24]], canopy: [5.3, 2.1, .55, .78, .68], intake: [[1.5, -.05, 6.2, 4, .5, .65]], eng: [[.68, 0, 19.4, .58], [-.68, 0, 19.4, .58]] },
 };
@@ -54,7 +54,8 @@ Object.assign(JETS.rafale, { ext: { lr: ['Meteor', 2], arm: ['RJ10', 2] } });
 Object.assign(JETS.j20, { ext: { lr: ['PL-15', 4], arm: ['YJ-91', 2] } });
 { // نسخ إضافية على صور اللاعب، بترتيب القائمة
   const o = { ...JETS }; for (const k in o) delete JETS[k];
-  for (const k in o) { JETS[k] = o[k]; if (k == 'f16') JETS.f16b = { ...o.f16, name: 'F-16C Block 52', ar: 'النسخة الأقدم: أخف وبرادار أضعف', mass: 11900, ab: 129, rcs: .85, w: { ...US, rad: 'AIM-120C' }, load: [4, 4, 4, 3], ext: { lr: [0, 0], arm: ['AGM-88C', 2] } }; if (k == 'j20') JETS.j25 = { ...o.j20, name: 'J-25', ar: 'شبح ثقيلة بلا أجنحة أمامية', L: 22.4, span: 13.8, mass: 28500, S: 82, ab: 320, mil: 210, vsl: 425, roll: 3.9, rcs: .2, load: [2, 6, 3, 2], ext: { lr: ['PL-17', 4], arm: [0, 0] } }; }
+  for (const k in o) { JETS[k] = o[k]; if (k == 'f16') JETS.f16b = { ...o.f16, name: 'F-16C Block 52', ar: 'النسخة الأقدم: أخف وبرادار أضعف', mass: 11900, ab: 129, rcs: .85, w: { ...US, rad: 'AIM-120C' }, load: [4, 4, 4, 3], ext: { lr: [0, 0], arm: ['AGM-88C', 2] } }; if (k == 'j20') JETS.j25 = { ...o.j20, name: 'J-25', ar: 'ثقيلة بلا أجنحة أمامية', L: 22.4, span: 13.8, mass: 28500, S: 82, ab: 320, mil: 210, vsl: 425, roll: 3.9, rcs: .2, load: [2, 6, 3, 2], ext: { lr: ['PL-17', 4], arm: [0, 0] } }; }
+  for (const k in JETS) { const J = JETS[k]; J.bays = J.rcs < .4; J.stealth = k == 'f35' || k == 'f22'; if (!J.stealth) J.rcs = Math.max(J.rcs, .8); } // الشبحيتان فقط: F-35 وF-22
   JETS.f35.gold = JETS.j20.gold = JETS.j25.gold = JETS.f16.gold = JETS.f16b.gold = 0;
 }
 const JET_IDS = Object.keys(JETS);
@@ -208,7 +209,7 @@ function jetParts(id) {
   for (let i = 0; i <= 18; i++) { const t = i / 18, k = Math.pow(Math.sin(Math.PI * Math.pow(t, .72)), .62), f = stationsAt(F, cz - cl + t * cl * 2.15); can.push(ring(Math.max(.01, cw * k), Math.max(.01, ch * k), 0, Math.max(cy * .72, f[2] + f[1] * .62), cz - cl + t * cl * 2.15, 2, 20)); }
   const canopy = loft(can, () => [0, 0]);
   // تسليح ظاهر تحت الجناح (الشبحيات تحمل داخليا)
-  const st = {}, sf = J.surf[0], tip = sf[sf.length - 1], rt = sf[sf.length - 2], stealth = J.rcs < .4;
+  const st = {}, sf = J.surf[0], tip = sf[sf.length - 1], rt = sf[sf.length - 2], stealth = J.bays;
   const add = (x, y, z, k) => { const g = mslParts(k).geo.clone(); g.translate(x, y, z); (st[k] ||= []).push(g); };
   if (!stealth) for (const m of [1, -1]) { for (const t of [.25, .48, .7]) { const x = lerp(rt[0], tip[0], t), zz = lerp(rt[2], tip[2], t) + lerp(rt[3], tip[3], t) * .42, y = lerp(rt[1], tip[1], t); const p = new THREE.BoxGeometry(.07, .3, 1.5); p.translate(x * m, y - .2, zz); dark.push(p); add(x * m, y - .46, zz, t < .3 ? 'agm' : J.load[1] ? 'rad' : 'ir'); } }
   if (J.tipMsl) for (const m of [1, -1]) add((tip[0] + .1) * m, tip[1], tip[2] + tip[3] * .4, 'ir');
@@ -227,8 +228,8 @@ function jetParts(id) {
 function flameMat() {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { k: { value: 0 }, uT: uTime },
     vertexShader: 'varying vec2 u; varying float f; void main(){ u=uv; vec3 n=normalize(normalMatrix*normal); vec4 p=modelViewMatrix*vec4(position,1.); f=abs(dot(n,normalize(p.xyz))); gl_Position=projectionMatrix*p; }',
-    fragmentShader: `varying vec2 u; varying float f; uniform float k,uT; void main(){ float x=1.-u.y; float d=.55+.45*cos(x*34.); float a=pow(1.-x,1.7)*pow(f,1.6)*k*(.9+.1*sin(uT*90.+x*9.));
-vec3 c=mix(vec3(1.9,.62,.22),vec3(.65,.6,1.9),exp(-x*5.))*mix(1.,d*1.9,.75*(1.-x)); gl_FragColor=vec4(c*a*1.7,1.);
+    fragmentShader: `varying vec2 u; varying float f; uniform float k,uT; void main(){ float x=1.-u.y; float t=mod(uT,60.); float d=.5+.5*cos(x*30.); float a=pow(1.-x,1.5)*pow(f,1.7)*k*smoothstep(0.,.04,x)*(.93+.05*sin(t*23.+x*7.)+.03*sin(t*37.));
+vec3 c=mix(vec3(1.5,.36,.05),vec3(1.9,1.05,.42),exp(-x*3.5))*mix(1.,.6+d*.8,.6*(1.-x)); gl_FragColor=vec4(c*a*1.8,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
@@ -258,12 +259,12 @@ function finishJet(g, P, J) {
     if (J.noAB) continue;
     for (const [s, l] of [[1, 6.4], [.55, 4.2]]) { const c = new THREE.CylinderGeometry(r * s * 1.02, r * s * .12, l, 20, 12, true); c.rotateX(-Math.PI / 2); c.translate(0, 0, l / 2); const o = new THREE.Mesh(c, fm); o.position.set(x, y, z - .1); o.scale.y = sy; o.renderOrder = 5; g.add(o); g.userData.cones.push(o); }
   }
-  g.userData.tip = P.tip; return g;
+  g.userData.tip = P.tip; g.userData.eng = P.eng; return g;
 }
 function setEngine(g, thr, dt) { // thr: 0..1 عادي، حتى 1.3 حارق
   const u = g.userData, ab = clamp((thr - 1) / .3, 0, 1); u.flame.uniforms.k.value += (ab - u.flame.uniforms.k.value) * Math.min(1, dt * 6);
   const k = u.flame.uniforms.k.value; for (const c of u.cones) { c.visible = k > .02; c.scale.z = .5 + k * .6; }
-  u.glow.color.setRGB(.06 + thr * .5 + ab * 1.6, .015 + thr * .12 + ab * .7, .01 + ab * .3);
+  u.glow.color.setRGB(.05 + thr * thr * .42 + ab * 1.9, .014 + thr * thr * .09 + ab * .85, .01 + thr * .01 + ab * .28);
 }
 
 // أهداف أرضية

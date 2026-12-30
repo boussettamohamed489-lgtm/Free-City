@@ -10,13 +10,15 @@ import java.util.*;
 /** غلاف اللعبة: يقدم ملفاتها من داخل التطبيق ولا يحتاج إنترنت */
 public class Main extends Activity {
   static final String HOST = "ash.localhost";
-  WebView web; Relay relay;
+  WebView web; Relay relay; Discord disc;
 
   public class Bridge {
     /** تشغيل غرفة على الشبكة المحلية، والنتيجة عنوانها أو نص فارغ */
     @JavascriptInterface public synchronized String host() {
       try { if (relay == null) { Relay r = new Relay(8080); r.start(); relay = r; } String ip = ip(); return ip.length() == 0 ? "" : ip + ":8080"; } catch (IOException e) { return ""; }
     }
+    @JavascriptInterface public void discord() { runOnUiThread(new Runnable() { public void run() { disc.open(); } }); }
+    @JavascriptInterface public String takeAuth() { return disc.take(); }
     @JavascriptInterface public void exit() { runOnUiThread(new Runnable() { public void run() { finish(); } }); }
   }
 
@@ -40,7 +42,7 @@ public class Main extends Activity {
   }
 
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b);
+    super.onCreate(b); disc = new Discord(this);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     web = new WebView(this); web.setBackgroundColor(0xff17120e); setContentView(web);
     WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
@@ -57,9 +59,10 @@ public class Main extends Activity {
       }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !HOST.equals(android.net.Uri.parse(url).getHost()); }
     });
-    web.loadUrl("http://" + HOST + "/");
+    web.loadUrl("http://" + HOST + "/"); disc.back(getIntent());
   }
 
+  @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); setIntent(i); disc.back(i); }
   void full() { getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION); }
   @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) full(); }
   @Override public void onBackPressed() { web.evaluateJavascript("window.ashBack?ashBack():false", new ValueCallback<String>() { public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); } }); }

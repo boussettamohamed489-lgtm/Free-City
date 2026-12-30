@@ -31,6 +31,27 @@ ${add ? 'float core=smoothstep(1.,0.,length(vU-.5)*2.); float a=mix(t.a,core*cor
     this.g.instanceCount = n; this.ia.needsUpdate = this.ic.needsUpdate = true;
   }
 }
+// شريط دخان متصل يواجه الكاميرا، بدل نقط متفرقة
+class Ribbon {
+  constructor(scene, life, w0, w1, shade) {
+    this.N = 40; this.life = life; this.w0 = w0; this.w1 = w1; this.p = []; const N = this.N, g = this.g = new THREE.BufferGeometry(), ix = [];
+    g.setAttribute('position', this.a = new THREE.BufferAttribute(new Float32Array(N * 6), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('s', this.b = new THREE.BufferAttribute(new Float32Array(N * 4), 2).setUsage(THREE.DynamicDrawUsage));
+    for (let i = 0; i < N - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix);
+    this.m = new THREE.Mesh(g, Ribbon['M' + shade] ||= new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { c: { value: shade } }, vertexShader: 'attribute vec2 s; varying vec2 v; void main(){ v=s; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform float c; void main(){ float e=1.-v.x*v.x; gl_FragColor=vec4(vec3(c,c*.98,c*.95),v.y*e*e);\n#include <colorspace_fragment>\n}' }));
+    this.m.frustumCulled = false; this.m.renderOrder = 4; this.m.visible = false; scene.add(this.m);
+  }
+  step(dt, at, alpha) {
+    const P = this.p; for (const q of P) q.t += dt; while (P.length && P[P.length - 1].t > this.life) P.pop();
+    if (P[0]?.a > 0 || alpha > 0) { P.unshift({ x: at.x, y: at.y, z: at.z, a: alpha, t: 0 }); if (P.length > this.N) P.pop(); }
+    const n = P.length; this.m.visible = n > 2 && P.some(q => q.a > 0); if (!this.m.visible) { if (!alpha) P.length = 0; return; } const A = this.a.array, B = this.b.array, C = CAM.position;
+    for (let i = 0; i < n; i++) {
+      const q = P[i], a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z, ex = C.x - q.x, ey = C.y - q.y, ez = C.z - q.z; let sx = dy * ez - dz * ey, sy = dz * ex - dx * ez, sz = dx * ey - dy * ex; const k = q.t / this.life, l = lerp(this.w0, this.w1, Math.sqrt(k)) / (Math.hypot(sx, sy, sz) || 1), j = i * 6, h = i * 4, f = q.a * (1 - k) * (1 - k) * Math.min(1, i / 2); sx *= l; sy *= l; sz *= l;
+      A[j] = q.x + sx; A[j + 1] = q.y + sy; A[j + 2] = q.z + sz; A[j + 3] = q.x - sx; A[j + 4] = q.y - sy; A[j + 5] = q.z - sz; B[h] = 1; B[h + 1] = f; B[h + 2] = -1; B[h + 3] = f;
+    }
+    this.g.setDrawRange(0, (n - 1) * 6); this.a.needsUpdate = this.b.needsUpdate = true;
+  }
+  drop() { this.m.removeFromParent(); this.g.dispose(); }
+}
 const FX = {
   init(scene, q) {
     this.smoke = new Particles(scene, q.fx ? 3600 : 1300, false); this.fire = new Particles(scene, q.fx ? 2200 : 800, true); this.shake = 0;

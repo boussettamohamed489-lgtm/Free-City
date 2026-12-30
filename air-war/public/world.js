@@ -292,6 +292,9 @@ function hitBuilding(x, y, z, pad) {
   for (const b of a) if (y < b.top + pad && Math.abs(x - b.x) < b.w + pad && Math.abs(z - b.z) < b.d + pad) return true;
   return false;
 }
+function buildingTop(x, z, pad) {
+  const B = WORLD.block, a = BLD.get(Math.floor(x / B) + ',' + Math.floor(z / B)); let t = 0; if (a) for (const b of a) if (Math.abs(x - b.x) < b.w + pad && Math.abs(z - b.z) < b.d + pad) t = Math.max(t, b.top); return t;
+}
 function buildBase(scene) {
   const g = new THREE.Group(), b = WORLD.base, conc = new THREE.MeshStandardMaterial({ color: 0x4c4a45, roughness: .95 }), dark = new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 1 });
   const arch = new THREE.CylinderGeometry(20, 20, 46, 20, 1, false, 0, Math.PI); arch.rotateX(Math.PI / 2); arch.rotateZ(0);
