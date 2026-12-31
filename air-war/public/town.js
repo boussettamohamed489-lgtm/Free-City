@@ -37,7 +37,7 @@ const TOWN = {
   },
   build(scene, q) {
     const T = WORLD.town, R = rng(2024), K = [0, 1, 2, 3, 4, 5, 6, 7].map(k => this.geo(k)), L = {}, WALL = [[1, .96, .88], [1, .9, .74], [.96, .84, .74], [.86, .92, .95], [.98, .8, .68], [1, 1, 1]];
-    const put = (k, x, z, r, s = 1) => { const c = WALL[R() * 6 | 0], b = .82 + R() * .2, a = R(); if (LITE && k < 2 && a > .55) return; (L[k + '|' + (x > T.x ? 1 : 0) + (z > T.z ? 1 : 0)] ||= []).push([k, x, z, r, s, c.map(v => v * b)]); };
+    const put = (k, x, z, r, s = 1) => { const c = WALL[R() * 6 | 0], b = .82 + R() * .2, a = R(), id = CITY.N++; if (LITE && k < 2 && a > .55) return; (L[k + '|' + (x > T.x ? 1 : 0) + (z > T.z ? 1 : 0)] ||= []).push([k, x, z, r, s, c.map(v => v * b), id]); };
     for (let i = -6; i < 6; i++) for (let j = -6; j < 6; j++) {
       const x = T.x + (i + .5) * 110, z = T.z + (j + .5) * 110, r = Math.hypot(i + .5, j + .5) * 110; if (!i && !j) { put(7, x + 26, z + 26, 0); continue; } if (r > 585) continue;
       if (i == 4 && j > -3 && j < 2) { if (j % 2) for (const [a, b] of [[-24, -24], [4, -24], [-24, 4], [4, 4], [28, -10]]) put(6, x + a, z + b, 0, .9 + R() * .2); else for (const a of [-23, 23]) put(5, x + a * .1, z + a, 0); continue; }
@@ -45,18 +45,36 @@ const TOWN = {
       for (const a of [-31, 0, 31]) for (const b of [-31, 0, 31]) { const c = R(), d = R(); if (c < .36 || !a && !b) continue; put(d < .62 ? 0 : 1, x + a + (R() - .5) * 5, z + b + (R() - .5) * 5, R() * 4 | 0, .92 + R() * .2); }
     }
     const M = new THREE.Matrix4(), C = new THREE.Color(), O = { map: this.tex(), vertexColors: true, side: THREE.DoubleSide }, mat = LITE ? new THREE.MeshLambertMaterial(O) : new THREE.MeshStandardMaterial({ ...O, roughness: .82, envMapIntensity: .8 });
-    for (const l of Object.values(L)) { const im = new THREE.InstancedMesh(K[l[0][0]], mat, l.length); l.forEach(([k, x, z, r, s, c], i) => { const S = K[k].userData, o = r % 2, w = S.w * s / 2, d = S.d * s / 2; im.setColorAt(i, C.setRGB(...c)); CITY.add({ x, z, w: o ? d : w, d: o ? w : d, y: T.y, h: S.h * s, im, i, m: [x, T.y, z, s, s, r * Math.PI / 2], fuel: k == 6, town: 1 }); CITY.place(CITY.all.at(-1)); }); im.computeBoundingSphere(); im.userData.town = 1; scene.add(im); }
+    for (const l of Object.values(L)) { const im = new THREE.InstancedMesh(K[l[0][0]], mat, l.length); l.forEach(([k, x, z, r, s, c, id], i) => { const S = K[k].userData, o = r % 2, w = S.w * s / 2, d = S.d * s / 2; im.setColorAt(i, C.setRGB(...c)); CITY.add({ id, x, z, w: o ? d : w, d: o ? w : d, y: T.y, h: S.h * s, im, i, m: [x, T.y, z, s, s, r * Math.PI / 2], fuel: k == 6, town: 1 }); CITY.place(CITY.all.at(-1)); }); im.computeBoundingSphere(); im.userData.town = 1; scene.add(im); }
     // الساحة: نافورة ومقاعد وأعمدة إنارة
     const g = [], add = (e, x, y, z) => { e.translate(x, y, z); g.push(e.index ? e.toNonIndexed() : e); }, px = T.x + 55, pz = T.z + 55; for (const [r, y, h] of [[8, 0, .8], [5.6, .5, .9], [1, .6, 3.4], [2.8, 3.4, .35]]) add(new THREE.CylinderGeometry(r, r * 1.04, h, 28), 0, y + h / 2, 0); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; add(new THREE.CylinderGeometry(.07, .11, 6, 6), Math.cos(a) * 30, 3, Math.sin(a) * 30); add(new THREE.SphereGeometry(.42, 8, 6), Math.cos(a) * 30, 6.2, Math.sin(a) * 30); const b = new THREE.BoxGeometry(3, .5, .9); b.rotateY(-a + Math.PI / 2); add(b, Math.cos(a) * 17, .45, Math.sin(a) * 17); }
     for (const e of g) for (const k of Object.keys(e.attributes)) if (!['position', 'normal', 'uv'].includes(k)) e.deleteAttribute(k); const f = new THREE.Mesh(mergeGeo(g), new THREE.MeshLambertMaterial({ color: 0xcbbfa8 })); f.position.set(px, T.y, pz); scene.add(f);
   }
 };
 const CITY = {
-  all: [], act: [],
-  add(b) { b.top = b.y + b.h; b.max = b.hp = 24 + 1.05 * Math.sqrt(b.w * b.d * 4 * b.h) * (b.fuel ? .4 : 1); b.cut = b.sink = 0; this.all.push(b); if (!b.town) return; const B = WORLD.block; for (let i = Math.floor((b.x - b.w) / B); i <= Math.floor((b.x + b.w) / B); i++) for (let j = Math.floor((b.z - b.d) / B); j <= Math.floor((b.z + b.d) / B); j++) { const k = i + ',' + j; BLD.has(k) ? BLD.get(k).push(b) : BLD.set(k, [b]); } },
+  all: [], act: [], N: 0, by: new Map(), bits: null, rc: [], dm: new Map(),
+  // ---- الأونلاين: كل جوال ينشر آخر التغييرات وجزء من سجل المنهار، والكل يجمعها. رسالة ضايعة ما تضر، واللي يدخل متأخر يلحق
+  note(b) { const s = b.dead ? 10 : Math.floor((1 - b.hp / b.max) * 10 + 1e-6), id = b.id; if (!s) return; if (s == 10) { this.dm.delete(id); this.bits[id >> 5] |= 1 << (id & 31); } else if (this.dm.get(id) === s) return; else this.dm.set(id, s); const i = this.rc.indexOf(id); if (i >= 0) this.rc.splice(i, 1); this.rc.push(id); if (this.rc.length > 16) this.rc.shift(); },
+  dead(id) { return this.bits[id >> 5] >>> (id & 31) & 1; },
+  pub() {
+    const l = [], put = id => l.push(id, this.dead(id) ? 10 : this.dm.get(id) || 0); this.rc.forEach(put); if (this.dm.size > 16) { const k = [...this.dm.keys()]; for (let i = 0; i < 3; i++) put(k[Math.random() * k.length | 0]); } else for (const id of this.dm.keys()) if (!this.rc.includes(id)) put(id);
+    const c = []; for (let i = 0; i < this.bits.length; i += 16) if (this.bits.subarray(i, i + 16).some(v => v)) c.push(i); const o = c.length ? c[Math.random() * c.length | 0] : -1; return [G.epoch, this.N, l, o, ...o < 0 ? [] : this.bits.subarray(o, o + 16)];
+  },
+  merge(a) {
+    if (!Array.isArray(a) || a[0] !== G.epoch || a[1] !== this.N) return; const L = Array.isArray(a[2]) ? a[2].slice(0, 80) : [], late = G.t < 6;
+    for (let i = 0; i + 1 < L.length; i += 2) this.take(L[i], num(L[i + 1]), late);
+    const o = a[3]; if (Number.isInteger(o) && o >= 0 && o < this.bits.length && o % 16 == 0) for (let i = 0; i < 16 && o + i < this.bits.length; i++) { let v = (num(a[4 + i]) & ~this.bits[o + i]) >>> 0; for (let k = 0; v; k++, v >>>= 1) if (v & 1) this.take((o + i) * 32 + k, 10, late); }
+  },
+  take(id, s, late) {
+    if (!Number.isInteger(id) || id < 0 || id >= this.N || !(s > 0) || this.dead(id)) return; const b = this.by.get(id); if (!b) { if (s >= 10) this.bits[id >> 5] |= 1 << (id & 31); return; } // مبنى ما يرسمه هذا الجوال: ينقل خبره فقط
+    if (s < 10) { const h = b.max * (1 - Math.floor(s) / 10); if (b.hp > h + 1e-6) this.hit(b, b.hp - h, { x: b.x + 9, z: b.z + 5 }); return; }
+    if (!late && this.act.length < 14) return this.hit(b, 1e9, { x: b.x + (id & 1 ? 9 : -9), z: b.z + (id & 2 ? 7 : -7) }); // ينهار قدامك
+    b.dead = b.cut = 1; b.hp = 0; b.sink = b.h * 1.02; this.act = this.act.filter(x => x !== b); this.note(b); this.ruin(b); this.place(b); this.dirty = 1; // انهار قبل ما تدخل
+  },
+  add(b) { b.top = b.y + b.h; b.max = b.hp = 24 + 1.05 * Math.sqrt(b.w * b.d * 4 * b.h) * (b.fuel ? .4 : 1); b.cut = b.sink = 0; this.all.push(b); this.by.set(b.id, b); if (!b.town) return; const B = WORLD.block; for (let i = Math.floor((b.x - b.w) / B); i <= Math.floor((b.x + b.w) / B); i++) for (let j = Math.floor((b.z - b.d) / B); j <= Math.floor((b.z + b.d) / B); j++) { const k = i + ',' + j; BLD.has(k) ? BLD.get(k).push(b) : BLD.set(k, [b]); } },
   place(b) { const m = b.m, M = this.M ||= new THREE.Matrix4(), g = b.gone; M.compose(this.p ||= new V3(), (this.q ||= new Q4()).setFromEuler((this.e ||= new THREE.Euler()).set(b.tx || 0, m[5], b.tz || 0, 'XZY')), (this.s ||= new V3()).set(g ? 0 : m[3], g ? 0 : m[4], g ? 0 : m[3])); M.setPosition(m[0] + (b.jx || 0), m[1] - b.sink, m[2]); b.im.setMatrixAt(b.i, M); b.im.instanceMatrix.needsUpdate = true; },
   init(scene, R, q) {
-    this.R = R; this.hi = q.fx; const n = this.n = q.fx ? 240 : LITE ? 60 : 130, g = [], A = rng(66); // كومة أنقاض: تراب وبلاطات خرسانة وحديد
+    this.bits = new Uint32Array(Math.ceil(this.N / 32)); this.R = R; this.hi = q.fx; const n = this.n = q.fx ? 240 : LITE ? 60 : 130, g = [], A = rng(66); // كومة أنقاض: تراب وبلاطات خرسانة وحديد
     { const e = new THREE.IcosahedronGeometry(1, 2), p = e.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = .72 + .45 * fbm(x * 2.4 + 9, z * 2.4 + y * 2 + 5, 4); p.setXYZ(i, x * k, y * k * .8, z * k); } e.computeVertexNormals(); g.push(e.index ? e.toNonIndexed() : e); }
     for (let i = 0; i < (LITE ? 14 : 34); i++) { const a = A() * 6.28, r = Math.sqrt(A()) * 1.05, w = .1 + A() * .32, e = new THREE.BoxGeometry(w, .035 + A() * .07, w * (.4 + A() * .7)).toNonIndexed(); e.rotateX((A() - .5) * 1.7); e.rotateZ((A() - .5) * 1.7); e.rotateY(A() * 6); e.translate(Math.cos(a) * r, Math.max(.04, .62 * (1 - r * r * .8)) * (.7 + A() * .5), Math.sin(a) * r); g.push(e); }
     this.pile = new THREE.InstancedMesh(mergeGeo(g), new THREE.MeshLambertMaterial({ map: TEX.rock, color: 0xb0a596 }), n); this.pile.count = 0; this.pi = 0; this.pile.frustumCulled = false; scene.add(this.pile);
@@ -72,21 +90,22 @@ const CITY = {
     for (const b of S) { if (b.dead) continue; const d = Math.hypot(Math.max(0, Math.abs(p.x - b.x) - b.w), Math.max(0, p.y - b.top), Math.max(0, Math.abs(p.z - b.z) - b.d)); if (d < r) this.hit(b, dmg * (1 - d / r * .8), p); }
   },
   hit(b, d, p) {
-    if (b.dead) return; b.hp -= d; if (b.hp > 0) { const c = (1 - b.hp / b.max) * .6; if (c > b.cut + .07) { b.cut = c; if (!this.act.includes(b)) this.act.push(b); b.t = 0; FX.dust(b, .5); } return; }
-    b.dead = 1; b.cut = 1; b.t = 0; const l = Math.hypot(b.x - p.x, b.z - p.z) || 1, k = clamp(b.h / 220, .03, .22); b.lx = (b.z - p.z) / l * k; b.lz = -(b.x - p.x) / l * k; if (!this.act.includes(b)) this.act.push(b);
+    if (b.dead) return; b.hp -= d; if (b.hp > 0) { this.note(b); const c = (1 - b.hp / b.max) * .6; if (c > b.cut + .07) { b.cut = c; if (!this.act.includes(b)) this.act.push(b); b.t = 0; FX.dust(b, .5); } return; }
+    b.dead = 1; b.cut = 1; b.t = 0; this.note(b); const l = Math.hypot(b.x - p.x, b.z - p.z) || 1, k = clamp(b.h / 220, .03, .22); b.lx = (b.z - p.z) / l * k; b.lz = -(b.x - p.x) / l * k; if (!this.act.includes(b)) this.act.push(b);
     if (this.act.length < 40) FX.dust(b, 1); FX.rubble(b); const D = CAM.position.distanceTo(t1.set(b.x, b.y, b.z)); SND.boom(D, 16 + b.h * .4); FX.shake = Math.max(FX.shake, clamp(b.h * 6 / (D + 60), 0, .9)); if (b.fuel) FX.later(.12 + Math.random() * .5, () => FX.boom(new V3(b.x, b.y + 5, b.z), 40, true));
     if (G.state == 'play' && !(this.lg > G.t - 1.5 && this.lg <= G.t) && (this.lg = G.t) >= 0) G.log(b.fuel ? 'انفجر خزان وقود' : 'انهار مبنى', 1); if (this.act.length == 1) this.sT = Math.min(this.sT ?? 1, 1);
   },
+  ruin(b) { b.gone = 1; b.top = b.y + Math.min(4, b.h * .12); const i = this.pi; this.pi = (i + 1) % this.n; this.pile.count = Math.max(this.pile.count, i + 1); const M = this.M ||= new THREE.Matrix4(); M.compose(t1.set(b.x, b.y - .4, b.z), q1.setFromAxisAngle(Y, (b.x * 7 + b.z) % 3), t2.set(b.w * 1.2, 1.4 + Math.sqrt(b.h) * .95, b.d * 1.2)); this.pile.setMatrixAt(i, M); this.pile.instanceMatrix.needsUpdate = true; },
   step(dt) {
     for (const b of this.act) {
       b.t += dt; const goal = b.h * (b.dead ? 1.02 : b.cut); b.sv = (b.sv || 0) + 15 * dt; b.sink = Math.min(goal, b.sink + b.sv * dt); const k = b.sink / b.h; b.jx = (Math.random() - .5) * .35; if (b.dead) { b.tx = b.lx * k; b.tz = b.lz * k; } b.top = b.y + Math.max(0, b.h - b.sink);
       b.du = (b.du || 0) + dt * (CITY.hi ? 34 : LITE ? 9 : 18) / Math.max(1, this.act.length * .4); while (b.du > 1) { b.du--; FX.curtain(b); }
-      if (b.sink >= goal) { b.sv = b.jx = 0; b.end = 1; if (b.dead) { b.gone = 1; b.top = b.y + Math.min(4, b.h * .12); const i = this.pi; this.pi = (i + 1) % this.n; this.pile.count = Math.max(this.pile.count, i + 1); const M = this.M; M.compose(t1.set(b.x, b.y - .4, b.z), q1.setFromAxisAngle(Y, (b.x * 7 + b.z) % 3), t2.set(b.w * 1.2, 1.4 + Math.sqrt(b.h) * .95, b.d * 1.2)); this.pile.setMatrixAt(i, M); this.pile.instanceMatrix.needsUpdate = true; if (b.w > 6 || Math.random() < .5) FX.site(new V3(b.x, b.y + 1.5, b.z), 3 + b.w * .3, 22 + Math.random() * 18); } }
+      if (b.sink >= goal) { b.sv = b.jx = 0; b.end = 1; if (b.dead) { this.ruin(b); if (b.w > 6 || Math.random() < .5) FX.site(new V3(b.x, b.y + 1.5, b.z), 3 + b.w * .3, 22 + Math.random() * 18); } }
       this.place(b);
     }
-    if (this.act.some(b => b.end)) { this.act = this.act.filter(b => { const e = b.end; b.end = 0; return !e; }); this.dirty = 1; } if (this.dirty && !this.act.length) this.shade();
+    if (this.act.some(b => b.end)) { this.act = this.act.filter(b => { const e = b.end; b.end = 0; return !e; }); this.dirty = 1; } if (this.dirty && !this.act.length && (this.dw = (this.dw || 0) - dt) <= 0) { this.dw = .6; this.shade(); }
   },
-  reset() { this.act = []; DET.bl = []; DET.cx = DET.cz = 1e9; for (const b of this.all) if (b.sink || b.dead) { b.dead = b.gone = b.sink = b.cut = b.sv = b.tx = b.tz = b.jx = 0; b.hp = b.max; b.top = b.y + b.h; this.place(b); } else b.hp = b.max; if (this.pile) { this.pile.count = this.dec.count = this.pi = this.di = 0; this.shade(); } },
+  reset() { this.act = []; this.rc = []; this.dm.clear(); this.bits.fill(0); FX.sites = []; DET.bl = []; DET.cx = DET.cz = 1e9; for (const b of this.all) if (b.sink || b.dead) { b.dead = b.gone = b.sink = b.cut = b.sv = b.tx = b.tz = b.jx = 0; b.hp = b.max; b.top = b.y + b.h; this.place(b); } else b.hp = b.max; if (this.pile) { this.pile.count = this.dec.count = this.pi = this.di = 0; this.shade(); } },
   // ظلال المباني: خريطة من فوق للمدينة وثانية للبلدة، تُعاد فقط إذا انهار مبنى
   rt(k) { return (this.RT ||= {})[k] ||= new THREE.WebGLRenderTarget(k == 'c' ? LITE ? 1024 : 2048 : LITE ? 512 : 1024, k == 'c' ? LITE ? 1024 : 2048 : LITE ? 512 : 1024, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); },
   shade() {

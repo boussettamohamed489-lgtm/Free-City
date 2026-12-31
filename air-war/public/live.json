@@ -1,7 +1,7 @@
 {
-"v": 5,
+"v": 6,
 "app": 4,
-"note": "AIR WAR: انفجارات واقعية، مباني تنهار، بلدة خضراء، طائرات الستينات والسبعينات، ولوبي جديد",
+"note": "هدم المباني صار متزامن في الأونلاين: يطيح المبنى عندك وعند ربعك",
 "url": "https://github.com/boussettamohamed489-lgtm/Free-City",
 "files": {
 "arms.js": [
@@ -85,8 +85,8 @@
 18378
 ],
 "game.js": [
-"0d8120ed8886eb2c39536d896abeaa24613eb00a6017c170ffd47a1ba7680a02",
-63631
+"5736f2caba48cd72f786e026725a69a24c2ff98ba28c25736388a4f3641c72bb",
+63708
 ],
 "hud.js": [
 "3961f9528fa46f1a10aafdc75a635d491668c90cbeb30697cf7ab3f3710c2b5b",
@@ -521,12 +521,12 @@
 669884
 ],
 "town.js": [
-"ff56f9390798e94dd31dc9653b917ad1feb812e0c0ac0e1a3bf1030c2e79d3a0",
-21049
+"0e07e9734abeed1fcbe29b959c6534233ae0f9ab03760900a999c4f299efa141",
+23962
 ],
 "world.js": [
-"9cb4482f901a703ef1c4097393f67f7171749e7f0d814b724ebef95c7d581c33",
-38686
+"179fafb40ee2de3cae986c57ec25ac2ee18d8e79d397067d46d28f36c1077ebb",
+38791
 ]
 }
 }

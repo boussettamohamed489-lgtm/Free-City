@@ -280,9 +280,9 @@ function buildCity(scene, q) {
       if (Math.abs(z - riverZ(x)) < 380 || a > lerp(.93, .5, r / WORLD.cityR)) continue;
       const t = r / WORLD.cityR, core = 1 - t;
       let g = b < core * .10 ? 6 : b < core * .33 ? 0 : b < core * .62 ? 1 : c < .3 ? 2 : c < .58 ? 3 : c < .8 ? 4 : 5;
-      if (!q.city && a > .6) continue;
+      const id = CITY.N++; if (!q.city && a > .6) continue; // الرقم قبل التخفيف حتى يتطابق بين الجوالات
       const s = .8 + dd * .32, sy = .75 + f * .5, y = groundY(x, z) - 1, key = g + '|' + Math.floor((i + m) / m * 2) + '|' + Math.floor((j + m) / m * 2);
-      const G = kinds[g].userData, o = { x, z, w: G.w * s / 2, d: G.d * s / 2, y, h: (G.h * .6 + G.top * .4) * sy, m: [x, y, z, s, sy, Math.floor(c * 4) % 2 * Math.PI] };
+      const G = kinds[g].userData, o = { id, x, z, w: G.w * s / 2, d: G.d * s / 2, y, h: (G.h * .6 + G.top * .4) * sy, m: [x, y, z, s, sy, Math.floor(c * 4) % 2 * Math.PI] };
       (sec[key] ||= []).push([x, y, z, s, sy, o.m[5], .72 + dd * .5, o]); arr.push(o); CITY.add(o);
       piles.push([x + (c - .5) * 34, z + (dd - .5) * 34, 11 + f * 15, a * 60]); if (dd > .5) piles.push([x + (b - .5) * 58, z + (f - .5) * 58, 5 + c * 9, b * 60]);
       if (f < .075) fires.push([x, y + G.h * sy * (.5 + c * .5), z, 14 + G.w * .4 * (1 + dd)]);
