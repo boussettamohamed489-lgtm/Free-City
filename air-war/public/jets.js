@@ -54,7 +54,7 @@ Object.assign(JETS.rafale, { ext: { lr: ['Meteor', 2], arm: ['RJ10', 2] } });
 Object.assign(JETS.j20, { ext: { lr: ['PL-15', 4], arm: ['YJ-91', 2] } });
 { // نسخ إضافية على صور اللاعب، بترتيب القائمة
   const o = { ...JETS }; for (const k in o) delete JETS[k];
-  for (const k in o) { JETS[k] = o[k]; if (k == 'f22') JETS.f22x = { ...o.f22, name: 'F-22X Raptor', ar: 'رابتر معدّلة: سحابة تخفي تفجر الصواريخ، و4 صواريخ تصيد المنظومات لحالها', cloak: 1, auto: 4 }; if (k == 'f16') JETS.f16b = { ...o.f16, name: 'F-16C Block 52', ar: 'النسخة الأقدم: أخف وبرادار أضعف', mass: 11900, ab: 129, rcs: .85, w: { ...US, rad: 'AIM-120C' }, load: [4, 4, 4, 3], ext: { lr: [0, 0], arm: ['AGM-88C', 2] } }; if (k == 'j20') JETS.j25 = { ...o.j20, name: 'J-25', ar: 'ثقيلة بلا أجنحة أمامية', L: 22.4, span: 13.8, mass: 28500, S: 82, ab: 320, mil: 210, vsl: 425, roll: 3.9, rcs: .2, load: [2, 6, 3, 2], ext: { lr: ['PL-17', 4], arm: [0, 0] } }; }
+  for (const k in o) { JETS[k] = o[k]; if (k == 'f22') JETS.f22x = { ...o.f22, name: 'F-22X Raptor', ar: 'رابتر معدّلة: سحابة تخفي تفجر الصواريخ، و4 صواريخ تصيد المنظومات لحالها', cloak: 1, auto: 4 }; if (k == 'f15') JETS.f15x = { ...o.f15, name: 'F-15X Titan', ar: 'مدرعة ثقيلة: 4 صواريخ تصيد القبة ومقلاع داوود، و2 تعترض الصواريخ، كلها لحالها', ab: 330, mil: 205, vsl: 420, roll: 4.4, hp: 170, auto: 4, hunt: ['sling', 'dome'], guard: 2 }; if (k == 'f16') JETS.f16b = { ...o.f16, name: 'F-16C Block 52', ar: 'النسخة الأقدم: أخف وبرادار أضعف', mass: 11900, ab: 129, rcs: .85, w: { ...US, rad: 'AIM-120C' }, load: [4, 4, 4, 3], ext: { lr: [0, 0], arm: ['AGM-88C', 2] } }; if (k == 'j20') JETS.j25 = { ...o.j20, name: 'J-25', ar: 'ثقيلة بلا أجنحة أمامية', L: 22.4, span: 13.8, mass: 28500, S: 82, ab: 320, mil: 210, vsl: 425, roll: 3.9, rcs: .2, load: [2, 6, 3, 2], ext: { lr: ['PL-17', 4], arm: [0, 0] } }; }
   for (const k in JETS) { const J = JETS[k]; J.bays = J.rcs < .4; J.stealth = k == 'f35' || k == 'f22' || k == 'f22x'; if (!J.stealth) J.rcs = Math.max(J.rcs, .8); } // الشبحيتان فقط: F-35 وF-22
   JETS.f35.gold = JETS.j20.gold = JETS.j25.gold = JETS.f16.gold = JETS.f16b.gold = 0;
 }
@@ -132,7 +132,7 @@ function mslParts(k) {
   const map = canvasTex(64, 512, (c, w, h) => { c.fillStyle = body; c.fillRect(0, 0, w, h); c.fillStyle = nose; c.fillRect(0, 0, w, 46); c.fillStyle = 'rgba(0,0,0,.55)'; for (const y of [46, 150, 262, 400]) c.fillRect(0, y, w, 2); c.fillStyle = band; c.fillRect(0, 118, w, 11); c.fillStyle = '#5b4a35'; c.fillRect(0, 288, w, 9); c.fillStyle = 'rgba(20,16,12,.4)'; c.fillRect(0, 488, w, 24); }, true);
   return MCACHE[k] = { geo: missileGeo(k), mat: new THREE.MeshStandardMaterial({ map, roughness: .42, metalness: .25, side: THREE.DoubleSide }) };
 }
-const mslMesh = k => { const p = mslParts(k == 'sead' ? 'arm' : k); return new THREE.Mesh(p.geo, p.mat); };
+const mslMesh = k => { const p = mslParts({ sead: 'arm', aam: 'ir' }[k] || k); return new THREE.Mesh(p.geo, p.mat); };
 let MATS;
 // نماذج FlightGear الحقيقية (GPL): انظر jets/CREDITS.txt. eng: [x, y, z, نصف القطر, تسطيح, فوهة إضافية]، st: تسليح ظاهر
 const REAL = {
@@ -152,6 +152,7 @@ const REAL = {
   j25: { tone: 1, eng: [[.72, -.74, 8.6, .6, 1, 1], [-.72, -.74, 8.6, .6, 1, 1]], tip: [6.8, -.6, 3.6], st: [] }
 };
 REAL.f22x = { ...REAL.f22, tone: REAL.f22.tone * .34, base: 'f22' }; // نفس المجسم بطلاء داكن، وbase يعني ما نحمّل ملفاته مرتين
+REAL.f15x = { ...REAL.f15, tone: REAL.f15.tone * .42, base: 'f15' };
 const RAW = {};
 async function loadJets(cb) {
   const ids = Object.keys(REAL).filter(k => !REAL[k].base), TL = new THREE.TextureLoader(); let n = 0;

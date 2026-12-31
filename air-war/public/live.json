@@ -1,7 +1,7 @@
 {
-"v": 2,
+"v": 3,
 "app": 4,
-"note": "وصل التحديث المباشر! رقمه يظهر تحت الشعار",
+"note": "طائرة F-15X Titan: 4 صواريخ تصيد القبة ومقلاع داوود، و2 تعترض الصواريخ لحالها",
 "url": "https://github.com/boussettamohamed489-lgtm/Free-City",
 "files": {
 "arms.js": [
@@ -77,8 +77,8 @@
 18378
 ],
 "game.js": [
-"13773815f30a498a3a27b453c1aac4bc0c6f77017aec3ac4d425f531e2067d12",
-60264
+"18d34530ed8a9f8d238d5f257334b73edcc6c70d3a65d8e8ae0d802fa1286810",
+62395
 ],
 "hud.js": [
 "3961f9528fa46f1a10aafdc75a635d491668c90cbeb30697cf7ab3f3710c2b5b",
@@ -89,8 +89,8 @@
 19512
 ],
 "jets.js": [
-"08c22941d263190f8fa29259cfe8528061bbc4b647aaadc93933ae213c63dc76",
-49632
+"e6051a6d602af52a0c8c52d246087ef79969c3c5ad15595e249fc91dd4b826cc",
+50015
 ],
 "jets/CREDITS.txt": [
 "97a051215f20090661f521e7c098076c9f29667c8db9b527950c6e1f46198522",
@@ -325,8 +325,8 @@
 8689
 ],
 "main.js": [
-"e6a518c6909242f348ddd60f28dddf35154b95fee04491fee34dcf5936f8154c",
-18385
+"9819ef239523cdad09338d40d71ad520fe0c4eea91f133034b217141bfa21807",
+18438
 ],
 "net.js": [
 "5a0ae7ae2e9a3446d65295a925c6be15ca18b3baa4e6dc1f423c99ad71531b6c",
