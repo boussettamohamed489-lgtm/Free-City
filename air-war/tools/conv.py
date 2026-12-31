@@ -21,6 +21,11 @@ C['rafale']=(15.3,r'(?i)HDR|lampe|portiques|^tourXX|light',r'(?i)roue|^axe',r'^v
 C['j20']=(21.2,C['f22'][1]+r'|vector|seat|cockpit',C['f22'][2],C['f22'][3])
 C['f16b']=C['f16'];SRC['f16b']=SRC['f16'];TA={'f16b':'f16'}
 C['j25']=(22.4,C['j20'][1],C['j20'][2],C['j20'][3]);SRC['j25']=SRC['f22']
+# الستينات والسبعينات
+C['f4']=(19.2,r'(?i)^HDR|lampes|beacon|catap|hook|postcomb',r'(?i)roue|^axe|articule',r'^vitre')
+C['mig21']=(15.8,r'(?i)^lamp$|^heat$|^choke$|spoiler$X',r'(?i)wheel|strut|scissor|gear-box',r'(?i)glass')
+C['mirage3']=(15.0,r'(?i)^tmp|vitreprojo|radar$X',r'(?i)roue|^axe',r'(?i)^verriere|^vitres')
+SRC['f4']='McDonnell-F-4-Phantom/Models/f4.ac';SRC['mig21']='MiG-21bis/Models/MiG-21bis.ac';SRC['mirage3']='MirageIIIE/Models/mirageIIIE.ac'
 SRC['su57']='T-50/Models/T-50.ac';SRC['rafale']='JAS39-Gripen/Models/gripen.ac';SRC['j20']=SRC['f22']
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def hook(k,M,O):

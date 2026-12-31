@@ -12,7 +12,7 @@ function noise2(x, y) {
 }
 function fbm(x, y, o) { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * noise2(x, y); x = x * 2.03 + 17; y = y * 2.03 + 31; a *= .5; } return s; }
 
-const WORLD = { size: 36000, n: 300, limit: 15500, block: 140, cityR: 3300, base: { x: 0, z: 9500, y: 20, half: 1450 } };
+const WORLD = { size: 36000, n: 300, limit: 15500, block: 140, cityR: 3300, town: { x: -7400, z: 5200, y: 40 }, base: { x: 0, z: 9500, y: 20, half: 1450 } };
 const SUN = new V3(-.5, .235, -.82).normalize();
 
 // لون السماء والضباب مشترك بين كل المواد حتى يذوب الأفق طبيعيا
@@ -58,7 +58,7 @@ function rawHeight(x, z) {
   h = Math.max(h, 9);
   h = lerp(13, h, sstep(300, 2300, rv));
   const b = WORLD.base, k = Math.max(sstep(700, 2200, Math.abs(x - b.x)), sstep(3900, 6400, Math.abs(z - b.z)));
-  h = lerp(b.y, h, k);
+  h = lerp(b.y, h, k); { const T = WORLD.town; h = lerp(T.y, h, sstep(1400, 2700, Math.hypot(x - T.x, z - T.z))); }
   return lerp(-9, h, sstep(150, 330, rv));
 }
 let H, HN;
@@ -100,27 +100,28 @@ function loadTextures(cb) {
 }
 const uTime = { value: 0 };
 
+const t0 = new THREE.Vector3();
 function terrainMesh(cheap) {
   const g = new THREE.PlaneGeometry(WORLD.size, WORLD.size, WORLD.n, WORLD.n); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, H[i]);
   g.computeVertexNormals();
-  const m = cheap ? new THREE.MeshLambertMaterial() : new THREE.MeshStandardMaterial({ roughness: .96, metalness: 0, envMapIntensity: .35 }), U = { tB: { value: null }, uB: { value: 1 } };
+  const m = cheap ? new THREE.MeshLambertMaterial() : new THREE.MeshStandardMaterial({ roughness: .96, metalness: 0, envMapIntensity: .35 }), U = { tB: { value: null }, uB: { value: 1 } }, TW = WORLD.town;
   m.onBeforeCompile = s => {
-    s.uniforms.tB = U.tB; s.uniforms.uB = U.uB; s.uniforms.nz = { value: NOISE }; s.uniforms.uT = uTime; s.uniforms.tD = { value: TEX.dirt }; s.uniforms.tG = { value: TEX.grass }; s.uniforms.tR = { value: TEX.rock }; s.uniforms.tN = { value: TEX.rock_n };
+    s.uniforms.tB = U.tB; s.uniforms.uB = U.uB; s.uniforms.nz = { value: NOISE }; s.uniforms.uT = uTime; s.uniforms.sC = { value: CITY.rt('c').texture }; s.uniforms.sT = { value: CITY.rt('t').texture }; s.uniforms.tD = { value: TEX.dirt }; s.uniforms.tG = { value: TEX.grass }; s.uniforms.tR = { value: TEX.rock }; s.uniforms.tN = { value: TEX.rock_n };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vN2;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position; vN2=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vW; varying vec3 vN2; uniform sampler2D nz,tD,tG,tR,tN,tB; uniform float uT,uB; vec3 ember; float gPave;
+varying vec3 vW; varying vec3 vN2; uniform sampler2D nz,tD,tG,tR,tN,tB,sC,sT; uniform float uT,uB; vec3 ember; float gPave;
 vec3 ph(sampler2D t,vec2 w,float k){ ${LITE ? 'return mix(texture2D(t,w/19.).rgb,texture2D(t,w.yx/370.+.11).rgb,1.-k);' : ''} return mix(texture2D(t,w/13.).rgb,texture2D(t,w/71.+.37).rgb,.5)*k+texture2D(t,w.yx/370.+.11).rgb*(1.-k); }
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float box(vec2 p,vec2 b,float e){vec2 d=abs(p)-b;return 1.-smoothstep(-e,e,max(d.x,d.y));}`)
       .replace('#include <color_fragment>', `
-vec2 w=vW.xz; float r=length(w); ember=vec3(0.); gPave=0.;
+vec2 w=vW.xz; float r=length(w); ember=vec3(0.); gPave=0.; vec2 tw=w-vec2(${TW.x}.,${TW.z}.); float tl=length(tw);
 float dst=uB>.5?1250.:length(vW-cameraPosition), farK=uB>.5?0.:smoothstep(${cheap ? '450.,750.' : '1100.,1500.'},dst); vec3 fcol=vec3(0.);
 if(farK>0.){ fcol=texture2D(tB,vec2(w.x,-w.y)/${WORLD.size}.+.5).rgb; fcol*=fcol; fcol*=.62+1.5*dot(texture2D(tD,w/97.).rgb,vec3(.33)); }
 if(farK<1.){
 vec4 a=texture2D(nz,w*.00021),b=texture2D(nz,w*.0023),c=texture2D(nz,w*.021),e=texture2D(nz,w*.16);
 float nearK=1.-smoothstep(300.,2600.,dst);
-float slope=1.-normalize(vN2).y;
+float slope=1.-normalize(vN2).y; float gz=1.-smoothstep(2000.,2900.,tl+(a.r-.5)*900.);
 float pk=.65*(1.-smoothstep(200.,3500.,dst))+.1;
 vec3 pd=ph(tD,w,pk),pg=ph(tG,w,pk),pr=ph(tR,w,pk);
 vec3 dirt=pd*mix(.42,.72,b.r);
@@ -132,7 +133,19 @@ col=mix(col,mix(pd*vec3(.75,.62,.42),grass*.7,step(.72,fh)),.45*smoothstep(3500.
 col=mix(col,pr*mix(.6,1.05,c.r),smoothstep(.10,.26,slope+b.a*.08));
 col=mix(col,vec3(.55,.55,.56),smoothstep(1050.,1500.,vW.y+b.r*500.)*(1.-smoothstep(.3,.5,slope)));
 // أرض محروقة
-float burn=smoothstep(.52,.68,a.b+b.r*.22-.06);
+if(gz>0.){ // وادي أخضر: عشب بتدرجات، حقول محروثة، شوارع وساحة
+vec3 pg2=texture2D(tG,w/9.).rgb*.55+texture2D(tG,w.yx/43.+.2).rgb*.45; float gl=dot(pg2,vec3(.33));
+vec3 lush=mix(vec3(.05,.15,.022),vec3(.145,.31,.05),clamp(b.g*.9+c.r*.5-.2,0.,1.))*(.35+2.3*gl); lush=mix(lush,vec3(.36,.31,.13)*(.4+1.7*gl),smoothstep(.62,.85,b.r+c.b*.18)*.45);
+lush*=mix(1.,.62+.76*e.g,nearK); lush=mix(lush,vec3(.03,.075,.018)*(.7+c.g),smoothstep(.6,.72,b.b+c.a*.16)*step(700.,tl)*.85);
+vec2 fq=mat2(.94,.34,-.34,.94)*tw; vec2 fi=floor(fq/vec2(210.,150.)); vec2 ff=fract(fq/vec2(210.,150.)); float fz=h21(fi+3.7); float edge=min(min(ff.x,1.-ff.x)*210.,min(ff.y,1.-ff.y)*150.);
+if(fz>.42&&tl>760.){ float rows=.5+.5*sin((fz>.7?fq.x:fq.y)*1.35); vec3 crop=fz>.86?vec3(.44,.34,.10):fz>.7?vec3(.10,.20,.03):fz>.56?vec3(.20,.12,.065):vec3(.17,.27,.05); crop*=(.5+1.5*gl)*mix(1.,.62+.6*rows,1.-smoothstep(250.,1100.,dst)); lush=mix(vec3(.05,.085,.022),mix(lush,crop,.88),smoothstep(3.,8.,edge)); }
+vec2 rd=abs(fract(tw/110.)-.5)*110.; float mx=max(rd.x,rd.y), inT=1.-smoothstep(632.,642.,tl); float hw=(1.-step(8.,abs(tw.x)))*(1.-step(2100.,abs(tw.y)));
+float rdK=max(smoothstep(49.4,49.8,mx)*inT,smoothstep(8.,7.6,abs(tw.x))*hw), walk=smoothstep(46.2,46.5,mx)*inT;
+vec3 as2=vec3(.075,.076,.08)*(.75+.8*c.r)*(.7+.9*e.g*nearK+.15); float dash=smoothstep(54.75,54.82,mx)*step(.5,fract((rd.x>rd.y?tw.y:tw.x)/8.)); as2=mix(as2,vec3(.62,.6,.54),dash*nearK*.85*inT);
+vec3 yard=mix(lush,vec3(.34,.27,.19)*(.5+1.5*gl),smoothstep(.5,.72,c.g+b.r*.3-.06)*.75); lush=mix(lush,yard,inT); lush=mix(lush,vec3(.40,.37,.33)*(.8+.4*e.r),walk); lush=mix(lush,as2,rdK);
+vec2 pz=abs(tw-55.); float pl=1.-step(44.,max(pz.x,pz.y)); vec2 tl2=abs(fract(tw/3.)-.5); float ck=mod(floor(tw.x/3.)+floor(tw.y/3.),2.), rg=smoothstep(.7,0.,abs(length(tw-55.)-22.)); lush=mix(lush,mix(vec3(.50,.44,.36),vec3(.36,.29,.23),ck*.55+rg*.45)*(.8+.35*e.g)*(1.-.4*smoothstep(.47,.49,max(tl2.x,tl2.y))*nearK),pl);
+col=mix(col,lush,gz*(1.-smoothstep(.12,.3,slope))); }
+float burn=smoothstep(.52,.68,a.b+b.r*.22-.06)*(1.-gz);
 float cityK=1.-smoothstep(3100.,3900.,r+b.r*500.);
 burn=max(burn*.85,cityK*smoothstep(.45,.75,b.g)*.7);
 col=mix(col,vec3(.022,.02,.019),burn*.86);
@@ -149,13 +162,13 @@ col=mix(col,asph,road);
 // حفر القصف
 for(int k=0;k<2;k++){ float cs=k==0?95.:310.; vec2 q=w/cs+float(k)*7.3; vec2 id=floor(q); float hh=h21(id+float(k)*3.1);
  vec2 cp=(fract(q)-.5-(vec2(h21(id+1.7),h21(id+9.2))-.5)*.5)*cs; float rad=(k==0?9.:24.)*(.5+hh); float dd=length(cp)+c.a*4.;
- float on=step(k==0?.55:.45,hh)*(1.-smoothstep(9000.,12500.,r));
+ float on=step(k==0?.55:.45,hh)*(1.-smoothstep(9000.,12500.,r))*(1.-gz);
  col=mix(col,vec3(.018,.016,.015),on*(1.-smoothstep(rad*.3,rad*1.5,dd))*.9);
  col=mix(col,vec3(.22,.18,.14),on*smoothstep(rad*.75,rad*.95,dd)*(1.-smoothstep(rad*.95,rad*1.25,dd))*.35);
 }
 // جمر مشتعل
 float em=smoothstep(.70,.86,c.g+b.b*.3-.08)*burn*smoothstep(.50,.62,b.r);
-em*=.55+.45*sin(uT*3.+w.x*.07+c.r*20.);
+em*=1.-gz; em*=.55+.45*sin(uT*3.+w.x*.07+c.r*20.);
 ember=vec3(1.,.2,.02)*em*em*c.a*1.1*(1.-smoothstep(150.,900.,dst));
 // المطار
 vec2 rp=w-vec2(${WORLD.base.x}.,${WORLD.base.z}.);
@@ -170,13 +183,15 @@ conc=mix(conc,vec3(.62),clamp(ln,0.,1.)*rw*(.6+.3*c.g));
 col=mix(col,conc,pave); ember*=1.-pave;
 gPave=pave;
 col*=mix(1.,.8+.4*e.g,nearK);
+float shd=0.; if(r<3690.) shd=texture2D(sC,w/7400.+.5).r; else if(tl<755.) shd=texture2D(sT,tw/1520.+.5).r; col*=mix(vec3(1.),vec3(.42,.47,.58),shd);
 diffuseColor.rgb=col*1.2; }
 diffuseColor.rgb=mix(diffuseColor.rgb,fcol,farK);${cheap ? ' ember+=diffuseColor.rgb*vec3(.16,.155,.17);' : ''}`)
       .replace('#include <normal_fragment_maps>', `{ float nk=1.-smoothstep(150.,1400.,length(vW-cameraPosition)); if(nk>0.){ vec3 n1=texture2D(tN,vW.xz/13.).xyz*2.-1.,n2=texture2D(tN,vW.xz/71.+.37).xyz*2.-1.; vec2 nn=(n1.xy*.8+n2.xy*1.1)*mix(1.,.2,gPave)*nk; vec3 wn=normalize(vN2+vec3(nn.x,0.,-nn.y)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); } }`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=ember;')
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif(uB>.5) gl_FragColor=vec4(sqrt(clamp(diffuseColor.rgb,0.,1.)),1.);');
   };
-  const t = new THREE.Mesh(g, m); t.receiveShadow = true;
+  const t = new THREE.Group(), n = WORLD.n, K = 10, c = n / K; // قطع تشترك في نفس الرؤوس، وكل قطعة تختفي إذا كانت خارج النظر
+  for (let J = 0; J < K; J++) for (let I = 0; I < K; I++) { const ix = new Uint32Array(c * c * 6), b = new THREE.Box3(); let k = 0; for (let j = J * c; j < (J + 1) * c; j++) for (let i = I * c; i < (I + 1) * c; i++) { const a = j * (n + 1) + i, d = a + n + 1; ix.set([a, d, a + 1, d, d + 1, a + 1], k); k += 6; } const s = new THREE.BufferGeometry(); for (const q in g.attributes) s.setAttribute(q, g.attributes[q]); s.setIndex(new THREE.BufferAttribute(ix, 1)); for (let i = 0; i < ix.length; i++) b.expandByPoint(t0.fromBufferAttribute(p, ix[i])); s.boundingBox = b; s.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(s, m); o.receiveShadow = true; t.add(o); }
   t.bake = (R, n) => { // صورة علوية للأرض تُحسب مرة عند التحميل وتُستخدم للمسافات البعيدة
     const h = WORLD.size / 2, rt = new THREE.WebGLRenderTarget(n, n, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: true }), c = new THREE.OrthographicCamera(-h, h, h, -h, 10, 20000), S = new THREE.Scene(), p = t.parent; rt.texture.anisotropy = 8;
     c.position.set(0, 9000, 0); c.up.set(0, 0, -1); c.lookAt(0, 0, 0); S.add(t); U.uB.value = 1; U.tB.value = null; const o = R.getRenderTarget(); R.setRenderTarget(rt); R.render(S, c); R.setRenderTarget(o); U.tB.value = rt.texture; U.uB.value = 0; p?.add(t); }; return t;
@@ -267,9 +282,8 @@ function buildCity(scene, q) {
       let g = b < core * .10 ? 6 : b < core * .33 ? 0 : b < core * .62 ? 1 : c < .3 ? 2 : c < .58 ? 3 : c < .8 ? 4 : 5;
       if (!q.city && a > .6) continue;
       const s = .8 + dd * .32, sy = .75 + f * .5, y = groundY(x, z) - 1, key = g + '|' + Math.floor((i + m) / m * 2) + '|' + Math.floor((j + m) / m * 2);
-      (sec[key] ||= []).push([x, y, z, s, sy, Math.floor(c * 4) % 2 * Math.PI, .72 + dd * .5]);
-      const G = kinds[g].userData;
-      arr.push({ x, z, w: G.w * s / 2, d: G.d * s / 2, top: y + (G.h * .6 + G.top * .4) * sy });
+      const G = kinds[g].userData, o = { x, z, w: G.w * s / 2, d: G.d * s / 2, y, h: (G.h * .6 + G.top * .4) * sy, m: [x, y, z, s, sy, Math.floor(c * 4) % 2 * Math.PI] };
+      (sec[key] ||= []).push([x, y, z, s, sy, o.m[5], .72 + dd * .5, o]); arr.push(o); CITY.add(o);
       piles.push([x + (c - .5) * 34, z + (dd - .5) * 34, 11 + f * 15, a * 60]); if (dd > .5) piles.push([x + (b - .5) * 58, z + (f - .5) * 58, 5 + c * 9, b * 60]);
       if (f < .075) fires.push([x, y + G.h * sy * (.5 + c * .5), z, 14 + G.w * .4 * (1 + dd)]);
     }
@@ -278,7 +292,7 @@ function buildCity(scene, q) {
   const M = new THREE.Matrix4(), Q = new Q4(), up = new V3(0, 1, 0), C = new THREE.Color();
   for (const k in sec) {
     const L = sec[k], im = new THREE.InstancedMesh(kinds[+k.split('|')[0]], mat, L.length);
-    L.forEach((b, i) => { M.compose(new V3(b[0], b[1], b[2]), Q.setFromAxisAngle(up, b[5]), new V3(b[3], b[4], b[3])); im.setMatrixAt(i, M); im.setColorAt(i, C.setRGB(b[6], b[6] * .97, b[6] * .93)); });
+    L.forEach((b, i) => { b[7].im = im; b[7].i = i; M.compose(new V3(b[0], b[1], b[2]), Q.setFromAxisAngle(up, b[5]), new V3(b[3], b[4], b[3])); im.setMatrixAt(i, M); im.setColorAt(i, C.setRGB(b[6], b[6] * .97, b[6] * .93)); });
     im.computeBoundingSphere(); scene.add(im);
   }
   // أكوام الركام حول المباني
@@ -289,7 +303,7 @@ function buildCity(scene, q) {
 }
 function hitBuilding(x, y, z, pad) {
   const B = WORLD.block, a = BLD.get(Math.floor(x / B) + ',' + Math.floor(z / B)); if (!a) return false;
-  for (const b of a) if (y < b.top + pad && Math.abs(x - b.x) < b.w + pad && Math.abs(z - b.z) < b.d + pad) return true;
+  for (const b of a) if (y < b.top + pad && Math.abs(x - b.x) < b.w + pad && Math.abs(z - b.z) < b.d + pad) return b;
   return false;
 }
 function buildingTop(x, z, pad) {
@@ -389,9 +403,9 @@ function buildWorld(scene, renderer, q) {
   buildHeights(); NOISE = noiseTexture(); PUFF = puffTexture();
   scene.fog = new THREE.FogExp2(0x888888, .0001);
   const sky = skyDome(); { const s = new THREE.Scene(); s.add(sky); const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(s, 0, .1, 100).texture; }
-  const ter = terrainMesh(!q.fx); scene.add(sky, ter, waterMesh()); ter.bake(renderer, Math.min(LITE ? 2048 : 4096, renderer.capabilities.maxTextureSize));
-  const fires = buildCity(scene, q), R = rng(808);
-  for (let i = 0; i < 70; i++) { const a = R() * 6.28, r = 3600 + R() * 8500, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x - WORLD.base.x, (z - WORLD.base.z) * .5) < 1200 || groundY(x, z) < 8) { R(); continue; } fires.push([x, groundY(x, z) + 1, z, 14 + R() * 24]); }
+  const ter = terrainMesh(!q.fx); scene.add(sky, ter, waterMesh()); 
+  const fires = buildCity(scene, q), R = rng(808); TOWN.build(scene, q); CITY.init(scene, renderer, q); ter.bake(renderer, Math.min(LITE ? 2048 : 4096, renderer.capabilities.maxTextureSize));
+  for (let i = 0; i < 70; i++) { const a = R() * 6.28, r = 3600 + R() * 8500, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x - WORLD.base.x, (z - WORLD.base.z) * .5) < 1200 || groundY(x, z) < 8 || Math.hypot(x - WORLD.town.x, z - WORLD.town.z) < 2700) { R(); continue; } fires.push([x, groundY(x, z) + 1, z, 14 + R() * 24]); }
   const F = fires.filter((_, i) => q.fx || i % 2 == 0);
   scene.add(columns(F, q.fx ? 10 : LITE ? 4 : 6, true), columns(F.filter((_, i) => i % (q.fx ? 3 : 4) == 0).map((f, i) => [f[0], f[1], f[2], f[3] * (i % 4 ? 1 : 1.9)]), q.fx ? 22 : LITE ? 8 : 13, false), clouds(q.fx ? 46 : 18));
   buildBase(scene);

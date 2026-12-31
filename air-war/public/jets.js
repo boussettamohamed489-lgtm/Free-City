@@ -52,6 +52,12 @@ Object.assign(JETS.mig29, { ext: { lr: [0, 0], arm: ['Kh-31P', 1] } });
 Object.assign(JETS.typhoon, { ext: { lr: ['Meteor', 4], arm: [0, 0] } });
 Object.assign(JETS.rafale, { ext: { lr: ['Meteor', 2], arm: ['RJ10', 2] } });
 Object.assign(JETS.j20, { ext: { lr: ['PL-15', 4], arm: ['YJ-91', 2] } });
+{ // الستينات والسبعينات: محركات تدخن، عدادات عقارب، وصواريخ جيلها
+  const w = (ir, rad, agm, bomb) => ({ ir, rad, agm, bomb });
+  JETS.f4 = { name: 'F-4J Phantom II', ar: 'أسطورة الستينات (1960): محركين بدخان أسود وحمولة ثقيلة', L: 19.2, span: 11.7, mass: 18800, S: 49.2, ab: 159, mil: 106, vsl: 385, g: 7, roll: 3.3, rcs: 1.3, gun: ['SUU-23 عيار 20', 600, 100, 9], w: w('AIM-9G', 'AIM-7E', 'AGM-12', 'Mk 84'), load: [4, 4, 2, 4], ext: { lr: [0, 0], arm: ['AGM-45', 2] }, smk: 1, old: 1 };
+  JETS.mig21 = { name: 'MiG-21bis Fishbed', ar: 'صاروخ بجناح دلتا من الستينات: صغيرة وسريعة وصعب تشوفها', L: 15.8, span: 7.15, mass: 8700, S: 23, ab: 84, mil: 44, vsl: 375, g: 8, roll: 4.3, rcs: .85, gun: ['GSh-23L عيار 23', 200, 55, 13], w: w('R-60M', 'R-3R', 'Kh-66', 'FAB-500'), load: [4, 2, 1, 2], ext: { lr: [0, 0], arm: [0, 0] }, smk: 1, old: 1 };
+  JETS.mirage3 = { name: 'Mirage IIIE', ar: 'فرنسية كلاسيكية (1961): دلتا خفيفة وسريعة', L: 15, span: 8.7, mass: 9100, S: 35, ab: 78, mil: 46, vsl: 386, g: 7.5, roll: 4.5, rcs: .95, gun: ['DEFA 552 عيار 30', 250, 40, 18], w: w('R.550 Magic', 'R.530', 'AS-30', 'SAMP 400'), load: [2, 2, 1, 2], ext: { lr: [0, 0], arm: ['AS.37', 1] }, old: 1 };
+}
 { // نسخ إضافية على صور اللاعب، بترتيب القائمة
   const o = { ...JETS }; for (const k in o) delete JETS[k];
   for (const k in o) { JETS[k] = o[k]; if (k == 'f22') JETS.f22x = { ...o.f22, name: 'F-22X Raptor', ar: 'رابتر معدّلة: سحابة تخفي تفجر الصواريخ، و4 صواريخ تصيد المنظومات لحالها', cloak: 1, auto: 4 }; if (k == 'f15') JETS.f15x = { ...o.f15, name: 'F-15X Titan', ar: 'مدرعة ثقيلة: 4 صواريخ تصيد القبة ومقلاع داوود، و2 تعترض الصواريخ، كلها لحالها', ab: 330, mil: 205, vsl: 420, roll: 4.4, hp: 170, auto: 4, hunt: ['sling', 'dome'], guard: 2 }; if (k == 'f16') JETS.f16b = { ...o.f16, name: 'F-16C Block 52', ar: 'النسخة الأقدم: أخف وبرادار أضعف', mass: 11900, ab: 129, rcs: .85, w: { ...US, rad: 'AIM-120C' }, load: [4, 4, 4, 3], ext: { lr: [0, 0], arm: ['AGM-88C', 2] } }; if (k == 'j20') JETS.j25 = { ...o.j20, name: 'J-25', ar: 'ثقيلة بلا أجنحة أمامية', L: 22.4, span: 13.8, mass: 28500, S: 82, ab: 320, mil: 210, vsl: 425, roll: 3.9, rcs: .2, load: [2, 6, 3, 2], ext: { lr: ['PL-17', 4], arm: [0, 0] } }; }
@@ -152,6 +158,9 @@ const REAL = {
   j25: { tone: 1, eng: [[.72, -.74, 8.6, .6, 1, 1], [-.72, -.74, 8.6, .6, 1, 1]], tip: [6.8, -.6, 3.6], st: [] }
 };
 REAL.f22x = { ...REAL.f22, tone: REAL.f22.tone * .34, base: 'f22' }; // نفس المجسم بطلاء داكن، وbase يعني ما نحمّل ملفاته مرتين
+REAL.f4 = { tone: .72, crew: 2, eng: [[.56, -.83, 3.05, .46, 1, 1], [-.56, -.83, 3.05, .46, 1, 1]], tip: [5.9, -.75, 3], st: [[3.35, null, -1, 'ir'], [2.3, null, -1.2, 'rad'], [2.9, null, .2, 'arm']] };
+REAL.mig21 = { tone: .8, eng: [[0, .18, 5.25, .4, 1, 1]], tip: [3.5, .15, 2.4], st: [[2.7, null, .6, 'ir'], [1.75, null, .3, 'rad']] };
+REAL.mirage3 = { tone: .8, eng: [[0, -.2, 5.85, .42, 1, 1]], tip: [4.3, -.7, 4.4], st: [[3.1, null, 2.6, 'ir'], [1.9, null, 1.4, 'rad']] };
 REAL.f15x = { ...REAL.f15, tone: REAL.f15.tone * .42, base: 'f15' };
 const RAW = {};
 async function loadJets(cb) {

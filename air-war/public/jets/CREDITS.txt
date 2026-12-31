@@ -18,5 +18,8 @@ f16b     same F-16 model and textures    as f16            see f16
 
 The *_skin.jpg paint and *_decal.png markings (f35, j20, j25, rafale, f16, f16b)
 were generated for this game by tools/conv.py.
+f4       McDonnell-F-4-Phantom           GPL-2.0           Emmanuel Baranger and others
+mig21    MiG-21bis                       GPL-3.0 file      see upstream
+mirage3  MirageIIIE                      GPL-2.0           Manuel Ace, Emmanuel Baranger
 f15      F-15                            no licence file in its folder; FGAddon terms   Richard Harrison and others
 f18      f18                             no licence file in its folder; FGAddon terms   Fabrice Kauffmann
