@@ -1,6 +1,6 @@
 // التسليح الظاهر، مخزن البطن للشبحيات، وخامات 4K للطائرة المختارة
 'use strict';
-const BAYS = ['f35', 'f22', 'f22x', 'j20', 'j25', 'su57', 'x77'];
+const BAYS = ['f35', 'f22', 'f22x', 'j20', 'j25', 'su57', 'x77', 'b21'];
 const ARMS = {
   // صواريخ منفصلة تحت الجناح: تختفي واحدا واحدا مع الإطلاق
   fit(near, id, P, u) {
@@ -12,7 +12,7 @@ const ARMS = {
   // المعروض تحت الجناح يطابق المتبقي فعلا
   sync(j, ammo) { const n = { ...ammo }; for (const a of j.mesh.userData.arms || []) a.o.visible = (n[a.k] = (n[a.k] | 0) - 1) >= 0; },
   take(j, w) { const L = (j.mesh.userData.arms || []).filter(a => a.k == w), v = L.filter(a => a.o.visible), a = v.length ? v[v.length - 1] : L[this.n = ((this.n | 0) + 1) % (L.length || 1)]; if (a) a.o.visible = false; return a?.o; },
-  open(j, w, t) { const b = j.mesh.userData.bay; if (!b) return; j.bayT = t; if (b.held) b.remove(b.held); b.held = null; if (w) { b.held = w == 'bomb' ? G.mslMesh('bomb') : mslMesh(w); b.held.scale.setScalar(1.25); b.held.position.set(0, b.y0 - .1, 0); b.add(b.held); } },
+  open(j, w, t) { const b = j.mesh.userData.bay; if (!b) return; j.bayT = t; if (b.held) b.remove(b.held); b.held = null; if (w) { b.held = isBomb(w) ? G.mslMesh(w) : mslMesh(w); b.held.scale.setScalar(isBomb(w) ? 1 : 1.25); b.held.position.set(0, b.y0 - .1, 0); b.add(b.held); } },
   step(j, dt) { const b = j.mesh.userData.bay; if (!b) return; j.bayT = Math.max(0, (j.bayT || 0) - dt); b.k = clamp(b.k + (j.bayT > 0 ? dt * 3.6 : -dt * 2.2), 0, 1); b.visible = b.k > .01; if (!b.visible) return; for (const d of b.doors) d.rotation.z = d.m * b.k * 1.75; if (b.held) b.held.position.y = b.y0 - .1 - .62 * sstep(.45, 1, b.k); },
   hd: null,
   async HD(id) { // دقة 4K للطائرة المختارة فقط حتى لا تمتلئ ذاكرة الجهاز

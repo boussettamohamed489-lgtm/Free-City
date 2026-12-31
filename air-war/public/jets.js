@@ -67,7 +67,14 @@ Object.assign(JETS.j20, { ext: { lr: ['PL-15', 4], arm: ['YJ-91', 2] } });
   for (const k in JETS) { const J = JETS[k]; J.load = [J.load[0], J.load[1] + Math.ceil(J.ext.lr[1] / 2), Math.max(4, J.load[2])]; J.ext = { lr: [0, 0], arm: [0, 0] }; }
   JETS.f35.gold = JETS.j20.gold = JETS.j25.gold = JETS.f16.gold = JETS.f16b.gold = 0;
 }
-const JET_IDS = Object.keys(JETS);
+{ // القاذفة النووية أول القائمة، والدرونات لوضع الدرون فقط
+  const o = { ...JETS }; for (const k in o) delete JETS[k];
+  JETS.b21 = { name: 'B-21X Raider', ar: 'قاذفة شبحية تحمل قنبلتين نوويتين. قنبلة وحدة على المدينة وتنتصر', L: 21, span: 32, mass: 60000, S: 300, ab: 330, mil: 330, vsl: 305, g: 5, roll: 2.1, rcs: .05, hp: 220, gun: null, w: { ir: 'AIM-9X', rad: 'AIM-120D', agm: 'JASSM', nuke: 'B61-12' }, load: [4, 4, 4], ext: { lr: [0, 0], arm: [0, 0] }, nuke: 2, stealth: true, bays: true, noAB: 1 };
+  Object.assign(JETS, o);
+  JETS.uavk = { name: 'شاهد-238', ar: 'درون انتحاري نفاث. اقفل على الهدف واضغط انقضاض وينزل عليه لحاله', L: 5.6, span: 4.7, mass: 380, S: 5, ab: 2.7, mil: 2.7, vsl: 215, g: 7, roll: 3.4, rcs: .1, hp: 60, gun: null, w: { ir: '', rad: '', agm: 'رأس متفجر' }, load: [0, 0, 1], uav: 10, noAB: 1, small: 1 };
+  JETS.uavm = { name: 'MQ-9 Reaper', ar: 'درون مسلّح بـ 8 صواريخ هيلفاير. يضرب من بعيد ويرجع لك غيره إذا سقط', L: 10, span: 18, mass: 4700, S: 24, ab: 13, mil: 13, vsl: 150, g: 4, roll: 1.9, rcs: .3, hp: 80, gun: null, w: { ir: '', rad: '', agm: 'AGM-114' }, load: [0, 0, 8], uav: 4, noAB: 1, small: 1, prop: [0, .12, 4.45, 1.35] };
+}
+const UAV_IDS = ['uavk', 'uavm'], JET_IDS = Object.keys(JETS).filter(k => !JETS[k].uav);
 
 function mergeGeo(list) {
   const P = [], N = [], U = [], I = [], C = [], col = list.some(g => g.attributes.color); let o = 0;
@@ -141,6 +148,15 @@ function mslParts(k) {
   const map = canvasTex(64, 512, (c, w, h) => { c.fillStyle = body; c.fillRect(0, 0, w, h); c.fillStyle = nose; c.fillRect(0, 0, w, 46); c.fillStyle = 'rgba(0,0,0,.55)'; for (const y of [46, 150, 262, 400]) c.fillRect(0, y, w, 2); c.fillStyle = band; c.fillRect(0, 118, w, 11); c.fillStyle = '#5b4a35'; c.fillRect(0, 288, w, 9); c.fillStyle = 'rgba(20,16,12,.4)'; c.fillRect(0, 488, w, 24); }, true);
   return MCACHE[k] = { geo: missileGeo(k), mat: new THREE.MeshStandardMaterial({ map, roughness: .42, metalness: .25, side: THREE.DoubleSide }) };
 }
+// نار محرك الصاروخ: قلب أبيض مزرق، لسان برتقالي، وماسات صدمة، كلها ملتصقة بالفوهة
+const PLUME = { G: null, on(m, k, s) {
+  if (m.userData.pl) return m.userData.pl; if (!this.G) {
+    const mk = (r0, r1, l) => { const p = []; for (let i = 0; i <= 14; i++) { const t = i / 14; p.push(new THREE.Vector2(Math.max(.001, (r0 + (r1 - r0) * Math.pow(t, .55)) * Math.pow(1 - t, .62) + .002), t * l)); } const g = new THREE.LatheGeometry(p, 14); g.rotateX(Math.PI / 2); const P = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < P.count; i++) u.setY(i, P.getZ(i) / l); return g; };
+    this.G = [mk(.8, 1.15, 16), mk(1, 3.1, 46)]; const m = (c, e) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uT: uTime }, vertexShader: 'varying float z,f; void main(){ z=uv.y; vec4 p=modelViewMatrix*vec4(position,1.); f=abs(dot(normalize(normalMatrix*normal),normalize(p.xyz))); gl_Position=projectionMatrix*p; }', fragmentShader: `varying float z,f; uniform float uT; void main(){ float t=mod(uT,50.); float k=.82+.12*sin(t*91.+z*9.)+.1*sin(t*57.-z*23.); float d=.55+.45*cos(z*${e ? '38.' : '26.'}); vec3 c=${c}; float a=pow(1.-z,${e ? '1.1' : '1.9'})*pow(f,${e ? '1.1' : '1.7'})*k*smoothstep(0.,.03,z+.012); gl_FragColor=vec4(c*a*(${e ? '.7+1.1*d' : '1.'}),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+    this.M = [m('mix(vec3(6.,7.,9.),vec3(9.,5.,1.6),smoothstep(0.,.6,z))', 1), m('mix(vec3(3.4,1.7,.5),vec3(1.1,.2,.02),smoothstep(0.,.75,z))', 0)];
+  }
+  const S = MSHAPE[{ sead: 'arm', aam: 'ir' }[k] || k]; if (!S) return; const g = m.userData.pl = new THREE.Group(); this.G.forEach((q, i) => { const o = new THREE.Mesh(q, this.M[i]); o.renderOrder = 6; g.add(o); }); g.position.z = S[0] / 2 - .02; g.r = S[1] * (S[1] > .15 ? .8 : 1) * (s || 1); g.scale.setScalar(g.r); m.add(g); return g;
+} };
 const mslMesh = k => { const p = mslParts({ sead: 'arm', aam: 'ir' }[k] || k); return new THREE.Mesh(p.geo, p.mat); };
 let MATS;
 // نماذج FlightGear الحقيقية (GPL): انظر jets/CREDITS.txt. eng: [x, y, z, نصف القطر, تسطيح, فوهة إضافية]، st: تسليح ظاهر
@@ -166,6 +182,9 @@ REAL.f4 = { tone: .72, crew: 2, eng: [[.56, -.83, 3.05, .46, 1, 1], [-.56, -.83,
 REAL.mig21 = { tone: .8, eng: [[0, .18, 5.25, .4, 1, 1]], tip: [3.5, .15, 2.4], st: [[2.7, null, .6, 'ir'], [1.75, null, .3, 'rad']] };
 REAL.mirage3 = { tone: .8, eng: [[0, -.2, 5.85, .42, 1, 1]], tip: [4.3, -.7, 4.4], st: [[3.1, null, 2.6, 'ir'], [1.9, null, 1.4, 'rad']] };
 REAL.f15x = { ...REAL.f15, tone: REAL.f15.tone * .42, base: 'f15' };
+REAL.b21 = { tone: .9, eng: [[3.1, .75, 3.6, .3, .35], [-3.1, .75, 3.6, .3, .35]], tip: [15.4, .02, 5.4], st: [] };
+REAL.uavk = { tone: 1, eng: [[0, .48, 2.66, .13]], tip: [2.3, 0, 2.2], st: [] };
+REAL.uavm = { tone: 1, eng: [[0, .12, 4.4, .05]], tip: [8.9, .4, .5], st: [[1.7, -.5, .1, 'agm'], [2.9, -.42, .1, 'agm']] };
 const RAW = {};
 async function loadJets(cb) {
   const ids = Object.keys(REAL).filter(k => !REAL[k].base), TL = new THREE.TextureLoader(); let n = 0;
@@ -276,9 +295,13 @@ function finishJet(g, P, J) {
     if (J.noAB) continue;
     for (const [s, l] of [[1, 6.4], [.55, 4.2]]) { const c = new THREE.CylinderGeometry(r * s * 1.02, r * s * .12, l, 20, 12, true); c.rotateX(-Math.PI / 2); c.translate(0, 0, l / 2); const o = new THREE.Mesh(c, fm); o.position.set(x, y, z - .1); o.scale.y = sy; o.renderOrder = 5; g.add(o); g.userData.cones.push(o); }
   }
+  if (J.prop) { // مروحة خلفية تدور
+    const [x, y, z, r] = J.prop, p = g.userData.prop = new THREE.Group(), b = []; for (let i = 0; i < 3; i++) { const e = new THREE.BoxGeometry(.13, r, .03); e.rotateY(.5); e.translate(0, r / 2, 0); e.rotateZ(i * 2.094); b.push(e); } p.add(new THREE.Mesh(mergeGeo(b), MATS.dark)); const d = new THREE.Mesh(new THREE.CircleGeometry(r, 24), MATS.disc ||= new THREE.MeshBasicMaterial({ color: 0x20242a, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })); d.renderOrder = 2; p.add(d); p.position.set(x, y, z); g.add(p);
+  }
   g.userData.tip = P.tip; g.userData.eng = P.eng; return g;
 }
 function setEngine(g, thr, dt) { // thr: 0..1 عادي، حتى 1.3 حارق
+  if (g.userData.prop) g.userData.prop.rotation.z += dt * (18 + thr * 30);
   const u = g.userData, ab = clamp((thr - 1) / .3, 0, 1); u.flame.uniforms.k.value += (ab - u.flame.uniforms.k.value) * Math.min(1, dt * 6);
   const k = u.flame.uniforms.k.value; for (const c of u.cones) { c.visible = k > .02; c.scale.z = .5 + k * .6; }
   u.glow.color.setRGB(.05 + thr * thr * .42 + ab * 1.9, .014 + thr * thr * .09 + ab * .85, .01 + thr * .01 + ab * .28); if (u.blue) { const c = u.glow.color; c.setRGB(c.b, c.g * 1.3, c.r); }

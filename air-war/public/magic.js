@@ -26,11 +26,24 @@ const MAGIC = {
   step(dt) {
     this.k = 0; if (G.state == 'play') {
       for (const f of this.fl) { f.l -= dt; const t = Math.max(0, f.l / f.t); this.put(f.p, f.s * (1.25 - .25 * t), 1.7 * t * t * this.b, 1.05 * t * t * this.b, .5 * t * t * this.b, 1); } this.fl = this.fl.filter(f => f.l > 0);
-      for (const x of G.msl) if (x.l < 7 && !x.gone) this.put(x.p, clamp(CAM.position.distanceTo(x.p) * .012, 1.4, 14), 1, .6, .26, .35); for (const j of G.jets.values()) j.dead || this.jet(j);
+      for (const x of G.msl) if (x.l < 7 && !x.gone && !isBomb(x.k) && (!x.sep || x.sep.lit)) this.put(t2.copy(x.p).addScaledVector(t3.copy(x.v).normalize(), -2.2), clamp(CAM.position.distanceTo(x.p) * .012, 1.4, 14), 1, .6, .26, .35); for (const j of G.jets.values()) j.dead || this.jet(j);
       for (const r of FOOT.rk) this.put(r.p, 1.8, 1, .55, .2, .3);
     } else this.fl.length = 0;
     this.g.instanceCount = this.k; this.o.visible = this.k > 0; if (this.k) this.a.needsUpdate = this.c.needsUpdate = true;
     for (const o of this.rg) if (o.visible) { o.l -= dt; if (o.l <= 0) { o.visible = false; continue; } const t = 1 - o.l / o.t; o.scale.setScalar(o.R * (1 - Math.pow(1 - t, 2.2)) + .1); o.material.uniforms.t.value = t; }
   }
+};
+// هواء القاذف المضغوط: نفثتين بيض تدفع الصاروخ من أوله وآخره، وبخار بارد يتبدد
+FX.cold = function (j, o, k) {
+  const d = j.pos.distanceTo(CAM.position), r = Math.random, n = (LITE ? 7 : 16) * k; if (d > 1500) return; const a = new V3(), v = new V3(), k0 = -(this.dt || .016), P0 = j.pos.clone().addScaledVector(j.vel, k0);
+  for (const z of [-.9, .9]) for (let i = 0; i < n; i++) { const u = i / n; a.set(o.x + (r() - .5) * .2, o.y + .15, o.z + z + (r() - .5) * .2).applyQuaternion(j.q).add(P0); v.set((r() - .5) * 13 * (.4 + u), -7 - r() * 13, (r() - .5) * 8 + 4).applyQuaternion(j.q).addScaledVector(j.vel, .97); FX.smoke.add(a, v, .28 + r() * .5, .16 * k, (1.3 + r() * 1.5) * k, .95, .97, 1, .62, .15, 0); }
+  for (let i = 0; i < n * .6; i++) { a.set(o.x + (r() - .5) * .8, o.y + .2, o.z + (r() - .5) * 3).applyQuaternion(j.q).add(P0); v.set((r() - .5) * 5, -2 - r() * 3, 9 + r() * 9).applyQuaternion(j.q).add(j.vel); FX.smoke.add(a, v, .7 + r() * .5, .3, 2.4, .85, .88, .92, .3, .2); }
+};
+// اشتعال المحرك: وميض أبيض، لهب يندفع للخلف، شرر، وكتلة دخان كثيفة
+FX.ignite = function (p, v, f, s) {
+  const r = Math.random, w = new V3(), a = new V3(), n = LITE ? .45 : 1, F = this.fire; a.copy(p).addScaledVector(f, -2.4).addScaledVector(v, -(this.dt || .016)); F.add(a, v, .06, 1.6 * s, 3.1 * s, 14, 11, 7, 1); F.add(a, v, .15, 1 * s, 2.3 * s, 12, 5.5, 1.6, 1);
+  for (let i = 0; i < 16 * n; i++) { w.copy(f).multiplyScalar(-35 - r() * 75).add(v); w.x += (r() - .5) * 16; w.y += (r() - .5) * 16; w.z += (r() - .5) * 16; F.add(a, w, .1 + r() * .16, .7 * s, 1.7 * s, 9, 3.6, .8, 1, 2); }
+  for (let i = 0; i < 18 * n; i++) { w.copy(f).multiplyScalar(-40 - r() * 60).addScaledVector(v, .8); w.x += (r() - .5) * 40; w.y += (r() - .5) * 40; w.z += (r() - .5) * 40; F.add(a, w, .3 + r() * .6, .12, .03, 18, 10, 3, 1, .8, -16); }
+  for (let i = 0; i < 20 * n; i++) { w.copy(f).multiplyScalar(-14 - r() * 34).addScaledVector(v, .35 * r()); w.x += (r() - .5) * 11; w.y += (r() - .5) * 11; w.z += (r() - .5) * 11; const c = .66 + r() * .2; this.smoke.add(a, w, 1.6 + r() * 1.8, .9 * s, (5 + r() * 4) * s, c, c * .97, c * .93, .6, 1.8, .5); }
 };
 { const i = FX.init, u = FX.update, b = FX.boom; FX.init = function (s, q) { i.call(this, s, q); MAGIC.init(s); }; FX.update = function (dt) { u.call(this, dt); MAGIC.step(dt); }; FX.boom = function (p, s, g) { b.call(this, p, s, g); MAGIC.boom(p, s, g || p.y - groundY(p.x, p.z) < s * .6); }; }
