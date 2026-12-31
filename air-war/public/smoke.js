@@ -23,7 +23,7 @@ vec3 N=normalize(vR*vQ.x+vP*vQ.y-V*sqrt(1.-r2)*.8); vec3 c=smokeLit(vC.rgb,N,sh,
 gl_FragColor=vec4(gl_FragColor.rgb*al,al); }` });
     const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 4; scene.add(o);
   }
-  add(p, v, life, s0, s1, r, g, b, a, drag, up) { const q = this.P[this.i]; this.i = (this.i + 1) % this.max; q.x = p.x; q.y = p.y; q.z = p.z; q.vx = v ? v.x : 0; q.vy = v ? v.y : 0; q.vz = v ? v.z : 0; q.l = q.t = life; q.s0 = s0; q.s1 = s1; q.r = r; q.g = g; q.b = b; q.a = a; q.d = drag || 0; q.u = up || 0; q.e = Math.random(); q.gy = p.y < 700 ? groundY(p.x, p.z) : -9999; }
+  add(p, v, life, s0, s1, r, g, b, a, drag, up) { if (FX.K < .98 && Math.random() > FX.K) return; const q = this.P[this.i]; this.i = (this.i + 1) % this.max; q.x = p.x; q.y = p.y; q.z = p.z; q.vx = v ? v.x : 0; q.vy = v ? v.y : 0; q.vz = v ? v.z : 0; q.l = q.t = life; q.s0 = s0; q.s1 = s1; q.r = r; q.g = g; q.b = b; q.a = a; q.d = drag || 0; q.u = up || 0; q.e = Math.random(); q.gy = p.y < 700 ? groundY(p.x, p.z) : -9999; }
   update(dt) { // ترتيب من البعيد للقريب بسلال، بلا فرز ثقيل
     const P = this.P, C = CAM.position, H = this.hd, X = this.nx, T = this.T = (this.T || 0) + dt; H.fill(-1);
     for (let i = 0; i < this.max; i++) {
@@ -31,7 +31,7 @@ gl_FragColor=vec4(gl_FragColor.rgb*al,al); }` });
       q.x += (q.vx + (2.6 + Math.sin(e * 1.3 + f) * 1.5) * w) * dt; q.y += (q.vy + Math.sin(e * 1.7 + f * 2) * .8 * w) * dt; q.z += (q.vz + (1 + Math.cos(e * 1.1 + f * 3) * 1.5) * w) * dt; const t = 1 - q.l / q.t; q.s = lerp(q.s0, q.s1, 1 - (1 - t) * (1 - t)); if (q.y < q.gy + q.s * .3) { q.y = q.gy + q.s * .3; if (q.vy < 0) q.vy = 0; }
       const D = (q.x - C.x) ** 2 + (q.y - C.y) ** 2 + (q.z - C.z) ** 2, b = Math.min(199, Math.log2(D + 1) * 7 | 0); X[i] = H[b]; H[b] = i;
     }
-    const [A, B, K] = this.b.map(b => b.array); let j = 0; for (let b = 199; b >= 0; b--) for (let i = H[b]; i >= 0; i = X[i]) { const q = P[i], t = 1 - q.l / q.t; A[j] = q.x; A[j + 1] = q.y; A[j + 2] = q.z; A[j + 3] = q.s; B[j] = q.r; B[j + 1] = q.g; B[j + 2] = q.b; B[j + 3] = Math.min(1, q.a * 1.25) * Math.pow(1 - t, 1.15) * Math.min(1, t * 14 + .25); K[j] = q.e; K[j + 1] = q.t - q.l; K[j + 2] = t; K[j + 3] = q.gy; j += 4; }
+    const [A, B, K] = this.b.map(b => b.array); let j = 0; for (let b = 199; b >= 0; b--) for (let i = H[b]; i >= 0; i = X[i]) { const q = P[i], t = 1 - q.l / q.t, nz = Math.sqrt((q.x - C.x) ** 2 + (q.y - C.y) ** 2 + (q.z - C.z) ** 2) / q.s, nf = nz > .95 ? 1 : (nz - .4) / .55; if (nf <= .02) continue; A[j] = q.x; /* كتلة تغطي الشاشة كلها: ثقيلة وما تنشاف */ A[j + 1] = q.y; A[j + 2] = q.z; A[j + 3] = q.s; B[j] = q.r; B[j + 1] = q.g; B[j + 2] = q.b; B[j + 3] = Math.min(1, q.a * 1.25) * Math.pow(1 - t, 1.15) * Math.min(1, t * 14 + .25) * nf; K[j] = q.e; K[j + 1] = q.t - q.l; K[j + 2] = t; K[j + 3] = q.gy; j += 4; }
     this.g.instanceCount = j / 4; if (j) for (const b of this.b) { b.clearUpdateRanges(); b.addUpdateRange(0, j); b.needsUpdate = true; }
   }
 }
@@ -56,12 +56,12 @@ gl_FragColor=vec4(gl_FragColor.rgb*a,a); }` });
     const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 3; scene.add(o); for (const s of this.S) this.wipe(s); this.flush();
   },
   wipe(s) { const [P, T] = this.A.map(a => a.array); for (let i = s.i * this.N * 2, e = i + this.N * 2; i < e; i++) { P[i * 4 + 3] = -99; T[i * 4 + 3] = 0; } this.mark(s.i * this.N * 2, this.N * 2); s.n = 0; s.h = 0; s.u = 0; },
-  mark(a, n) { this.lo = Math.min(this.lo, a); this.hi = Math.max(this.hi, a + n); },
+  mark(a, n) { this.lo = Math.min(this.lo, a); this.hi = Math.max(this.hi, a + n); const D = this.D ||= new Map(), k = a / (this.N * 2) | 0, r = D.get(k); if (r) { r[0] = Math.min(r[0], a); r[1] = Math.max(r[1], a + n); } else D.set(k, [a, a + n]); },
   put(o, p, s, a = 1) { // o: صاحب الذيل
     let S = o.trl; if (!S || S.o !== o) { S = this.S.reduce((m, q) => q.at < m.at ? q : m); this.wipe(S); S.o = o; o.trl = S; S.p.copy(p); S.c = 0; } const L = p.distanceTo(S.p); if (S.n && L < .5) return; S.at = this.t; const gap = LITE ? Math.min(110, 16 + S.u * .045) : Math.min(60, 9 + S.u * .022); if (!S.n || S.c > gap) { this.node(S, S.p, S.n ? S.d : o.v && o.v.lengthSq() > 1 ? t3.copy(o.v).normalize() : t3.set(0, 1, 0), s, a); S.h = (S.h + 1) % this.N; S.n++; S.c = 0; } const d = S.d ||= new V3(); if (L > .01) d.copy(p).sub(S.p).normalize(); S.u += L; S.c += L; S.p.copy(p); this.node(S, p, d, s, a); this.node(S, p, d, 0, 0, 1);
   },
   node(S, p, d, s, a, nx) { const [P, T, M] = this.A.map(a => a.array), i = (S.i * this.N + (S.h + (nx ? 1 : 0)) % this.N) * 2; for (let k = 0; k < 2; k++) { const j = (i + k) * 4, m = k ? -1 : 1; P[j] = p.x; P[j + 1] = p.y; P[j + 2] = p.z; P[j + 3] = this.t; T[j] = d.x; T[j + 1] = d.y; T[j + 2] = d.z; T[j + 3] = nx ? 0 : m; M[j] = S.u; M[j + 1] = S.e; M[j + 2] = s; M[j + 3] = a; } this.mark(i, 2); },
-  flush() { if (this.hi < 0) return; for (const a of this.A) { a.clearUpdateRanges(); a.addUpdateRange(this.lo * 4, (this.hi - this.lo) * 4); a.needsUpdate = true; } this.lo = 1e9; this.hi = -1; },
+  flush() { if (this.hi < 0) return; for (const a of this.A) { a.clearUpdateRanges(); if (this.D.size < 7) for (const r of this.D.values()) a.addUpdateRange(r[0] * 4, (r[1] - r[0]) * 4); else a.addUpdateRange(this.lo * 4, (this.hi - this.lo) * 4); a.needsUpdate = true; } this.D.clear(); this.lo = 1e9; this.hi = -1; },
   update(dt) { this.t += dt; this.uN.value = this.t; this.flush(); },
   reset() { for (const s of this.S) { this.wipe(s); s.at = -99; s.o = null; } this.t = 0; }
 };

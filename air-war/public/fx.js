@@ -53,8 +53,9 @@ class Ribbon {
   drop() { this.m.removeFromParent(); this.g.dispose(); }
 }
 const FX = {
+  K: 1, // حمل المؤثرات: ينزل لحاله إذا تعب الجهاز
   init(scene, q) {
-    this.smoke = new Smoke(scene, q.fx ? 3000 : LITE ? 900 : 1700); this.fire = new Particles(scene, q.fx ? 2200 : 800, true); this.shake = 0;
+    this.smoke = new Smoke(scene, q.fx ? 2000 : LITE ? 480 : 1000); this.fire = new Particles(scene, q.fx ? 2200 : 800, true); this.shake = 0;
     // موجات صدمة: كرة شفافة تتمدد وحلقة على الأرض
     this.sw = []; for (let i = 0; i < 8; i++) { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { a: { value: 0 } }, vertexShader: 'varying float f; void main(){ vec4 p=modelViewMatrix*vec4(position,1.); f=1.-abs(dot(normalize(normalMatrix*normal),normalize(p.xyz))); gl_Position=projectionMatrix*p; }', fragmentShader: 'varying float f; uniform float a; void main(){ gl_FragColor=vec4(vec3(1.,.82,.62)*pow(f,7.)*smoothstep(1.,.82,f)*a*1.6,1.); }' }), o = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), m); o.visible = false; o.frustumCulled = false; o.l = 0; scene.add(o); this.sw.push(o); } this.swi = 0; this.deb = [];
     // طلقات متوهجة

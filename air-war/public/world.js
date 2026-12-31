@@ -115,23 +115,33 @@ function terrainMesh(cheap) {
   const g = new THREE.PlaneGeometry(WORLD.size, WORLD.size, WORLD.n, WORLD.n); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, H[i]);
   g.computeVertexNormals();
-  const m = cheap ? new THREE.MeshLambertMaterial() : new THREE.MeshStandardMaterial({ roughness: .96, metalness: 0, envMapIntensity: .35 }), U = { tB: { value: null }, uB: { value: 1 } }, TW = WORLD.town;
+  const m = cheap ? new THREE.MeshLambertMaterial() : new THREE.MeshStandardMaterial({ roughness: .96, metalness: 0, envMapIntensity: .35 }), U = { tB: { value: null }, uB: { value: 1 }, tA: { value: null }, uA: { value: new THREE.Vector4(0, 0, 1, 0) }, uF: { value: 0 } }, TW = WORLD.town;
   m.onBeforeCompile = s => {
-    s.uniforms.tB = U.tB; s.uniforms.uB = U.uB; s.uniforms.nz = { value: NOISE }; s.uniforms.uT = uTime; s.uniforms.sC = { value: CITY.rt('c').texture }; s.uniforms.sT = { value: CITY.rt('t').texture }; s.uniforms.sO = { value: CITY.rt('o').texture }; s.uniforms.tD = { value: TEX.dirt }; s.uniforms.tG = { value: TEX.grass }; s.uniforms.tR = { value: TEX.rock }; s.uniforms.tN = { value: TEX.rock_n };
+    s.uniforms.tB = U.tB; s.uniforms.uB = U.uB; s.uniforms.tA = U.tA; s.uniforms.uA = U.uA; s.uniforms.uF = U.uF; s.uniforms.nz = { value: NOISE }; s.uniforms.uT = uTime; s.uniforms.sC = { value: CITY.rt('c').texture }; s.uniforms.sT = { value: CITY.rt('t').texture }; s.uniforms.sO = { value: CITY.rt('o').texture }; s.uniforms.tD = { value: TEX.dirt }; s.uniforms.tG = { value: TEX.grass }; s.uniforms.tR = { value: TEX.rock }; s.uniforms.tN = { value: TEX.rock_n };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vN2;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position; vN2=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vW; varying vec3 vN2; uniform sampler2D nz,tD,tG,tR,tN,tB,sC,sT,sO; uniform float uB; float gPave; vec3 gLift=vec3(0.);
+varying vec3 vW; varying vec3 vN2; uniform sampler2D nz,tD,tG,tR,tN,tB,tA,sC,sT,sO; uniform vec4 uA; uniform float uB,uF; float gPave; vec3 gLift=vec3(0.);
 ${WORLD.glsl}
 vec3 ph(sampler2D t,vec2 w,float k){ ${LITE ? 'return mix(texture2D(t,w/19.).rgb,texture2D(t,w.yx/370.+.11).rgb,1.-k);' : ''} return mix(texture2D(t,w/13.).rgb,texture2D(t,w/71.+.37).rgb,.5)*k+texture2D(t,w.yx/370.+.11).rgb*(1.-k); }
 float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float box(vec2 p,vec2 b,float e){vec2 d=abs(p)-b;return 1.-smoothstep(-e,e,max(d.x,d.y));}`)
       .replace('#include <color_fragment>', `
 vec2 w=vW.xz; float r=length(w); gPave=0.; vec2 tw=w-vec2(${TW.x}.,${TW.z}.); float tl=length(tw);
-float dst=uB>.5?1250.:length(vW-cameraPosition), farK=uB>.5?0.:smoothstep(${cheap ? '450.,750.' : '1100.,1500.'},dst); vec3 fcol=vec3(0.);
+float dst=uB>1.5?200.:uB>.5?1250.:length(vW-cameraPosition), farK=uB>.5?0.:smoothstep(${LITE ? '450.,750.' : cheap ? '450.,750.' : '820.,1150.'},dst); vec3 fcol=vec3(0.);
 if(farK>0.){ fcol=texture2D(tB,vec2(w.x,-w.y)/${WORLD.size}.+.5).rgb; fcol*=fcol; fcol*=.62+1.5*dot(texture2D(tD,w/97.).rgb,vec3(.33)); }
-if(farK<1.){
+// الأرض القريبة محسوبة مسبقا في خريطة حول الكاميرا: قراءة وحدة بدل أكثر من عشرين
+vec2 ca=(w-uA.xy)/uA.z; float cK=uB>.5?0.:uA.w*(1.-smoothstep(.93,.985,max(abs(ca.x),abs(ca.y))))*(uF>0.?smoothstep(uF*.75,uF,dst):1.); vec3 ccol=vec3(0.);
+if(cK>0.&&farK<1.){ vec4 q=texture2D(tA,vec2(ca.x,-ca.y)*.5+.5); vec3 col=q.rgb*q.rgb/1.2; float pv=q.a*(1.-step(.995,q.a)*0.); vec4 c=texture2D(nz,w*.021),e=texture2D(nz,w*.16); col*=.8+.4*e.g;
+if(dst<140.){ ${LITE ? `float k1=1.-smoothstep(35.,140.,dst); vec4 f1=texture2D(nz,w*.9); float gm=smoothstep(.0,.035,col.g-max(col.r,col.b)*1.04); float g1=dot(texture2D(tG,w/1.6).rgb,vec3(.33)); vec3 gc=col*(.16+3.6*g1)*mix(vec3(.86,.92,.8),vec3(1.22,1.1,.9),f1.r); gc=mix(gc,vec3(.13,.095,.05),smoothstep(.60,.78,f1.g*.6+c.g*.45)*.6); vec3 hc=col*(.78+.4*f1.g);` : `float k1=1.-smoothstep(35.,140.,dst); vec4 f1=texture2D(nz,w*.9), f2=texture2D(nz,w.yx*3.7+.3); float gm=smoothstep(.0,.035,col.g-max(col.r,col.b)*1.04);
+float g1=dot(texture2D(tG,w/2.3).rgb,vec3(.33)), g2=dot(texture2D(tG,w.yx/.83+.4).rgb,vec3(.33)); vec3 soil=texture2D(tD,w/2.6).rgb;
+vec3 gc=col*(.16+2.1*g1+1.5*g2)*mix(vec3(.86,.92,.8),vec3(1.22,1.1,.9),f1.r); gc=mix(gc,soil*vec3(.52,.42,.30),smoothstep(.60,.78,f1.g*.6+c.g*.45)*.7);
+vec3 hc=col*(.84+.2*f1.g)*(.8+.4*f2.b); float cr=abs(texture2D(nz,w*.055).r-.5)+f1.b*.012; hc*=1.-.5*(1.-smoothstep(.006,.016,cr)); hc=mix(hc,hc*.55,smoothstep(.66,.8,c.b+f1.a*.15)*.3);
+`}
+col=mix(col,mix(hc,gc,gm),k1); }
+ccol=col*1.2; gPave=pv; }
+if(farK<1.&&cK<1.){
 vec4 a=texture2D(nz,w*.00021),b=texture2D(nz,w*.0023),c=texture2D(nz,w*.021),e=texture2D(nz,w*.16);
-float nearK=(1.-smoothstep(300.,2600.,dst))*(uB>.5?.0:1.);
+float nearK=(1.-smoothstep(300.,2600.,dst))*(uB>1.5?.8:uB>.5?.0:1.);
 float slope=1.-normalize(vN2).y; float gz=max(1.-smoothstep(2000.,2900.,tl+(a.r-.5)*900.),(.3+.7*smoothstep(.34,.5,a.g+b.b*.12))*(1.-smoothstep(420.,820.,vW.y+a.r*200.)));
 float pk=.65*(1.-smoothstep(200.,3500.,dst))+.1;
 vec3 pd=ph(tD,w,pk),pg=ph(tG,w,pk),pr=ph(tR,w,pk);
@@ -193,17 +203,26 @@ vec3 hc=col*(.84+.2*f1.g)*(.8+.4*f2.b); float cr=abs(texture2D(nz,w*.055).r-.5)+
 col=mix(col,mix(hc,gc,gm),k1); }
 col*=mix(1.,.8+.4*e.g,nearK);
 float shd=0.; if(r<3690.) shd=texture2D(sC,w/7400.+.5).r; else if(tl<755.) shd=texture2D(sT,tw/1520.+.5).r; else if(ck2>0.) shd=texture2D(sO,w/26400.+.5).r; col*=mix(vec3(1.),vec3(.40,.46,.58),shd);
-diffuseColor.rgb=col*1.2; }
+diffuseColor.rgb=mix(col*1.2,ccol,cK); } else if(farK<1.) diffuseColor.rgb=ccol;
 diffuseColor.rgb=mix(diffuseColor.rgb,fcol,farK);${cheap ? ' gLift=diffuseColor.rgb*vec3(.13,.14,.16);' : ''}`)
-      .replace('#include <normal_fragment_maps>', `{ float nk=1.-smoothstep(150.,1400.,length(vW-cameraPosition)); if(nk>0.){ vec3 n1=texture2D(tN,vW.xz/13.).xyz*2.-1.,n2=texture2D(tN,vW.xz/71.+.37).xyz*2.-1.; vec2 nn=(n1.xy*.8+n2.xy*1.1)*mix(1.,.2,gPave)*nk; float nd=length(vW-cameraPosition); if(nd<70.){ vec2 n3=texture2D(tN,vW.xz/1.9).xy*2.-1.; nn+=n3*.75*(1.-smoothstep(20.,70.,nd)); } vec3 wn=normalize(vN2+vec3(nn.x,0.,-nn.y)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); } }`)
+      .replace('#include <normal_fragment_maps>', `{ float nk=1.-smoothstep(${LITE ? '90.,420.' : cheap ? '120.,800.' : '150.,1400.'},length(vW-cameraPosition)); if(nk>0.){ vec3 n1=texture2D(tN,vW.xz/13.).xyz*2.-1.,n2=texture2D(tN,vW.xz/71.+.37).xyz*2.-1.; vec2 nn=(n1.xy*.8+n2.xy*1.1)*mix(1.,.2,gPave)*nk; float nd=length(vW-cameraPosition); if(nd<70.){ vec2 n3=texture2D(tN,vW.xz/1.9).xy*2.-1.; nn+=n3*.75*(1.-smoothstep(20.,70.,nd)); } vec3 wn=normalize(vN2+vec3(nn.x,0.,-nn.y)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); } }`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gLift;')
-      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif(uB>.5) gl_FragColor=vec4(sqrt(clamp(diffuseColor.rgb,0.,1.)),1.);');
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif(uB>.5) gl_FragColor=vec4(sqrt(clamp(diffuseColor.rgb,0.,1.)),uB>1.5?gPave:1.);');
   };
   const t = new THREE.Group(), n = WORLD.n, K = 10, c = n / K; // قطع تشترك في نفس الرؤوس، وكل قطعة تختفي إذا كانت خارج النظر
   for (let J = 0; J < K; J++) for (let I = 0; I < K; I++) { const ix = new Uint32Array(c * c * 6), b = new THREE.Box3(); let k = 0; for (let j = J * c; j < (J + 1) * c; j++) for (let i = I * c; i < (I + 1) * c; i++) { const a = j * (n + 1) + i, d = a + n + 1; ix.set([a, d, a + 1, d, d + 1, a + 1], k); k += 6; } const s = new THREE.BufferGeometry(); for (const q in g.attributes) s.setAttribute(q, g.attributes[q]); s.setIndex(new THREE.BufferAttribute(ix, 1)); for (let i = 0; i < ix.length; i++) b.expandByPoint(t0.fromBufferAttribute(p, ix[i])); s.boundingBox = b; s.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(s, m); o.receiveShadow = true; t.add(o); }
   t.bake = (R, n) => { // صورة علوية للأرض تُحسب مرة عند التحميل وتُستخدم للمسافات البعيدة
     const h = WORLD.size / 2, rt = new THREE.WebGLRenderTarget(n, n, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: true }), c = new THREE.OrthographicCamera(-h, h, h, -h, 10, 20000), S = new THREE.Scene(), p = t.parent; rt.texture.anisotropy = 8;
-    c.position.set(0, 9000, 0); c.up.set(0, 0, -1); c.lookAt(0, 0, 0); S.add(t); U.uB.value = 1; U.tB.value = null; const o = R.getRenderTarget(); R.setRenderTarget(rt); R.render(S, c); R.setRenderTarget(o); U.tB.value = rt.texture; U.uB.value = 0; p?.add(t); }; return t;
+    c.position.set(0, 9000, 0); c.up.set(0, 0, -1); c.lookAt(0, 0, 0); S.add(t); U.uB.value = 1; U.tB.value = null; const o = R.getRenderTarget(); R.setRenderTarget(rt); R.render(S, c); R.setRenderTarget(o); U.tB.value = rt.texture; U.uB.value = 0; p?.add(t); };
+  // الخريطة القريبة: نسختين تتبادلان، والجديدة تنرسم شرائح على عدة إطارات حتى ما يحس فيها أحد
+  const cs = LITE ? 1024 : 2048, ch = LITE ? 800 : cheap ? 1000 : 1400, CN = LITE ? 10 : 16; let rt = null, S2, cc, ci = 0, job = null, cx = 1e9, cz = 1e9;
+  WORLD.clip = (R, p, v, near, all) => {
+    U.uF.value = near; if (!rt) { rt = [0, 1].map(() => { const r = new THREE.WebGLRenderTarget(cs, cs, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: true }); r.texture.anisotropy = LITE ? 4 : 8; return r; }); S2 = new THREE.Scene(); for (const o of t.children) S2.add(new THREE.Mesh(o.geometry, m)); cc = new THREE.OrthographicCamera(-ch, ch, ch, -ch, 10, 20000); cc.up.set(0, 0, -1); }
+    const lx = v ? clamp(v.x * 1.1, -ch * .2, ch * .2) : 0, lz = v ? clamp(v.z * 1.1, -ch * .2, ch * .2) : 0; if (!job && (WORLD.cd || Math.max(Math.abs(p.x + lx - cx), Math.abs(p.z + lz - cz)) > ch * .17)) { WORLD.cd = 0; job = { x: p.x + lx, z: p.z + lz, k: 0 }; } if (!job) return;
+    const g = rt[1 - ci], o = R.getRenderTarget(), au = R.shadowMap.autoUpdate, b = U.uB.value, ta = U.tA.value; R.shadowMap.autoUpdate = false; U.uB.value = 2; U.tA.value = null; cc.position.set(job.x, 9000, job.z); cc.lookAt(job.x, 0, job.z); cc.updateMatrixWorld(); g.scissorTest = true; const h = Math.ceil(cs / CN);
+    do { g.scissor.set(0, job.k * h, cs, h); g.texture.generateMipmaps = ++job.k >= CN; R.setRenderTarget(g); R.render(S2, cc); } while (all && job.k < CN); R.setRenderTarget(o); R.shadowMap.autoUpdate = au; U.uB.value = b; U.tA.value = ta;
+    if (job.k >= CN) { ci = 1 - ci; cx = job.x; cz = job.z; job = null; U.tA.value = g.texture; U.uA.value.set(cx, cz, ch, 1); }
+  }; return t;
 }
 
 function waterMesh() {
@@ -282,8 +301,8 @@ c=mix(c,hazeCol(vFogW/d),fogAmt(vFogW)); gl_FragColor=vec4(c,t.a*.62*smoothstep(
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 1; return o;
 }
 function skyDome() { // سماء نهارية محسوبة: تدرج أزرق، شمس، وغيوم بعيدة
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { nz: { value: NOISE }, uT: uTime },
-    vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); }',
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { nz: { value: NOISE }, uT: uTime },
+    vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=(projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.)).xyww; }',
     fragmentShader: `varying vec3 d; uniform sampler2D nz; uniform float uT; ${SKY_GLSL}
 float cl(vec2 p){ return texture2D(nz,p*.022+uT*.0004).r*.62+texture2D(nz,p*.075-uT*.0003).g*.26+texture2D(nz,p*.24).b*.12; }
 void main(){ vec3 v=normalize(d); float s=max(dot(v,SUND),0.),y=max(v.y,0.);
@@ -299,7 +318,7 @@ function buildWorld(scene, renderer, q) {
   buildHeights(); NOISE = noiseTexture(); PUFF = puffTexture();
   scene.fog = new THREE.FogExp2(0x888888, .0001);
   const sky = skyDome(); { const s = new THREE.Scene(); s.add(sky); const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(s, 0, .1, 100).texture; }
-  const ter = terrainMesh(!q.fx); scene.add(sky, ter, waterMesh()); 
+  const ter = terrainMesh(!q.fx); scene.add(sky, ter, waterMesh()); sky.renderOrder = 60; for (const o of ter.children) o.renderOrder = 20; // الأجسام أول، ثم الأرض، ثم السماء: ما ينرسم شي مغطى 
   buildCity(scene, q); TOWN.build(scene, q); CITY.init(scene, renderer, q); ter.bake(renderer, Math.min(LITE ? 2048 : 4096, renderer.capabilities.maxTextureSize));
   scene.add(clouds(q.fx ? 46 : 18));
   buildBase(scene);

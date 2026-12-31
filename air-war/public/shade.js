@@ -34,7 +34,7 @@ const SHD = {
     this.jet = this.make(512, 14); this.js = this.sheet(this.jet, 8, 24); this.js.visible = false; scene.add(this.js); this.p = new V3();
   },
   update(m, hi) { // ظل الطائرة: يخف ويتشتت كلما ارتفعت
-    const js = this.js; if (!js) return; js.visible = false; if (!m || m.dead || m.agl > 420 || m.ground && hi) return; const F = JCACHE[m.type]?.far; if (!F) return;
+    const js = this.js; if (!js) return; js.visible = false; if (!m || m.dead || m.J.ghost || m.agl > 420 || m.ground && hi) return; const F = JCACHE[m.type]?.far; if (!F) return;
     const s = this.jet; if (s.type != m.type) { s.type = m.type; s.scene.clear(); s.g = new THREE.Group(); s.g.matrixAutoUpdate = false; for (const [g] of F) s.g.add(new THREE.Mesh(g, this.dm)); s.scene.add(s.g); }
     s.g.matrix.compose(m.pos, m.q, t3.set(1, 1, 1)); s.g.matrixWorldNeedsUpdate = true; this.render(s, m.pos); const p = this.p.copy(m.pos); let t = 0, y = 0; for (let i = 0; i < 40; i++) { y = groundY(p.x, p.z); const h = p.y - y; if (h < .5) break; const st = Math.max(1, h * 2.2); t += st; p.addScaledVector(SUN, -st); if (t > 2200) return; }
     s.u.bS.value = clamp(.8 + t * .012, .8, 9) / s.size; s.u.kS.value = .66 * (1 - clamp(t / 2200, 0, 1) * .75); this.drape(js, p, 30, -62, 62, 8, 24); js.visible = true;

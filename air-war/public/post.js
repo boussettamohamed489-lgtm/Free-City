@@ -3,7 +3,7 @@
 const POST = {
   init(R) {
     this.R = R; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.s = new THREE.Scene(); this.s.add(this.q); this.q.frustumCulled = false;
-    const rt = (n) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: n || 0, depthBuffer: !!n }); this.a = rt(4); this.d = [0, 1, 2, 3, 4].map(() => rt()); this.u = [0, 1, 2, 3].map(() => rt());
+    const rt = (n) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: n || 0, depthBuffer: !!n }); this.a = rt(matchMedia('(pointer:coarse)').matches ? 2 : 4); this.d = [0, 1, 2, 3, 4].map(() => rt()); this.u = [0, 1, 2, 3].map(() => rt());
     const v = 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', m = (f, U) => new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: 'varying vec2 u; ' + f, uniforms: U, depthTest: false, depthWrite: false, toneMapped: false });
     this.down = m(`uniform sampler2D t; uniform vec2 p; uniform float first; void main(){ vec3 c=texture2D(t,u).rgb*4.; for(int i=0;i<4;i++){ vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.); c+=texture2D(t,u+o*p).rgb; } c/=8.; if(first>.5){ c=min(c,vec3(14.)); float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.85,2.4,l);} gl_FragColor=vec4(c,1.); }`, { t: { value: null }, p: { value: new THREE.Vector2() }, first: { value: 0 } });
     this.up = m(`uniform sampler2D t,b; uniform vec2 p; void main(){ vec3 c=vec3(0.); for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){ float w=(x==0?2.:1.)*(y==0?2.:1.); c+=texture2D(t,u+vec2(float(x),float(y))*p).rgb*w; } gl_FragColor=vec4(c/16.*.85+texture2D(b,u).rgb,1.); }`, { t: { value: null }, b: { value: null }, p: { value: new THREE.Vector2() } });

@@ -54,7 +54,7 @@ class Jet {
     const V = this.vel.length(), d = this.pos.distanceTo(CAM.position); if (d > 6000) return;
     if (this.hp < this.max * .55) { this.trail += dt * 26; while (this.trail > 1) { this.trail--; t1.copy(this.pos).addScaledVector(this.fwd, -5).addScaledVector(this.vel, -Math.random() * dt); FX.smoke.add(t1, t2.copy(this.vel).multiplyScalar(.12), 2.4, 1.2, 9, .05, .045, .045, .8, 1); if (this.hp < this.max * .28) FX.fire.add(t1, t2.copy(this.vel).multiplyScalar(.6), .35, 1.4, 2.6, 2.4, .8, .15, .9); } }
     if (d < 1500) { // خيوط متصلة: بخار أطراف الجناح ودخان خفيف من المحرك
-      const U = m.userData, R = this.rib ||= [...[1, -1].map(k => [new Ribbon(this.mesh.parent, .55, .1, .5, .9), new V3(U.tip[0] * k, U.tip[1], U.tip[2])]), ...U.eng.map(e => [new Ribbon(this.mesh.parent, this.J.smk ? 2.6 : .8, e[3] * .5, e[3] * (this.J.smk ? 5 : 1.5), this.J.smk ? .05 : .34), new V3(e[0], e[1], e[2] + 1.5)])], va = V > 120 ? clamp((this.gl - 4.6) * .15, 0, .5) : 0, ex = this.ground ? 0 : .05 + clamp(this.thr - .5, 0, .5) * .16 + (this.J.smk && !this.ground && this.thr <= 1.02 ? .26 : 0);
+      const U = m.userData, R = this.rib ||= [...[1, -1].map(k => [new Ribbon(this.mesh.parent, .55, .1, .5, .9), new V3(U.tip[0] * k, U.tip[1], U.tip[2])]), ...U.eng.map(e => [new Ribbon(this.mesh.parent, this.J.smk ? 2.6 : .8, e[3] * .5, e[3] * (this.J.smk ? 5 : 1.5), this.J.smk ? .05 : .34), new V3(e[0], e[1], e[2] + 1.5)])], gz = this.J.ghost ? 0 : 1, va = gz && V > 120 ? clamp((this.gl - 4.6) * .15, 0, .5) : 0, ex = this.ground || !gz ? 0 : .05 + clamp(this.thr - .5, 0, .5) * .16 + (this.J.smk && !this.ground && this.thr <= 1.02 ? .26 : 0);
       R.forEach(([r, o], i) => r.step(dt, t1.copy(o).applyQuaternion(this.q).add(this.pos), i < 2 ? va : ex)); }
     else if (this.rib) this.unrib();
     if (this.gl > 7 && V > 120 && d < 1500) { const T = m.userData.tip;
@@ -144,7 +144,7 @@ class Missile {
       if (R < s + 12) { x.gone = true; p.copy(x.pos); FX.boom(p, 13); G.log('اعترضنا ' + (WPN[x.k]?.ar || 'صاروخا'), 1); if (this.out) { (G.xk ||= []).push(this.out); if (G.xk.length > 6) G.xk.shift(); } return true; }
       p.add(t2.copy(v).multiplyScalar(dt)); this.m.position.copy(p); this.m.quaternion.setFromUnitVectors(F0, r.divideScalar(R)); return false;
     }
-    if (this.k == 'nuke') { NUKE.drag(v, this.l, dt, this.big); if (this.big && p.y - groundY(p.x, p.z) < 520) return this.hit(null); this.m.userData.ch.visible = this.l > 1.1; this.m.userData.ch.scale.setScalar(clamp((this.l - 1.1) * 2, .1, 1)); } else if (this.k == 'bomb') v.y -= 9.81 * dt;
+    if (this.k == 'nuke') { NUKE.drag(v, this.l, dt, this.big); if (this.big && p.y - groundY(p.x, p.z) < this.dh) return this.hit(null); const c = this.m.userData.ch; if (c) { c.visible = this.l > 1.1; c.scale.setScalar(clamp((this.l - 1.1) * 2, .1, 1)); } } else if (this.k == 'bomb') v.y -= 9.81 * dt;
     else {
       let V = v.length(); const burn = this.l < W.burn;
       if (this.t && this.t.dead) this.t = null;
@@ -210,7 +210,7 @@ const G = {
     return [this.cmd.dead ? 0 : this.grd.filter(g => !g.dead && SYS.includes(g.kind) && (el || !g.adv)).length, this.avc.dead ? 0 : a];
   },
   inAir(p) { return Math.hypot(p.x, p.z) < WORLD.air; },
-  finish(how) { if (this.over) { if (how == 'nuke') this.over.t = Math.max(this.over.t, 12); return; } this.over = { how, t: how == 'ram' ? 6 : 4 }; this.wn = [this.epoch, 1]; this.wonT = 6; if (how == 'nuke') this.over.t = 13; if (how != 'ram') { this.score += 5000; this.say(how == 'team' ? 'انتصر فريقك!' : how == 'nuke' ? 'انتصار! المدينة تدمرت' : how == 'def' ? 'انتصار! حميت القاعدة' : 'انتصار! سقطت الدفاعات وسقط طيران العدو', 6); SND.beep(660, .3); setTimeout(() => SND.beep(990, .5), 280); } },
+  finish(how) { if (this.over) { if (how == 'nuke') this.over.t = Math.max(this.over.t, 12); return; } this.over = { how, t: how == 'ram' ? 6 : 4 }; this.wn = [this.epoch, 1]; this.wonT = 6; if (how == 'nuke') this.over.t = 13; if (how != 'ram') { this.score += 5000; this.say(how == 'team' ? 'انتصر فريقك!' : how == 'nuke' ? 'انتصار! المدينة تدمرت' : how == 'def' ? 'انتصار! حميت القاعدة' : how == 'atk' ? 'انتصار! دمّرت كل المحطات' : 'انتصار! سقطت الدفاعات وسقط طيران العدو', 6); SND.beep(660, .3); setTimeout(() => SND.beep(990, .5), 280); } },
   cmdDie(c, quiet) { // انهيار المبنى وانطفاء كل الدفاعات
     const av = c.kind == 'avc'; c.fall = quiet ? 9 : 0; if (!av) { this.cmdT = quiet ? -99 : this.t; for (const x of this.msl) if (x.t && WPN[x.own]) { x.t = null; x.decoy = null; } for (const g of this.grd) g.trk = g.st = 0; } if (quiet) return;
     const p = c.pos.clone().setY(c.y0 + 8), R = Math.random; FX.boom(p, 62, true); for (let i = 0; i < 9; i++) FX.later(.25 + i * .33 + R() * .2, () => { const q = new V3(p.x + (R() - .5) * 44, c.y0 + 3 + R() * 18, p.z + (R() - .5) * 34); FX.boom(q, 14 + R() * 20, true); }); for (let i = 0; i < 40; i++) FX.piece(p, new V3((R() - .5) * 90, 20 + R() * 60, (R() - .5) * 90), .8 + R() * 2.4, .3, R() < .5); FX.site(p.clone().setY(c.y0 + 2), 14, 160);
@@ -237,11 +237,11 @@ const G = {
   start(mode, type, opt) {
     if (opt.role != 'uav' && JETS[type]?.uav || !JETS[type] || type == 'f16' && !ADMIN || !WAL.has(type)) type = 'f16b';
     this.stop(); CITY.reset(); Object.assign(this, { mode, type, t: 0, score: 0, kills: 0, deaths: 0, wave: 0, waveT: 3, ev: [], state: 'play', respT: 0, opt, killer: null, arty: 3, sent: 0, out: 0, stats: { air: 0, gnd: 0 }, cam: 0, msgs: [], feed: [], epoch: mode == 'solo' ? 0 : mode == 'pvp' ? this.ep() : Math.floor(Date.now() / 1000), over: null, wn: null, cmdT: -99, type0: null, fmsg: 0, alert: mode == 'pvp', airN: null });
-    this.role = opt.role || 'jet'; this.lives = this.role == 'uav' ? JETS[type].uav - 1 : this.role == 'sam' ? 3 : LIVES; this.nkU = 0; this.wpn = this.role == 'uav' ? 'agm' : JETS[type].nuke ? 'nuke' : 'ir';
-    TRAIL.reset(); this.seen.clear(); this.em = []; this.jam = this.wonT = this.rmT = 0; this.rmG = false; this.rm = this.emN = null; this.lostSaid = 0; this.lw = 0; this.grdReset(); const me = this.me = new Jet('me', type, 0); me.me = true; me.name = opt.nick; this.jets.set('me', me); this.respawn(true); if (this.role == 'sam') { ADF.start(opt.sam); return this.say('احم القاعدة: وجّه الشاشة على الهدف واضغط إطلاق', 5); } if (this.role == 'uav') return this.say(type == 'uavk' ? 'وجّه الدرون نحو المركز الأصفر أو الأزرق واضغط انقضاض' : 'اقترب من المركز الأصفر أو الأزرق واضربه بالصواريخ', 5);
+    this.role = opt.role || 'jet'; this.lives = this.role == 'uav' ? JETS[type].uav - 1 : this.role == 'sam' || this.role == 'atk' ? 3 : LIVES; this.nkU = 0; this.wpn = this.role == 'uav' ? 'agm' : JETS[type].nuke ? 'nuke' : 'ir';
+    TRAIL.reset(); this.seen.clear(); this.em = []; this.jam = this.wonT = this.rmT = 0; this.rmG = false; this.rm = this.emN = null; this.lostSaid = 0; this.lw = 0; this.grdReset(); const me = this.me = new Jet('me', type, 0); me.me = true; me.name = opt.nick; this.jets.set('me', me); this.respawn(true); if (this.role == 'sam') { ADF.start(opt.sam); return this.say('احم القاعدة: وجّه الشاشة على الهدف واضغط إطلاق', 5); } if (this.role == 'atk') { ATK.start(opt.sam); return this.say('وجّه الشاشة على محطة واضغط إطلاق. دمّرها كلها وتفوز', 5); } if (this.role == 'uav') return this.say(type == 'uavk' ? 'وجّه الدرون نحو المركز الأصفر أو الأزرق واضغط انقضاض' : 'اقترب من المركز الأصفر أو الأزرق واضربه بالصواريخ', 5);
     this.say(JETS[type].nuke && mode != 'pvp' ? JETS[type].tsar ? 'طر فوق المدينة وارم القيصر وتنتصر' : 'طر فوق المدينة وارم القنبلة النووية وتنتصر' : mode == 'solo' ? 'دمّر مركز الأنظمة (الأصفر) وقيادة الطيران (الأزرق) وتنتصر' : mode == 'pvp' ? 'قتال اللاعبين: كل من في السماء عدو' : 'تعاون: دمّروا مركز الأنظمة وقيادة الطيران وتنتصرون', 5);
   },
-  stop() { FOOT.clear(); ADF.clear(); NUKE.reset(); for (const j of this.jets.values()) j.remove(); this.jets.clear(); this.msl.forEach(m => m.remove()); this.msl = []; this.shells = []; this.flares = []; this.me = null; this.lk = null; FX.tr = []; FX.clear(); },
+  stop() { FOOT.clear(); ADF.clear(); ATK.clear(); NUKE.reset(); for (const j of this.jets.values()) j.remove(); this.jets.clear(); this.msl.forEach(m => m.remove()); this.msl = []; this.shells = []; this.flares = []; this.me = null; this.lk = null; FX.tr = []; FX.clear(); },
   ep: () => Math.floor(Date.now() / 900000),
   grdReset() { for (const g of this.grd) { g.hp = g.max; g.dead = false; g.cd = 14 + g.i * 1.7 % 22; g.trk = g.st = 0; g.m.material.color.setHex(g.m.userData.col); g.m.rotation.x = 0; g.emp = 0; g.fc = null; if (g.wk) { g.m.position.y = g.y0; g.m.rotation.z = 0; g.m.scale.y = 1.5; g.m.userData.spin.rotation.set(0, 0, 0); g.m.userData.spin.position.y = 0; g.m.visible = true; g.wk.visible = false; if (g.shd) g.shd.visible = true; } } this.rm = null; },
   respawn(first) {
@@ -265,7 +265,7 @@ const G = {
     if (t.bot && this.host) { t.by = own; t.hp -= d; if (t.hp <= 0) this.botDie(t); return; }
     if (mine) { this.ev.push([++this.evn, t.bot ? t.id : t.peer, Math.round(d), 'h']); if (this.ev.length > 14) this.ev.shift(); }
   },
-  elite() { return ELITE.includes(this.type); },
+  elite() { return ATK.on || ELITE.includes(this.type); },
   grdDie(t, quiet) { t.dead = true; t.emp = 0; if (t.wk) { t.m.material.color.setHex(0x4a4642); return this.cmdDie(t, quiet); } t.trk = t.st = 0; t.m.material.color.setHex(0x0b0a09); t.m.rotation.x = .12; if (!quiet) FX.boom(t.pos, t.kind == 'hq' ? 55 : 22, true); },
   // الطيار يقفز من الطائرة المكسورة: ما تنحسب موتة إلا إذا انقتل على الأرض
   bail(by) {
@@ -328,7 +328,7 @@ const G = {
   cloaks(dt) {
     this.ckCd = Math.max(0, (this.ckCd || 0) - dt);
     for (const j of this.jets.values()) {
-      const on = j.ck > 0 && !j.dead; if (!on !== !j.gh) j.ghost(on); if (!on) { j.ck = 0; continue; } j.ck -= dt; const age = CLOAK.on - j.ck, R = Math.min(CLOAK.r, age * 9000), own = j === this.me ? 'me' : j.id; if (age < 4 && j.pos.distanceTo(CAM.position) < 5000) FX.cloud(t3.copy(j.pos).addScaledVector(j.fwd, -9), j.vel, 1);
+      const gh = (j.ck > 0 || j.J.ghost) && !j.dead, on = j.ck > 0 && !j.dead; if (!gh !== !j.gh) j.ghost(gh); if (!on) { j.ck = 0; continue; } j.ck -= dt; const age = CLOAK.on - j.ck, R = Math.min(CLOAK.r, age * 9000), own = j === this.me ? 'me' : j.id; if (age < 4 && j.pos.distanceTo(CAM.position) < 5000) FX.cloud(t3.copy(j.pos).addScaledVector(j.fwd, -9), j.vel, 1);
       for (const x of this.msl) if (!x.gone && x.own !== own && (this.mode == 'pvp' || x.team != j.team) && x.p.distanceTo(j.pos) < R) { x.gone = true; FX.boom(x.p, 11); if (j === this.me) { this.ckN++; this.log('السحابة فجّرت ' + (x.W.ar || 'صاروخ'), 2); } }
       for (const b of this.bots()) if (b.ai.tg === j) b.ai.tg = null;
     }
@@ -348,7 +348,7 @@ const G = {
   fire() {
     const m = this.me, w = this.wpn, W = WPN[w]; if (!m || m.dead || this.pend || this.cd > 0 || m.ground) return;
     if (!(this.ammo[w] > 0)) { this.say('نفد السلاح: اهبط في القاعدة لإعادة التسليح', 2.5); return this.cycle(); }
-    if (w == 'nuke') { const mh = m.J.tsar ? 900 : 250; if (m.agl < mh) return this.say('ارتفع فوق ' + mh + ' متر أول', 1.8); if (NUKE.on && NUKE.t < (NUKE.big ? 18 : 12) || this.msl.some(x => x.k == 'nuke')) return; if (this.role == 'jet' && this.mode != 'pvp' && (NUKE.ap = NUKE.aim()) && !NUKE.wins(NUKE.ap)) return this.say('تقدم فوق المدينة أول، حتى ما تضيع القنبلة', 2); this.nkU++; }
+    if (w == 'nuke') { const mh = 250; if (m.agl < mh) return this.say('ارتفع فوق ' + mh + ' متر أول', 1.8); if (NUKE.on && NUKE.t < (NUKE.big ? 18 : 12) || this.msl.some(x => x.k == 'nuke')) return; if (this.role == 'jet' && this.mode != 'pvp' && (NUKE.ap = NUKE.aim()) && !NUKE.wins(NUKE.ap)) return this.say('تقدم فوق المدينة أول، حتى ما تضيع القنبلة', 2); this.nkU++; }
     if (m.type == 'uavk') { if (m.dive) { m.dive = null; return this.say('توقف الانقضاض', 1.2); } if (!this.lk) return this.say('وجّه الدرون نحو هدف', 1.2); m.dive = this.lk; SND.beep(980, .15); return this.say('ينقض على ' + this.lk.name, 2); }
     let spot = null; if (w == 'agm' && !this.lk) { // بلا قفل: يضرب المكان اللي قدام الأنف، أرض أو مبنى
       const a = m.pos.clone(), h = (x, y, z) => y < groundY(x, z) || this.inCmd(a, 0) || this.inCentre(a, 0, this.avc) || y < 260 && hitBuilding(x, y, z, 0); for (let i = 0; i < 500 && !spot; i++) { a.addScaledVector(m.fwd, 14); if (h(a.x, a.y, a.z)) spot = { pos: a, gnd: 1, pt: 1, id: null }; } if (!spot) return this.say('وجّه أنف الطائرة نحو مبنى أو الأرض', 1.6); }
@@ -358,7 +358,7 @@ const G = {
   },
   release() { // من نقطة التعليق الحقيقية أو من مخزن البطن
     const m = this.me, P = this.pend, b = m.mesh.userData.bay; this.pend = null; this.side = -(this.side || 1); const o = b ? b.held : ARMS.take(m, P.w), lp = o ? o.position.clone() : new V3(isBomb(P.w) ? 0 : this.side * 2.2, -1.3, 0), rail = P.w == 'ir' && !b;
-    const x = new Missile(P.w, t1.copy(lp).applyQuaternion(m.q).add(m.pos), m.vel, P.tg && !P.tg.dead ? P.tg : null, 'me', m.team); x.sep = { j: m, o: lp, v: new V3(0, rail ? -.5 : P.w == 'nuke' ? m.J.tsar ? -12 : -9 : -13, 0), t: 0, d: P.w == 'nuke' ? m.J.tsar ? 1 : .7 : .42, rail, bomb: isBomb(P.w) }; x.ej = 0; if (P.w == 'nuke') { x.rl = 1; if (x.big) NUKE.follow(x); else this.say('القنبلة سقطت! ابتعد', 4); } if (P.w == 'sead') x.rl = 1; this.msl.push(x); if (b?.held) { b.remove(b.held); b.held = null; } SND.play('rel', .8);
+    const x = new Missile(P.w, t1.copy(lp).applyQuaternion(m.q).add(m.pos), m.vel, P.tg && !P.tg.dead ? P.tg : null, 'me', m.team); x.sep = { j: m, o: lp, v: new V3(0, rail ? -.5 : P.w == 'nuke' ? m.J.tsar ? -12 : -9 : -13, 0), t: 0, d: P.w == 'nuke' ? m.J.tsar ? 1 : .7 : .42, rail, bomb: isBomb(P.w) }; x.ej = 0; if (P.w == 'nuke') { x.rl = 1; if (x.big) { x.dh = Math.min(350, m.agl * .5); NUKE.follow(x); } else this.say('القنبلة سقطت! ابتعد', 4); } if (P.w == 'sead') x.rl = 1; this.msl.push(x); if (b?.held) { b.remove(b.held); b.held = null; } SND.play('rel', .8);
   },
   flare() { const m = this.me; if (!m || m.dead || this.ammo.fl <= 0 || this.flT > 0) return; this.flT = .7; this.ammo.fl -= 2; this.dropFlares(m); },
   chaff() { const m = this.me; if (!m || m.dead || this.ammo.ch <= 0 || this.chT > 0) return; this.chT = .7; this.ammo.ch -= 2; this.dropChaff(m); },
@@ -406,7 +406,7 @@ const G = {
   },
   advanced(g, dt, D, m, d) {
     const W = WPN[g.kind]; if (g.m.userData.spin && !this.off && !(g.emp > 0)) g.m.userData.spin.rotation.y += dt * 1.6;
-    if ((g.ck = (g.ck || g.i * .03) - dt) <= 0) { g.ck = .25; const D = g.m.userData.lod; g.m.geometry = g.pos.distanceTo(CAM.position) > 1100 ? D.far : D.near; g.see = !m.dead && !m.ground && m.pos.distanceTo(WORLD.base) > 3400 && this.sees(g, m, W.det * (this.net ? 1 : .72)); }
+    if ((g.ck = (g.ck || g.i * .03) - dt) <= 0) { g.ck = .25; const D = g.m.userData.lod; g.see = !m.dead && !m.ground && m.pos.distanceTo(WORLD.base) > 3400 && this.sees(g, m, W.det * (this.net ? 1 : .72)); }
     if (m.ck > 0 || this.off || g.emp > 0) g.see = false, g.trk = 0; g.trk = clamp(g.trk + (g.see ? dt * D / 5 : -dt / 3.5), 0, 1); const st = g.trk >= 1 ? 2 : g.see && g.trk > .08 ? 1 : 0;
     if (st > g.st) { if (st == 1 && !(this.rwT > this.t)) { this.rwT = this.t + 5; this.log('رادار ' + W.ar + ' كشفك', 0); SND.beep(420, .1); } if (st == 2) { this.log(W.ar + ' يتتبعك: انزل خلف التضاريس أو ابتعد', 0); SND.beep(980, .16); } } g.st = st;
     if (this.off || g.emp > 0) return;
@@ -494,14 +494,14 @@ const G = {
   update(dt) {
     if (this.state != 'play') return; const m = this.me; this.t += dt; this.cd -= dt; this.flT = (this.flT || 0) - dt; this.chT = (this.chT || 0) - dt; this.safe -= dt; this.hitT = (this.hitT || 0) - dt; this.hurt = (this.hurt || 0) - dt; this.host = this.isHost();
     if (this.mode != 'solo') { this.sync(); if (NET.lost && !this.lostSaid) { this.lostSaid = 1; this.say('انقطع الاتصال بالغرفة', 5); } const e = this.mode == 'pvp' ? this.ep() : this.epoch; if (e != this.epoch) { this.epoch = e; this.grdReset(); CITY.reset(); this.say('جولة جديدة: عادت الأهداف والمباني', 3); } }
-    if (m.dead) { if (ADF.on) ADF.step(dt); else if (FOOT.on) { FOOT.step(dt); if (this.me !== m) return; if (FOOT.on) { m.pos.copy(FOOT.p); m.vel.set(0, 0, 0); } } else if (!this.over && (this.respT -= dt) <= 0) this.deaths > this.lives ? this.lose() : this.respawn(false); }
+    if (m.dead) { if (ADF.on) ADF.step(dt); else if (ATK.on) ATK.step(dt); else if (FOOT.on) { FOOT.step(dt); if (this.me !== m) return; if (FOOT.on) { m.pos.copy(FOOT.p); m.vel.set(0, 0, 0); } } else if (!this.over && (this.respT -= dt) <= 0) this.deaths > this.lives ? this.lose() : this.respawn(false); }
     else { this.control(dt); const n = dt > .02 ? 3 : 2; for (let i = 0; i < n; i++) { m.step(dt / n); if (m.J.uav) { const T = m.dive, c = this.inCmd(m.pos, 3) ? this.cmd : this.inCentre(m.pos, 3, this.avc) ? this.avc : T && !T.dead && m.pos.distanceTo(T.pos) < 15 ? T : null; if (c || m.crash && this.t > .5) { this.uavHit(c || (T && m.pos.distanceTo(T.pos) < 45 ? T : null)); break; } continue; } if (!m.crash && this.t > .5 && this.inCmd(m.pos, 3)) { this.ram(); break; } if (this.inCentre(m.pos, 3, this.avc)) { this.grdDie(this.avc); this.stats.gnd++; this.score += GKIND.avc[2]; this.log('اقتحمت قيادة الطيران  +2500', 1); m.hp = 0; this.die('ram2'); this.deaths--; break; } } if (m.dead) ; else if (m.crash && this.t > .5 && (this.inCmd(m.pos, 9) || (this.rmG && !this.cmd.dead || this.cmd.dead && this.t - this.cmdT < 4 && !this.over) && m.pos.distanceTo(this.cmd.pos) < 60)) this.ram(); else if ((m.crash && this.t > .5 || this.doom(m)) && !this.bail('gnd') && m.crash && this.t > .5) { m.hp = 0; this.die('crash'); } m.gun = !!(this.trig || this.keys.Space) && this.ammo.gun >= 1 && !m.ground; if (m.gun && !m.dead) this.shoot(m, dt, 'me');
       if (m.ground && !m.strip && m.vel.length() < 6 && this.t > 5 && (m.hp < m.max || this.ammo.ir < m.J.load[0] || this.ammo.rad < m.J.load[1] || this.ammo.agm < m.J.load[2] || this.ammo.gun < (m.J.gun?.[1] | 0))) { this.rearm(); this.say('تم الإصلاح وإعادة التسليح. أقلع!', 3); SND.beep(660, .2); } }
     if (!this.alert && this.role != 'sam' && !m.dead && !m.ground && this.inAir(m.pos)) { this.alert = true; this.waveT = 2; this.say('دخلت المجال الجوي للعدو! طائراتهم انطلقت تطاردك', 5); SND.beep(520, .25); setTimeout(() => SND.beep(520, .25), 380); setTimeout(() => SND.beep(520, .25), 760); }
     if (this.over && (this.over.t -= dt) <= 0 && !this.over.up) { this.over.up = 1; this.onover(this.over.how); }
     // قفل
     if (!m.dead) { const W = WPN[this.wpn]; if (isBomb(this.wpn)) this.lk = null; else { const T = this.targets(); if (this.lk && !T.includes(this.lk)) { this.lk = null; this.lt = 0; this.manual = false; } if (!this.lk && T.length) { this.lk = T[0]; this.lt = 0; } else if (this.lk && !this.manual && this.lt < .15 && T[0] !== this.lk) this.lk = T[0]; if (this.lk) this.lt += dt; } }
-    if (this.role == 'sam') ADF.run(dt); else if (this.host) {
+    if (this.role == 'sam') ADF.run(dt); else if (this.role == 'atk') ; else if (this.host) {
       const B = this.bots(), foes = B.filter(b => b.team == 1); if (this.mode != 'solo') for (const b of B) if (b.ai.tg && b.ai.tg.remote) b.ai.tg = null;
       if (!foes.length && this.alert && !this.over && (this.mode == 'pvp' || this.wave < 3 && !this.avc.dead)) { this.waveT -= dt; if (this.waveT <= 0) { this.wave++; this.waveT = this.mode == 'pvp' ? 12 : 7; if (this.wave > 1 && this.mode != 'pvp') { this.score += 500; if (!m.dead) this.rearm(); } this.spawnWave(); this.mode != 'pvp' && this.wave > 1 && this.say(this.wave == 3 ? 'السرب الأخير يطاردك، وتسلّحت من جديد' : 'سرب ثاني انطلق يطاردك، وتسلّحت من جديد', 4); } }
       if (this.mode != 'pvp' && !this.over && this.t > 3) { const [a, b] = this.left(); if (!a && !b) this.finish('all'); else { const s = !a ? 1 : !b ? 2 : 0; if (s != this.fmsg) { this.fmsg = s; if (s) setTimeout(() => this.state == 'play' && !this.over && this.say(s == 1 ? 'سقطت كل الدفاعات! باقي قيادة الطيران' : 'انتهى طيران العدو! باقي مركز الأنظمة', 5), 2600); } } }
@@ -521,7 +521,7 @@ const G = {
     if (this.mode != 'solo' && NET.id && (this.pt = (this.pt || 0) + dt) > .066) { this.pt = 0; this.publish(); }
   },
   camera(dt) {
-    if (ADF.on) return ADF.camera(dt); if (NUKE.camera(dt)) return; if (FOOT.on) return FOOT.camera(dt);
+    if (ADF.on) return ADF.camera(dt); if (NUKE.camera(dt)) return; if (ATK.on) return ATK.camera(dt); if (FOOT.on) return FOOT.camera(dt);
     const m = this.me, c = CAM, V = m.vel.length(); this.lcT = Math.max(0, (this.lcT || 0) - dt); const under = this.lcT > 0 && !this.cam && m.agl > 60 ? m.mesh.userData.bay ? 1 : .6 : 0; this.lcK = (this.lcK || 0) + (under - (this.lcK || 0)) * (1 - Math.exp(-dt * (under ? 7 : 3)));
     if (m.dead) { const k = this.jets.get(this.killer); if (this.dp) c.position.add(t2.copy(m.pos).sub(this.dp)); (this.dp ||= new V3()).copy(m.pos); t1.copy(m.pos).add(t2.set(74, 34, 104)); c.position.lerp(t1, 1 - Math.exp(-dt * 1.5)); if (c.position.y < groundY(c.position.x, c.position.z) + 5) c.position.y = groundY(c.position.x, c.position.z) + 5; c.up.copy(Y); c.lookAt(m.pos); return; } this.dp = null;
     const tq = m.q.clone(); if (!this.opt.real && this.cam == 0) { const e = new THREE.Euler().setFromQuaternion(tq, 'YXZ'); e.z *= .45; if (Math.abs(e.x) < 1.2) tq.setFromEuler(e); }

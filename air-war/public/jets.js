@@ -70,7 +70,7 @@ Object.assign(JETS.j20, { ext: { lr: ['PL-15', 4], arm: ['YJ-91', 2] } });
 { // القاذفة النووية أول القائمة، والدرونات لوضع الدرون فقط
   const o = { ...JETS }; for (const k in o) delete JETS[k];
   JETS.b21 = { name: 'B-21X Raider', ar: 'قاذفة شبحية تحمل قنبلتين نوويتين. قنبلة وحدة على المدينة وتنتصر', L: 21, span: 32, mass: 60000, S: 300, ab: 330, mil: 330, vsl: 305, g: 5, roll: 2.1, rcs: .05, hp: 220, gun: null, w: { ir: 'AIM-9X', rad: 'AIM-120D', agm: 'JASSM', nuke: 'B61-12' }, load: [4, 4, 4], ext: { lr: [0, 0], arm: [0, 0] }, nuke: 2, stealth: true, bays: true, noAB: 1 };
-  JETS.tsar = { name: 'TSR-1 Sovereign', ar: 'قاذفة شبحية تحمل القيصر، أكبر قنبلة نووية في التاريخ. ارمها فوق المدينة وشاهدها لين تنفجر', L: 22, span: 38.8, mass: 95000, S: 470, ab: 520, mil: 520, vsl: 305, g: 4.5, roll: 1.8, rcs: .05, hp: 300, gun: null, w: { ir: 'AIM-9X', rad: 'AIM-120D', agm: 'JASSM', nuke: 'القيصر AN602' }, load: [4, 4, 4], ext: { lr: [0, 0], arm: [0, 0] }, nuke: 1, tsar: 1, stealth: true, bays: true, noAB: 1 };
+  JETS.tsar = { name: 'TSR-1 Sovereign', ar: 'قاذفة غير مرئية: جسمها شفاف في الجو وما يكشفها أي رادار أو طيار. تحمل القيصر، أكبر قنبلة نووية في التاريخ. ارمها فوق المدينة وشاهدها لين تنفجر', L: 22, span: 38.8, mass: 95000, S: 470, ab: 520, mil: 520, vsl: 305, g: 4.5, roll: 1.8, rcs: .05, hp: 300, gun: null, w: { ir: 'AIM-9X', rad: 'AIM-120D', agm: 'JASSM', nuke: 'القيصر AN602' }, load: [4, 4, 4], ext: { lr: [0, 0], arm: [0, 0] }, nuke: 1, tsar: 1, unseen: 1, ghost: 1, stealth: true, bays: true, noAB: 1 };
   { const b = JETS.b21; delete JETS.b21; JETS.b21 = b; }
   Object.assign(JETS, o);
   JETS.uavk = { name: 'شاهد-238', ar: 'درون انتحاري نفاث. اقفل على الهدف واضغط انقضاض وينزل عليه لحاله', L: 5.6, span: 4.7, mass: 380, S: 5, ab: 2.7, mil: 2.7, vsl: 215, g: 7, roll: 3.4, rcs: .1, hp: 60, gun: null, w: { ir: '', rad: '', agm: 'رأس متفجر' }, load: [0, 0, 1], uav: 10, noAB: 1, small: 1 };
@@ -201,6 +201,13 @@ function lite(geo, q) {
   for (let i = 0; i < I.length; i += 3) { const a = id[I[i]], b = id[I[i + 1]], c = id[I[i + 2]]; if (a != b && b != c && a != c) o.push(a, b, c); }
   const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(o); return g;
 }
+// دمج النقاط المتطابقة بلا أي فرق في الشكل: نفس المجسم بربع الحمل على كرت الشاشة
+function weld(geo, q) {
+  const P = geo.attributes.position.array, N = geo.attributes.normal.array, C = geo.attributes.color?.array, I = geo.index.array, m = new Map(), n = P.length / 3, id = new Uint32Array(n), o = [], f = Math.round;
+  for (let i = 0; i < n; i++) { const j = i * 3; let k = (f(P[j] / q) + 4096) * 8192 + f(P[j + 1] / q) + 4096; k = k * 8192 + f(P[j + 2] / q) + 4096; k = k * 512 + (f(N[j] * 3) + 3) * 64 + (f(N[j + 1] * 3) + 3) * 8 + f(N[j + 2] * 3) + 3; k = k * 32 + (C ? (C[j] * 310 + C[j + 1] * 170 + C[j + 2] * 70 | 0) & 31 : 0); const e = m.get(k); if (e === undefined) { m.set(k, i); id[i] = i; } else id[i] = e; }
+  const M = new Uint32Array(n), K = []; for (let i = 0; i < I.length; i += 3) { const a = id[I[i]], b = id[I[i + 1]], c = id[I[i + 2]]; if (a == b || b == c || a == c) continue; for (const v of [a, b, c]) { if (!M[v]) { K.push(v); M[v] = K.length; } o.push(M[v] - 1); } }
+  const g = new THREE.BufferGeometry(); for (const k in geo.attributes) { const a = geo.attributes[k], z = a.itemSize, s = a.array, t = new s.constructor(K.length * z); for (let i = 0; i < K.length; i++) for (let e = 0; e < z; e++) t[i * z + e] = s[K[i] * z + e]; g.setAttribute(k, new THREE.BufferAttribute(t, z, a.normalized)); } g.setIndex(new THREE.BufferAttribute(K.length > 65535 ? new Uint32Array(o) : new Uint16Array(o), 1)); return g;
+}
 const tint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); };
 function realParts(id) {
   const d = RAW[id], R = REAL[id], J = JETS[id], bin = Uint8Array.from(atob(d.b), c => c.charCodeAt(0)).buffer, meshes = [], metal = [], dark = [], crew = [], pods = []; let gb = null;
@@ -313,7 +320,7 @@ function setEngine(g, thr, dt) { // thr: 0..1 عادي، حتى 1.3 حارق
 // أهداف أرضية
 let GTEX; const gndTex = () => GTEX ||= canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#d8d8d8'; c.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(${i % 2 ? '70,66,56' : '255,250,235'},.22)`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 20 + Math.random() * 45, 12 + Math.random() * 28, Math.random() * 3, 0, 7); c.fill(); } for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(30,24,16,${Math.random() * .25})`; c.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 9); } c.strokeStyle = 'rgba(0,0,0,.4)'; for (let i = 0; i <= 4; i++) { c.strokeRect(i * 64, -2, 64, 260); c.strokeRect(-2, i * 64, 260, 64); } }, true);
 function groundModel(kind) {
-  if (['mega', 'patriot', 'barak', 'sling', 'dome', 'cmd', 'avc'].includes(kind)) return defModel(kind);
+  if (DEFK.includes(kind)) return defModel(kind);
   let tn = 1; const paintC = g => { const n = g.attributes.position.count, a = new Float32Array(n * 3).fill(tn); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }, B = (w, h, d, x, y, z, rx, rz) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return paintC(g); }, C = (r, l, x, y, z, rx, rz, n) => { const g = new THREE.CylinderGeometry(r, r, l, n || 10); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return paintC(g); };
   const wh = (n, w, l, r) => { const a = [], o = tn; tn = .22; for (let i = 0; i < n; i++) for (const m of [1, -1]) a.push(C(r, .5, m * w, r, -l / 2 + i * l / (n - 1), 0, Math.PI / 2)); tn = o; return a; }, tt = (v, ...l) => l, K = (v, f) => { const o = tn; tn = v; const g = f(); tn = o; return g; },
     // شاحنة 8x8 مع كابينة وزجاج، ولوح رادار، وصناديق إطلاق
