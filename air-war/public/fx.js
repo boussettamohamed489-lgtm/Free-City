@@ -100,7 +100,7 @@ void main(){ vec3 d=normalize(o); float w=n(d*5.+t*1.7)*.6+n(d*12.-t*2.3)*.4; fl
     const M = new THREE.Matrix4(), q = new Q4(), f = new V3(0, 0, -1), d = new V3(), c = new THREE.Color(), s = new V3(); let n = 0;
     this.tr = this.tr.filter(b => { b.l -= dt; if (b.l <= 0) { if (b.big) { this.smoke.add(b.p, null, 2, 3, 14, .05, .05, .05, .8); this.spark(b.p); } return false; }
       const pr = b.p.clone(); b.v.y -= 9.8 * dt; b.p.addScaledVector(b.v, dt); if (G.bullet(b, pr)) return false;
-      q.setFromUnitVectors(f, d.copy(b.v).normalize()); const w = 1 + b.p.distanceTo(CAM.position) / 260; M.compose(b.p, q, s.set(w, w, 1)); this.tm.setMatrixAt(n, M); this.tm.setColorAt(n++, b.team ? c.setRGB(3, 9, 1.6) : c.setRGB(14, 6, 1.6)); return true; });
+      q.setFromUnitVectors(f, d.copy(b.v).normalize()); const w = 1 + b.p.distanceTo(CAM.position) / 260; M.compose(b.p, q, s.set(w * (b.thin || 1), w * (b.thin || 1), b.thin ? .45 : 1)); this.tm.setMatrixAt(n, M); this.tm.setColorAt(n++, b.team ? c.setRGB(3, 9, 1.6) : c.setRGB(14, 6, 1.6)); return true; });
     this.tm.count = n; this.tm.instanceMatrix.needsUpdate = true; this.tm.instanceColor.needsUpdate = true;
   }
 };

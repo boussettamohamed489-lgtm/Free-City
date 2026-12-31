@@ -12,7 +12,7 @@ function noise2(x, y) {
 }
 function fbm(x, y, o) { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * noise2(x, y); x = x * 2.03 + 17; y = y * 2.03 + 31; a *= .5; } return s; }
 
-const WORLD = { size: 36000, n: 300, limit: 15500, block: 140, air: 7200, town: { x: -7400, z: 5200, y: 40 }, base: { x: 0, z: 9500, y: 20, half: 1450 } };
+const WORLD = { size: 36000, n: 300, limit: 15500, block: 140, air: 7200, town: { x: -7400, z: 5200, y: 40 }, base: { x: 0, z: 9500, y: 20, half: 1450 }, pad: { value: new V3(1e6, 0, 0) } };
 // المدن على نفس شبكة الشوارع (140 متر). up = كثافة الأبراج. أولها العاصمة
 WORLD.cities = [[0, 0, 3300, 1], [7000, 4900, 1500, .7], [8400, -5600, 1700, .9], [0, -8400, 1600, .75], [-8400, -6300, 1500, .7], [-11200, 1400, 1100, .5], [11900, 700, 1100, .5], [7000, 10500, 1100, .45], [-6440, 10920, 1000, .4]].map(([x, z, r, up]) => ({ x, z, r, up }));
 WORLD.ways = [[0, 0, 7000, 4900], [0, 0, 8400, -5600], [0, 0, 0, -8400], [0, 0, -8400, -6300], [0, 0, -11200, 1400], [7000, 4900, 11900, 700], [7000, 4900, 7000, 10500], [8400, -5600, 11900, 700], [0, -8400, 8400, -5600], [0, -8400, -8400, -6300], [-7400, 5200, -11200, 1400], [-7400, 5200, -6440, 10920], [-7400, 5200, 0, 0], [0, 0, -1100, 6900], [-1100, 6900, -400, 8800]];
@@ -79,7 +79,8 @@ function buildHeights() {
 function groundY(x, z) {
   const c = WORLD.size / WORLD.n, fx = clamp((x + WORLD.size / 2) / c, 0, WORLD.n - .001), fz = clamp((z + WORLD.size / 2) / c, 0, WORLD.n - .001);
   const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * HN + i;
-  return Math.max(0, lerp(lerp(H[k], H[k + 1], u), lerp(H[k + HN], H[k + HN + 1], u), v));
+  const b = H[k + 1], d = H[k + HN]; let h; // نفس مثلثات الأرض المرسومة، فكل شي يلتصق بالأرض تماما
+  if (u + v <= 1) h = H[k] + u * (b - H[k]) + v * (d - H[k]); else { const e = H[k + HN + 1]; h = e + (1 - u) * (d - e) + (1 - v) * (b - e); } return h > 0 ? h : 0;
 }
 const onRunway = (x, z) => Math.abs(x - WORLD.base.x) < 34 && Math.abs(z - WORLD.base.z) < WORLD.base.half + 40;
 
@@ -183,11 +184,18 @@ float ln=box(rp,vec2(.45,1300.),.12)*step(.4,fract(rp.y/60.))+box(abs(rp)-vec2(2
 conc=mix(conc,vec3(.62),clamp(ln,0.,1.)*rw*(.6+.3*c.g));
 col=mix(col,conc,pave);
 gPave=pave;
+if(uB<.5&&dst<140.){ // تفاصيل قريبة: عشب وحصى وتراب وشقوق، تظهر لما تنزل أو تمشي
+${LITE ? `float k1=1.-smoothstep(35.,140.,dst); vec4 f1=texture2D(nz,w*.9); float gm=smoothstep(.0,.035,col.g-max(col.r,col.b)*1.04); float g1=dot(texture2D(tG,w/1.6).rgb,vec3(.33)); vec3 gc=col*(.16+3.6*g1)*mix(vec3(.86,.92,.8),vec3(1.22,1.1,.9),f1.r); gc=mix(gc,vec3(.13,.095,.05),smoothstep(.60,.78,f1.g*.6+c.g*.45)*.6); vec3 hc=col*(.78+.4*f1.g);` : `float k1=1.-smoothstep(35.,140.,dst); vec4 f1=texture2D(nz,w*.9), f2=texture2D(nz,w.yx*3.7+.3); float gm=smoothstep(.0,.035,col.g-max(col.r,col.b)*1.04);
+float g1=dot(texture2D(tG,w/2.3).rgb,vec3(.33)), g2=dot(texture2D(tG,w.yx/.83+.4).rgb,vec3(.33)); vec3 soil=texture2D(tD,w/2.6).rgb;
+vec3 gc=col*(.16+2.1*g1+1.5*g2)*mix(vec3(.86,.92,.8),vec3(1.22,1.1,.9),f1.r); gc=mix(gc,soil*vec3(.52,.42,.30),smoothstep(.60,.78,f1.g*.6+c.g*.45)*.7);
+vec3 hc=col*(.84+.2*f1.g)*(.8+.4*f2.b); float cr=abs(texture2D(nz,w*.055).r-.5)+f1.b*.012; hc*=1.-.5*(1.-smoothstep(.006,.016,cr)); hc=mix(hc,hc*.55,smoothstep(.66,.8,c.b+f1.a*.15)*.3);
+`}
+col=mix(col,mix(hc,gc,gm),k1); }
 col*=mix(1.,.8+.4*e.g,nearK);
 float shd=0.; if(r<3690.) shd=texture2D(sC,w/7400.+.5).r; else if(tl<755.) shd=texture2D(sT,tw/1520.+.5).r; else if(ck2>0.) shd=texture2D(sO,w/26400.+.5).r; col*=mix(vec3(1.),vec3(.40,.46,.58),shd);
 diffuseColor.rgb=col*1.2; }
 diffuseColor.rgb=mix(diffuseColor.rgb,fcol,farK);${cheap ? ' gLift=diffuseColor.rgb*vec3(.13,.14,.16);' : ''}`)
-      .replace('#include <normal_fragment_maps>', `{ float nk=1.-smoothstep(150.,1400.,length(vW-cameraPosition)); if(nk>0.){ vec3 n1=texture2D(tN,vW.xz/13.).xyz*2.-1.,n2=texture2D(tN,vW.xz/71.+.37).xyz*2.-1.; vec2 nn=(n1.xy*.8+n2.xy*1.1)*mix(1.,.2,gPave)*nk; vec3 wn=normalize(vN2+vec3(nn.x,0.,-nn.y)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); } }`)
+      .replace('#include <normal_fragment_maps>', `{ float nk=1.-smoothstep(150.,1400.,length(vW-cameraPosition)); if(nk>0.){ vec3 n1=texture2D(tN,vW.xz/13.).xyz*2.-1.,n2=texture2D(tN,vW.xz/71.+.37).xyz*2.-1.; vec2 nn=(n1.xy*.8+n2.xy*1.1)*mix(1.,.2,gPave)*nk; float nd=length(vW-cameraPosition); if(nd<70.){ vec2 n3=texture2D(tN,vW.xz/1.9).xy*2.-1.; nn+=n3*.75*(1.-smoothstep(20.,70.,nd)); } vec3 wn=normalize(vN2+vec3(nn.x,0.,-nn.y)); normal=normalize((viewMatrix*vec4(wn,0.)).xyz); } }`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gLift;')
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif(uB>.5) gl_FragColor=vec4(sqrt(clamp(diffuseColor.rgb,0.,1.)),1.);');
   };
