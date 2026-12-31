@@ -117,7 +117,7 @@ function paint(id) { // طلاء + خطوط ألواح ومسامير محفور
   return { map: T(cc, 1), nor: T(normalFrom(hc, 1.1)), rough: T(rc) };
 }
 let QHI = true;
-const JCACHE = {};
+const JCACHE = {}, GH = {}, gearH = id => GH[id] || 2.2; // ارتفاع كل طائرة عن المدرج حسب عجلاتها
 
 // النوع: [الطول, نصف القطر, [موضع الزعنفة, طولها, امتدادها]..., لون الجسم, لون الأنف]
 const MSHAPE = {
@@ -183,6 +183,7 @@ function realParts(id) {
     for (let i = 0; i < p.length; i++) p[i] = P[i] / 1500; for (let i = 0; i < u.length; i++) u[i] = U[i] / 65535 * g.us + g.u0[i & 1];
     geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); geo.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, g.o[3], g.i), 1));
     let mat; if (g.r == 'glass') { mat = 'glass'; geo.computeBoundingBox(); const b = geo.boundingBox; if (b.max.z - b.min.z > (gb ? gb.max.z - gb.min.z : .8)) gb = b; } else if (g.r == 'decal') { d.tex[g.t].anisotropy = 16; mat = new THREE.MeshStandardMaterial({ map: d.tex[g.t], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, roughness: .6, metalness: .1 }); } else if (g.t) { const t = d.tex[g.t]; mat = new THREE.MeshStandardMaterial({ map: t, normalScale: new THREE.Vector2(1, 1), color: g.r == 'gear' ? 0xffffff : new THREE.Color().setScalar(R.tone), bumpMap: t, bumpScale: 1.2, roughness: g.r == 'gear' ? .5 : .34, metalness: g.r == 'gear' ? .2 : .42, envMapIntensity: 1.35, side: THREE.DoubleSide }); } else { const c = new THREE.Color().setRGB(...g.c.map(v => Math.min(.62, v)), THREE.SRGBColorSpace); mat = new THREE.MeshStandardMaterial({ color: c, roughness: .6, metalness: .25, side: THREE.DoubleSide }); }
+    if (g.r == 'gear') { let m = 0; for (let i = 1; i < p.length; i += 3) m = Math.min(m, p[i]); GH[id] = clamp(Math.max(-m, GH[id] || 0), 1.3, 3.3); }
     if (g.r == 'body' && g.t) ((d.mats ||= {})[g.t] ||= []).push(mat); meshes.push([geo, mat, g.r]);
   }
   for (const [x, y, z, r, sy, own] of R.eng) if (own) { metal.push(loft([ring(r * 1.1, r * 1.1, x, y, z - 1, 2, 32), ring(r * 1.06, r * 1.06, x, y, z - .7, 2, 32), ring(r * .8, r * .8, x, y, z, 2, 32), ring(r * .76, r * .76, x, y, z - .02, 2, 32), ring(r * .92, r * .92, x, y, z - .9, 2, 32)], (p, u, v) => [v, u])); }

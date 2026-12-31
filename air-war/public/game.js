@@ -37,15 +37,15 @@ class Jet {
     q1.set(this.w.x * dt / 2, this.w.y * dt / 2, this.w.z * dt / 2, 1).normalize(); this.q.multiply(q1).normalize();
     // المدرج
     const gy = groundY(P.x, P.z), h = P.y - gy; this.agl = h; this.gearDown = this.ground || h < 220 && V < 125 && Math.hypot(P.x - WORLD.base.x, P.z - WORLD.base.z) < 5000;
-    if (this.gearDown && onRunway(P.x, P.z) && h < 2.3) {
+    if (this.gearDown && onRunway(P.x, P.z) && h < gearH(this.type) + .1) {
       const e = new THREE.Euler().setFromQuaternion(this.q, 'YXZ');
       if (this.ground || vel.y > -8 && Math.abs(e.z) < .35) {
-        P.y = gy + 2.2; if (vel.y < 0) vel.y = 0; this.ground = true;
+        P.y = gy + gearH(this.type); if (vel.y < 0) vel.y = 0; this.ground = true;
         if (e.x < 0 || V < 60) e.x = Math.max(e.x * .9, 0); e.z *= .85; e.y -= (c.y || c.r) * dt * .4 * clamp(V / 20, 0, 1) * clamp(1.6 - V / 60, .15, 1); this.q.setFromEuler(e);
         const f = t1.copy(F0).applyQuaternion(this.q); f.y = 0; f.normalize(); let s = Math.hypot(vel.x, vel.z); s = Math.max(0, s - (this.thr < .12 || c.brk ? 9 : .2) * dt); vel.x = f.x * s; vel.z = f.z * s; if (vel.y > 2 && V > 65) this.ground = false;
       }
     } else if (h > 3.2) this.ground = false;
-    if (h < (this.ground ? .5 : 2) || !this.ground && P.y < 260 && hitBuilding(P.x, P.y, P.z, 3)) this.crash = true;
+    if (h < (this.ground ? .5 : Math.min(2, gearH(this.type) - .4)) || !this.ground && P.y < 260 && hitBuilding(P.x, P.y, P.z, 3)) this.crash = true;
   }
   look(dt) { // مؤثرات بصرية مشتركة
     const m = this.mesh; m.userData.gear.visible = !!this.gearDown; setEngine(m, this.thr, dt);
@@ -180,7 +180,7 @@ const G = {
   grdReset() { for (const g of this.grd) { g.hp = g.max; g.dead = false; g.cd = 14 + g.i * 1.7 % 22; g.trk = g.st = 0; g.m.material.color.setHex(g.m.userData.col); g.m.rotation.x = 0; } },
   respawn(first) {
     const m = this.me, b = WORLD.base, J = m.J; m.crash = false;
-    if (first && this.opt.runway) { m.spawn(new V3(b.x, b.y + 2.2, b.z + b.half - 60), 0, 0); this.thr = 0; m.thr = 0; }
+    if (first && this.opt.runway) { m.spawn(new V3(b.x, b.y + gearH(m.type), b.z + b.half - 60), 0, 0); this.thr = 0; m.thr = 0; }
     else if (this.mode == 'pvp') { const a = Math.random() * 6.28, r = 6500; m.spawn(new V3(Math.cos(a) * r, 1900 + Math.random() * 900, Math.sin(a) * r), Math.PI / 2 - a, 230); this.thr = .9; }
     else { m.spawn(new V3(b.x + (Math.random() - .5) * 700, 1150, b.z - 500), 0, 215); this.thr = .9; }
     m.ck = this.ckCd = 0; this.rearm(); this.camQ = m.q.clone(); this.camP = null; this.wi ??= 0; this.lk = null; this.lt = 0; this.safe = 3;
