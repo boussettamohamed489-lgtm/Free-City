@@ -52,7 +52,7 @@ const TOWN = {
   }
 };
 const CITY = {
-  all: [], act: [], N: 0, by: new Map(), bits: null, rc: [], dm: new Map(),
+  all: [], act: [], ghost: [], N: 0, by: new Map(), bits: null, rc: [], dm: new Map(),
   // ---- الأونلاين: كل جوال ينشر آخر التغييرات وجزء من سجل المنهار، والكل يجمعها. رسالة ضايعة ما تضر، واللي يدخل متأخر يلحق
   note(b) { const s = b.dead ? 10 : Math.floor((1 - b.hp / b.max) * 10 + 1e-6), id = b.id; if (!s) return; if (s == 10) { this.dm.delete(id); this.bits[id >> 5] |= 1 << (id & 31); } else if (this.dm.get(id) === s) return; else this.dm.set(id, s); const i = this.rc.indexOf(id); if (i >= 0) this.rc.splice(i, 1); this.rc.push(id); if (this.rc.length > 16) this.rc.shift(); },
   dead(id) { return this.bits[id >> 5] >>> (id & 31) & 1; },
@@ -71,6 +71,7 @@ const CITY = {
     if (!late && this.act.length < 14) return this.hit(b, 1e9, { x: b.x + (id & 1 ? 9 : -9), z: b.z + (id & 2 ? 7 : -7) }); // ينهار قدامك
     b.dead = b.cut = 1; b.hp = 0; b.sink = b.h * 1.02; this.act = this.act.filter(x => x !== b); this.note(b); this.ruin(b); this.place(b); this.dirty = 1; // انهار قبل ما تدخل
   },
+  ghosts(on) { for (const [k, o] of this.ghost) { o.top = o.y + o.h; const a = BLD.get(k); if (on) a ? a.push(o) : BLD.set(k, [o]); else { const l = a.filter(b => b !== o); l.length ? BLD.set(k, l) : BLD.delete(k); } } if (!on) this.ghost = []; },
   add(b) { b.top = b.y + b.h; b.max = b.hp = 24 + 1.05 * Math.sqrt(b.w * b.d * 4 * b.h) * (b.fuel ? .4 : 1); b.cut = b.sink = 0; this.all.push(b); this.by.set(b.id, b); if (!b.town) return; const B = WORLD.block; for (let i = Math.floor((b.x - b.w) / B); i <= Math.floor((b.x + b.w) / B); i++) for (let j = Math.floor((b.z - b.d) / B); j <= Math.floor((b.z + b.d) / B); j++) { const k = i + ',' + j; BLD.has(k) ? BLD.get(k).push(b) : BLD.set(k, [b]); } },
   place(b) { const m = b.m, M = this.M ||= new THREE.Matrix4(), g = b.gone; M.compose(this.p ||= new V3(), (this.q ||= new Q4()).setFromEuler((this.e ||= new THREE.Euler()).set(b.tx || 0, m[5], b.tz || 0, 'XZY')), (this.s ||= new V3()).set(g ? 0 : m[3], g ? 0 : m[4], g ? 0 : m[3])); M.setPosition(m[0] + (b.jx || 0), m[1] - b.sink, m[2]); b.im.setMatrixAt(b.i, M); b.im.instanceMatrix.needsUpdate = true; },
   init(scene, R, q) {
@@ -107,11 +108,11 @@ const CITY = {
   },
   reset() { this.act = []; this.rc = []; this.dm.clear(); this.bits.fill(0); FX.sites = []; DET.bl = []; DET.cx = DET.cz = 1e9; for (const b of this.all) if (b.sink || b.dead) { b.dead = b.gone = b.sink = b.cut = b.sv = b.tx = b.tz = b.jx = 0; b.hp = b.max; b.top = b.y + b.h; this.place(b); } else b.hp = b.max; if (this.pile) { this.pile.count = this.dec.count = this.pi = this.di = 0; this.shade(); } },
   // ظلال المباني: خريطة من فوق للمدينة وثانية للبلدة، تُعاد فقط إذا انهار مبنى
-  rt(k) { return (this.RT ||= {})[k] ||= new THREE.WebGLRenderTarget(k == 'c' ? LITE ? 1024 : 2048 : LITE ? 512 : 1024, k == 'c' ? LITE ? 1024 : 2048 : LITE ? 512 : 1024, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); },
+  rt(k) { return (this.RT ||= {})[k] ||= new THREE.WebGLRenderTarget(k != 't' ? LITE ? 1024 : 2048 : LITE ? 512 : 1024, k != 't' ? LITE ? 1024 : 2048 : LITE ? 512 : 1024, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); },
   shade() {
     this.dirty = 0; const T = WORLD.town, R = this.R; if (!this.sm) { const e = new THREE.InstancedBufferGeometry(), b = new THREE.BoxGeometry(2, 1, 2); b.translate(0, .5, 0); e.setAttribute('position', b.attributes.position); e.setIndex(b.index); e.setAttribute('a', this.sa = new THREE.InstancedBufferAttribute(new Float32Array(this.all.length * 4), 4)); e.setAttribute('h', this.sh = new THREE.InstancedBufferAttribute(new Float32Array(this.all.length), 1)); e.instanceCount = this.all.length;
-      this.sm = new THREE.Mesh(e, new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthTest: false, depthWrite: false, uniforms: { c: { value: new V3() } }, vertexShader: `attribute vec4 a; attribute float h; uniform vec3 c; void main(){ vec2 p=a.xy+position.xz*a.zw+position.y*h*vec2(${(-SUN.x * 2).toFixed(3)},${(-SUN.z * 2).toFixed(3)}); gl_Position=vec4((p-c.xy)/c.z,0.,1.); }`, fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }' })); this.sm.frustumCulled = false; this.ss = new THREE.Scene(); this.ss.add(this.sm); this.sc = new THREE.Camera(); }
+      this.sm = new THREE.Mesh(e, new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthTest: false, depthWrite: false, uniforms: { c: { value: new V3() } }, vertexShader: `attribute vec4 a; attribute float h; uniform vec3 c; void main(){ vec2 p=a.xy+position.xz*a.zw+position.y*h*vec2(${(-SUN.x / SUN.y).toFixed(3)},${(-SUN.z / SUN.y).toFixed(3)}); gl_Position=vec4((p-c.xy)/c.z,0.,1.); }`, fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }' })); this.sm.frustumCulled = false; this.ss = new THREE.Scene(); this.ss.add(this.sm); this.sc = new THREE.Camera(); }
     this.all.forEach((b, i) => { this.sa.setXYZW(i, b.x, b.z, b.w, b.d); this.sh.setX(i, b.gone ? 1 : b.h - b.sink); }); this.sa.needsUpdate = this.sh.needsUpdate = true;
-    const o = R.getRenderTarget(), cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(), au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setClearColor(0, 1); for (const [k, x, z, r] of [['c', 0, 0, 3700], ['t', T.x, T.z, 760]]) { this.sm.material.uniforms.c.value.set(x, z, r); R.setRenderTarget(this.rt(k)); R.clear(); R.render(this.ss, this.sc); } R.setRenderTarget(o); R.setClearColor(cc, ca); R.shadowMap.autoUpdate = au;
+    const o = R.getRenderTarget(), cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(), au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setClearColor(0, 1); for (const [k, x, z, r] of [['c', 0, 0, 3700], ['t', T.x, T.z, 760], ['o', 0, 0, 13200]]) { this.sm.material.uniforms.c.value.set(x, z, r); R.setRenderTarget(this.rt(k)); R.clear(); R.render(this.ss, this.sc); } R.setRenderTarget(o); R.setClearColor(cc, ca); R.shadowMap.autoUpdate = au;
   }
 };

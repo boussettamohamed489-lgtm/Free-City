@@ -25,8 +25,9 @@ const DET = {
   },
   put(i, j, X, Z) {
     const s = this.S, h = hash2(X + 7000, Z + 9000), h2 = hash2(X + 1000, Z + 3000), h3 = hash2(X + 5000, Z + 2000), x = (X + h * .95) * s, z = (Z + h2 * .95) * s, y = groundY(x, z), k = j * this.N + i, r = Math.hypot(x, z), o = this.o;
-    const patch = .5 + .5 * Math.sin(x * .0041 + Math.sin(z * .0033) * 2) * Math.cos(z * .0047), ok = y > 11 && r > 3350 && r < 16500 && !(Math.abs(x) < 420 && Math.abs(z - WORLD.base.z) < 1700) && Math.abs(groundY(x + 14, z) - groundY(x - 14, z)) < 17;
-    let t = -1; if (ok) { if (h3 < .16 + patch * .5) t = h3 * 7 % 1 < .3 ? 0 : 1; else if (h3 > .86) t = 4; } if (y > 620 && t >= 0) t = h3 > .5 ? 4 : -1;
+    const patch = .5 + .5 * Math.sin(x * .0041 + Math.sin(z * .0033) * 2) * Math.cos(z * .0047), C = cityAt(Math.floor(x / 140) * 140 + 70, Math.floor(z / 140) * 140 + 70), ok = !C && y > 11 && r < 16500 && !wayAt(x, z) && !(Math.abs(x) < 420 && Math.abs(z - WORLD.base.z) < 1700) && Math.abs(groundY(x + 14, z) - groundY(x - 14, z)) < 17;
+    let t = -1; if (ok) { if (h3 < .16 + patch * .5) t = h3 * 7 % 1 < .3 ? 1 : h2 < .55 ? 2 : 3; else if (h3 > .86) t = 4; } if (y > 620 && t >= 0) t = h3 > .5 ? 4 : -1;
+    if (C && y > 12) { const i = Math.floor(x / 140), J = Math.floor(z / 140), a = Math.abs(x - i * 140 - 70), b = Math.abs(z - J * 140 - 70), e = Math.max(a, b), l = Math.hypot(a, b); if (parkCell(i, J) ? e < 54 && l > 15 && Math.abs(l - 30) > 4 && Math.abs(a - b) > 5 && h3 < .72 : e < 58 && h3 < .62 && !hitBuilding(x, y + 1, z, 5)) t = h2 * 9 % 1 < .8 ? 2 : 3; }
     { const T = WORLD.town, D = Math.hypot(x - T.x, z - T.z); if (D < 2150) { t = -1; const grove = Math.sin(x * .0093 + 2) * Math.cos(z * .0081) > .12; if (h3 < (D < 640 ? .3 : grove ? .62 : .09) && !TOWN.road(x, z) && !TOWN.plaza(x, z) && !hitBuilding(x, y + 1, z, 4)) t = h2 * 9 % 1 < .66 ? 2 : 3; if (t < 0 && h3 > .8 && D > 640) t = 1; } }
     for (const b of this.bl) if ((x - b.x) ** 2 + (z - b.z) ** 2 < b.r * b.r) { t = t == 2 && h2 > .5 ? 0 : -1; break; }
     for (let n = 0; n < 5; n++) { const m = this.kinds[n]; if (n == t) { const S = n == 4 ? .5 + h * h * 2.6 : .6 + h * .9; o.position.set(x, y - (n == 4 ? .1 : .15), z); o.rotation.y = h2 * 6.28; o.scale.set(S, S * (.8 + h2 * .5), S); } else o.scale.setScalar(0); o.updateMatrix(); m.setMatrixAt(k, o.matrix); }
@@ -36,7 +37,7 @@ const DET = {
     for (let Z = Math.max(this.cz, Math.floor((p.z - r) / s) - 1); Z <= Math.min(this.cz + N - 1, Math.floor((p.z + r) / s)); Z++) for (let X = Math.max(this.cx, Math.floor((p.x - r) / s) - 1); X <= Math.min(this.cx + N - 1, Math.floor((p.x + r) / s)); X++) { this.put(md(X), md(Z), X, Z); ch = 1; } if (ch) for (const m of this.kinds) m.instanceMatrix.needsUpdate = true;
   },
   scatter() {
-    const p = CAM.position, high = p.y - groundY(p.x, p.z) > 750 || Math.hypot(p.x, p.z) < 2300; for (const m of this.kinds) m.visible = !high; if (high) return;
+    const p = CAM.position, high = p.y - groundY(p.x, p.z) > 750; for (const m of this.kinds) m.visible = !high; if (high) return;
     const N = this.N, s = this.S, x0 = Math.floor(p.x / s) - N / 2, z0 = Math.floor(p.z / s) - N / 2, ox = this.cx, oz = this.cz; if (x0 == ox && z0 == oz) return; const md = a => (a % N + N) % N, all = Math.abs(x0 - ox) >= N || Math.abs(z0 - oz) >= N;
     for (let Z = z0; Z < z0 + N; Z++) for (let X = x0; X < x0 + N; X++) if (all || X < ox || X >= ox + N || Z < oz || Z >= oz + N) this.put(md(X), md(Z), X, Z);
     this.cx = x0; this.cz = z0; for (const m of this.kinds) m.instanceMatrix.needsUpdate = true;

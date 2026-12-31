@@ -25,9 +25,22 @@ public class Main extends Activity {
     @JavascriptInterface public void liveApply() { runOnUiThread(new Runnable() { public void run() { live.apply(); web.clearCache(true); web.loadUrl("http://" + HOST + "/"); } }); }
     @JavascriptInterface public void openUrl(final String u) { if (u.startsWith("https://github.com/")) runOnUiThread(new Runnable() { public void run() { try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); } catch (Exception e) { } } }); }
     @JavascriptInterface public boolean admin() { return getPackageName().endsWith(".admin"); }
+    /** توقيع هدية الذهب. المفتاح موجود في تطبيق الآدمن فقط، ويُنسخ وقت البناء من خارج المستودع */
+    @JavascriptInterface public String sign(String t) {
+      if (!admin() || !t.startsWith("gold|")) return "";
+      try {
+        InputStream in = getAssets().open("own.p8"); ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[512]; for (int n; (n = in.read(b)) > 0;) o.write(b, 0, n); in.close();
+        java.security.Signature g = java.security.Signature.getInstance("SHA256withECDSA"); g.initSign(java.security.KeyFactory.getInstance("EC").generatePrivate(new java.security.spec.PKCS8EncodedKeySpec(o.toByteArray()))); g.update(t.getBytes("UTF-8"));
+        return android.util.Base64.encodeToString(raw(g.sign()), android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING);
+      } catch (Exception e) { return ""; }
+    }
     @JavascriptInterface public void exit() { runOnUiThread(new Runnable() { public void run() { finish(); } }); }
   }
 
+  /** من صيغة DER إلى 64 بايت (r ثم s) اللي يفهمها المتصفح */
+  static byte[] raw(byte[] d) {
+    byte[] r = new byte[64]; int p = 2; for (int k = 0; k < 2; k++) { int n = d[p + 1], q = p + 2, z = Math.max(0, n - 32); System.arraycopy(d, q + z, r, k * 32 + 32 - (n - z), n - z); p = q + n; } return r;
+  }
   void js(final String s) { runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript(s, null); } }); }
   static String ip() {
     String best = "";

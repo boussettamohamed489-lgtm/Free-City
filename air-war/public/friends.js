@@ -13,8 +13,17 @@ const FR = {
   get id() { return this.S.id; }, get live() { return !!this.peer?.open; }, is(i) { return this.S.fr.some(q => q.i == i); }, drop(l, i) { this.S[l] = this.S[l].filter(q => (q.i || q) != i); },
   hi(t) { return { t: t || 'hi', n: this.name(), r: this.room }; }, tell(c, m) { try { if (c?.open) c.send(m); } catch { } }, up(i) { return !!this.con.get(i)?.open && this.st.has(i); },
   join(i, n) { for (const l of ['out', 'in', 'no']) this.drop(l, i); if (!this.is(i) && this.S.fr.length < this.MAX) this.S.fr.push({ i, n: this.clean(n) }); },
+  // ذهب من صاحب اللعبة، بتوقيعه. الباقي ما يقدرون يزورونه
+  oncoin() { }, ack: new Map(),
+  async coin(i, c, m) { if (m.t == 'gok') { this.ack.get(m.k)?.(m.r); return; } const n = await WAL.take(this.id, m); this.tell(c, { t: 'gok', k: m.k, r: n ? 1 : 0 }); if (n > 0) this.oncoin(n); },
+  async give(i, n) { // ترجع سطر يقرأه صاحب اللعبة
+    if (!/^\d{9}$/.test(i)) return 'الرقم لازم يكون 9 خانات'; if (!(n > 0)) return 'اكتب كم ذهب'; if (i == this.id) { WAL.add(n); return 'انضاف الذهب لك'; } if (!window.AshApp?.sign) return 'الإرسال يحتاج تطبيق الآدمن الجديد'; if (!this.live) return 'غير متصل بالإنترنت. جرّب بعد شوي';
+    let c = this.con.get(i); if (!c?.open) { this.wire(this.peer.connect(this.PRE + 'u-' + i, { reliable: true, serialization: 'json' })); for (let k = 0; k < 40 && !(c = this.con.get(i))?.open; k++) await new Promise(r => setTimeout(r, 250)); if (!c?.open) return 'اللاعب مو فاتح اللعبة الحين. خله يفتحها وأرسل مرة ثانية'; }
+    const k = Date.now().toString(36) + Math.random().toString(36).slice(2, 10), s = await window.AshApp.sign(WAL.text(i, n, k)), r = await new Promise(ok => { this.ack.set(k, ok); setTimeout(() => ok(-1), 9000); for (const w of [0, 2500, 5000]) setTimeout(() => this.ack.has(k) && this.tell(c, { t: 'gold', a: n, k, s }), w); }); this.ack.delete(k); return r > 0 ? 'وصل ' + WAL.fmt(n) + ' ذهب للاعب' : r < 0 ? 'ما وصل رد من اللاعب. لازم تكون لعبته محدّثة' : 'رفضته لعبة اللاعب';
+  },
   got(i, c, m) {
     this.seen.set(i, Date.now()); if (!m || typeof m != 'object' || JSON.stringify(m).length > 400) return; const n = this.clean(m.n), f = this.S.fr.find(q => q.i == i), r = this.room9(m.r), S = this.S;
+    if (m.t == 'gold' || m.t == 'gok') return this.coin(i, c, m);
     if (m.t == 'add') { if (f) return this.tell(c, this.hi('ok')); if (S.out.some(q => q.i == i)) { this.join(i, n); this.st.set(i, r); this.tell(c, this.hi('ok')); return this.done(); } if (S.no.includes(i) || S.in.length >= 20) return c.close(); if (!S.in.some(q => q.i == i)) { S.in.push({ i, n }); this.done(); } return; }
     if (m.t == 'ok' && S.out.some(q => q.i == i)) { this.join(i, n); this.st.set(i, r); this.tell(c, this.hi()); return this.done(); }
     if (!f) { if (!S.in.some(q => q.i == i) && !S.out.some(q => q.i == i)) c.close(); return; }
