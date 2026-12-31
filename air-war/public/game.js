@@ -108,7 +108,7 @@ const WPN = {
   sling: { sk: 'r', adv: 1, ar: 'مقلاع داوود', tag: 'S', r: 10500, det: 16000, vl: 1, hard: .5, burn: 7, acc: 255, g: 36, dmg: 85, life: 30, sm: 1.6, h: 12 },
   dome: { sk: 'r', adv: 1, ar: 'القبة الحديدية', tag: 'D', r: 4300, det: 9000, hard: .9, burn: 3.6, acc: 300, g: 34, dmg: 46, life: 14, sm: .9, h: 7 }
 };
-const ADV = ['patriot', 'barak', 'sling', 'dome'], ELITE = ['j20', 'f35', 'f22', 'f22x', 'f15x', 'rafale'], DANGER = ['sling', 'patriot', 'barak', 'dome', 'lsam', 'sam'], CLOAK = { on: 12, cd: 40, r: 15000 };
+const ADV = ['patriot', 'barak', 'sling', 'dome'], ELITE = ['x77', 'j20', 'f35', 'f22', 'f22x', 'f15x', 'rafale'], DANGER = ['sling', 'patriot', 'barak', 'dome', 'lsam', 'sam'], CLOAK = { on: 12, cd: 40, r: 15000 }, EMP = { r: 9000, v: 2600, off: 30, cd: 45 };
 let mid = 1;
 class Missile {
   constructor(kind, p, v, tgt, own, team) {
@@ -146,14 +146,14 @@ class Missile {
     p.addScaledVector(v, dt); this.m.position.copy(p); this.m.quaternion.setFromUnitVectors(F0, t1.copy(v).normalize());
     // أقرب نقطة خلال الخطوة لمنع القفز فوق الهدف
     if (this.t) { const s = t1.copy(p).sub(pr), u = clamp(t2.copy(this.t.pos).sub(pr).dot(s) / s.lengthSq(), 0, 1), d = t2.copy(pr).addScaledVector(s, u).distanceTo(this.t.pos); if (d < (this.t.gnd ? 14 : 13)) { p.copy(t2); return this.hit(this.t); } if (d > this.d + 30 && this.l > 3 && d < 500) this.t = null; else this.d = Math.min(d, this.d); }
-    const gy = groundY(p.x, p.z); if (p.y < gy + 1 || p.y < 260 && hitBuilding(p.x, p.y, p.z, 1)) { p.y = Math.max(p.y, gy + 1); return this.hit(null); }
+    if (this.own == 'me' && G.inCmd(p, 2)) return this.hit(G.cmd); const gy = groundY(p.x, p.z); if (p.y < gy + 1 || p.y < 260 && hitBuilding(p.x, p.y, p.z, 1)) { p.y = Math.max(p.y, gy + 1); return this.hit(null); }
     if (this.l > (W.life || 60)) { if (this.k != 'bomb') FX.boom(p, 4); return true; } return false;
   }
   hit(t) { const W = this.W; if (this.icpt) { if (t) { FX.boom(this.p, 16); this.icpt.gone = true; G.log(WPN[this.k].ar + ' اعترضت ' + (this.icpt.k ? 'سلاحك' : 'قذيفة'), 0); } return true; } FX.boom(this.p, this.k == 'bomb' ? 48 : t && !t.gnd ? 12 : 18, !t || t.gnd); if (t && !t.pt) G.damage(t, W.dmg, this.k, this.own); if (W.rad) G.splash(this.p, W.rad, W.dmg, this.k, this.own, t); return true; }
   remove() { G.scene.remove(this.m); }
 }
 
-const GKIND = { tank: [70, 'دبابة', 100], sam: [80, 'دفاع جوي متوسط', 250], lsam: [110, 'دفاع جوي بعيد', 400], manpad: [22, 'فريق صواريخ كتف', 120], aaa: [70, 'مدفع مضاد', 150], art: [70, 'مدفعية', 150], radar: [80, 'رادار', 200], hq: [380, 'مركز قيادة', 600], patriot: [130, 'باتريوت', 900], barak: [120, 'باراك MX', 900], sling: [130, 'مقلاع داوود', 1000], dome: [100, 'القبة الحديدية', 800] };
+const GKIND = { tank: [70, 'دبابة', 100], sam: [80, 'دفاع جوي متوسط', 250], lsam: [110, 'دفاع جوي بعيد', 400], manpad: [22, 'فريق صواريخ كتف', 120], aaa: [70, 'مدفع مضاد', 150], art: [70, 'مدفعية', 150], radar: [80, 'رادار', 200], hq: [380, 'مركز قيادة', 600], patriot: [130, 'باتريوت', 900], barak: [120, 'باراك MX', 900], sling: [130, 'مقلاع داوود', 1000], dome: [100, 'القبة الحديدية', 800], cmd: [380, 'مركز الأنظمة', 2500] };
 const G = {
   zero: new V3(), jets: new Map(), msl: [], grd: [], shells: [], ev: [], evn: 0, seen: new Map(), state: 'menu', keys: {}, stick: { x: 0, y: 0 }, msgs: [], feed: [], flares: [], t: 0,
   init(scene) {
@@ -168,16 +168,48 @@ const G = {
     for (const h of this.grd.filter(g => g.kind == 'hq')) { let x, z; for (let i = 0; i < 40; i++) { const a = R() * 6.28, d = 220 + i * 12; x = h.pos.x + Math.cos(a) * d; z = h.pos.z + Math.sin(a) * d; if (groundY(x, z) > 9 && !hitBuilding(x, groundY(x, z) + 3, z, 22) && Math.abs(groundY(x + 25, z) - groundY(x - 25, z)) < 8) break; } put('dome', x, z); }
     for (const k of ['patriot', 'barak', 'sling', 'patriot', 'barak', 'sling']) put(k, ...far(2300, 6300));
     for (const g of this.grd) if (g.kind == 'patriot') g.m.rotation.y = g.face + Math.PI;
+    { // مركز الأنظمة: آخر واحد في القائمة حتى ما تتغير أرقام الأهداف القديمة
+      let b = [0, 4200], s = -1e9; for (let i = 0; i < 60; i++) { const [x, z] = spot(3500, 4900); let h = 0; for (let a = 0; a < 8; a++) h = Math.max(h, Math.abs(groundY(x + Math.cos(a * .785) * 30, z + Math.sin(a * .785) * 30) - groundY(x, z))); const n = this.grd.reduce((m, g) => Math.min(m, Math.hypot(g.pos.x - x, g.pos.z - z)), 700), v = n * .1 - h * 14 + Math.min(z, 1500) * .05 - (hitBuilding(x, groundY(x, z) + 2, z, 36) ? 400 : 0); if (v > s) { s = v; b = [x, z]; } }
+      put('cmd', ...b); const c = this.cmd = this.grd.at(-1); c.pos.y += 11; c.y0 = c.m.position.y; c.wk = wreckMesh(); c.wk.position.set(b[0], c.y0 - .6, b[1]); scene.add(c.wk); c.ry = c.m.rotation.y = Math.atan2(WORLD.base.x - b[0], WORLD.base.z - b[1]) + Math.PI;
+    }
+  },
+  // هل النقطة داخل مركز الأنظمة؟ (المبنى، والدور الثاني، والبرج مع الرادار)
+  inCmd(p, pad) { const c = this.cmd; if (!c || c.dead) return false; const x = p.x - c.pos.x, z = p.z - c.pos.z, y = p.y - c.y0; if (y > 44 + pad || x * x + z * z > 900 + pad * 90) return false; const a = Math.cos(c.ry), b = Math.sin(c.ry), u = Math.abs(x * a - z * b), v = Math.abs(x * b + z * a); return y < 14 + pad && u < 21 + pad && v < 14.5 + pad || y < 20 + pad && u < 14 + pad && v < 10 + pad || u * u + v * v < (y > 29 ? 105 : 22) + pad * 14; },
+  // اقتحام المركز بالطائرة: نصر كامل حتى لو بقيت منظومات
+  ram() {
+    const m = this.me, c = this.cmd; this.grdDie(c); this.score += GKIND.cmd[2] + 5000; this.stats.gnd++; this.wonT = 6; this.wins = (this.wins | 0) + 1; this.rm = [this.epoch, 1]; m.hp = 0; this.die('ram'); this.deaths--; this.respT = 6; this.log('اقتحمت مركز الأنظمة  +7500', 1); SND.beep(660, .3); setTimeout(() => SND.beep(990, .5), 280);
+  },
+  cmdDie(c, quiet) { // انهيار المبنى وانطفاء كل الدفاعات
+    c.fall = quiet ? 9 : 0; for (const x of this.msl) if (x.t && WPN[x.own]) { x.t = null; x.decoy = null; } for (const g of this.grd) g.trk = g.st = 0; if (quiet) return;
+    const p = c.pos.clone().setY(c.y0 + 8), R = Math.random; FX.boom(p, 62, true); for (let i = 0; i < 9; i++) FX.later(.25 + i * .33 + R() * .2, () => { const q = new V3(p.x + (R() - .5) * 44, c.y0 + 3 + R() * 18, p.z + (R() - .5) * 34); FX.boom(q, 14 + R() * 20, true); }); for (let i = 0; i < 40; i++) FX.piece(p, new V3((R() - .5) * 90, 20 + R() * 60, (R() - .5) * 90), .8 + R() * 2.4, .3, R() < .5); FX.site(p.clone().setY(c.y0 + 2), 14, 160);
+    this.say('مركز الأنظمة انهار: كل الدفاعات عميت', 5);
+  },
+  // موجة كهرومغناطيسية: تطفي المنظومات ضمن 9 كم وتفصل توجيه الصواريخ
+  emp() {
+    const m = this.me; if (!m || m.dead || !m.J.emp) return; if (this.ckCd > 0) return this.say('الموجة تجهز بعد ' + Math.ceil(this.ckCd) + ' ثانية', 1.2);
+    this.ckCd = EMP.cd; this.emN = [((this.emN?.[0]) | 0) + 1, Math.round(m.pos.x), Math.round(m.pos.y), Math.round(m.pos.z), this.epoch]; this.pulse(m.pos, m); this.say('موجة كهرومغناطيسية', 2);
+  },
+  pulse(p, j) { FX.emp(p, EMP.r, EMP.v); SND.play('blast', 1.2, 1.5); SND.beep(1700, .5); if (p.distanceTo(CAM.position) < 3000) FX.shake = Math.max(FX.shake, .6); (this.em ||= []).push({ p: p.clone(), j, r: 0, n: 0, s: new Set() }); },
+  emps(dt) {
+    this.jam = Math.max(0, (this.jam || 0) - dt); for (const g of this.grd) if (g.emp > 0) { g.emp -= dt; g.see = false; g.trk = g.st = 0; if (!g.dead && Math.random() < dt * 9 && g.pos.distanceTo(CAM.position) < 4000) FX.zap(g.pos, g.kind == 'cmd' ? 16 : 5); }
+    this.em = (this.em || []).filter(e => {
+      e.r += EMP.v * dt; const mine = e.j === this.me, foe = j => j !== e.j && (this.mode == 'pvp' || j.team != e.j.team), hit = (o, q) => !e.s.has(o) && q.distanceTo(e.p) < e.r && e.s.add(o);
+      for (const g of this.grd) if (!g.dead && hit(g, g.pos)) { g.emp = EMP.off; g.trk = g.st = 0; FX.zap(g.pos, 12, 1); if (g.adv || g.kind == 'sam' || g.kind == 'radar') e.n++; }
+      for (const x of this.msl) if (!x.gone && x.t && !x.t.gnd && (x.own != (mine ? 'me' : e.j.id)) && (this.mode == 'pvp' || x.team != e.j.team) && hit(x, x.p)) { x.t = x.decoy = null; x.l = Math.max(x.l, (x.W.life || 9) - 1.2); FX.zap(x.p, 4, 1); }
+      for (const b of this.bots()) if (!b.dead && foe(b) && hit(b, b.pos)) { b.ai.tg = null; b.ai.t = 9; b.ai.cd = Math.max(b.ai.cd, 14); FX.zap(b.pos, 9, 1); }
+      if (!mine && foe(this.me) && !this.me.dead && hit(this.me, this.me.pos)) { this.jam = 7; this.lk = null; this.lt = 0; this.say('موجة كهرومغناطيسية عطّلت راداركم', 3); FX.zap(this.me.pos, 9, 1); }
+      if (e.r < EMP.r) return true; if (mine) this.log('الموجة عطّلت ' + e.n + ' منظومة لمدة ' + EMP.off + ' ثانية', 1); return false; });
   },
   isHost() { if (this.mode == 'solo') return true; if (this.t < 2.5 || !NET.id) return false; for (const [id, p] of NET.P) if (p.s?.in && Date.now() - p.at < 5000 && id < NET.id) return false; return true; },
   start(mode, type, opt) {
+    if (type == 'f16' && !ADMIN) type = 'f16b';
     this.stop(); CITY.reset(); Object.assign(this, { mode, type, t: 0, score: 0, kills: 0, deaths: 0, wave: 0, waveT: 3, ev: [], state: 'play', respT: 0, opt, killer: null, arty: 3, sent: 0, out: 0, stats: { air: 0, gnd: 0 }, cam: 0, msgs: [], feed: [], epoch: mode == 'solo' ? 0 : this.ep() });
-    this.seen.clear(); this.lostSaid = 0; this.lw = 0; this.grdReset(); const me = this.me = new Jet('me', type, 0); me.me = true; me.name = opt.nick; this.jets.set('me', me); this.respawn(true);
-    this.say(mode == 'solo' ? 'المدينة سقطت. دمّر كل ما يتحرك فيها.' : mode == 'pvp' ? 'قتال اللاعبين: كل من في السماء عدو' : 'تعاون: أنتم فريق واحد ضد الموجات', 5);
+    this.seen.clear(); this.em = []; this.jam = this.wonT = this.rmT = 0; this.rmG = false; this.rm = this.emN = null; this.lostSaid = 0; this.lw = 0; this.grdReset(); const me = this.me = new Jet('me', type, 0); me.me = true; me.name = opt.nick; this.jets.set('me', me); this.respawn(true);
+    this.say(mode == 'solo' ? 'هدفك مركز الأنظمة (العلامة الصفراء): دمّره وتعمى كل الدفاعات' : mode == 'pvp' ? 'قتال اللاعبين: كل من في السماء عدو' : 'تعاون: أنتم فريق واحد ضد الموجات', 5);
   },
   stop() { for (const j of this.jets.values()) j.remove(); this.jets.clear(); this.msl.forEach(m => m.remove()); this.msl = []; this.shells = []; this.flares = []; this.me = null; this.lk = null; FX.tr = []; FX.clear(); },
   ep: () => Math.floor(Date.now() / 900000),
-  grdReset() { for (const g of this.grd) { g.hp = g.max; g.dead = false; g.cd = 14 + g.i * 1.7 % 22; g.trk = g.st = 0; g.m.material.color.setHex(g.m.userData.col); g.m.rotation.x = 0; } },
+  grdReset() { for (const g of this.grd) { g.hp = g.max; g.dead = false; g.cd = 14 + g.i * 1.7 % 22; g.trk = g.st = 0; g.m.material.color.setHex(g.m.userData.col); g.m.rotation.x = 0; g.emp = 0; if (g.kind == 'cmd') { g.m.position.y = g.y0; g.m.rotation.z = 0; g.m.scale.y = 1.5; g.m.userData.spin.rotation.set(0, 0, 0); g.m.userData.spin.position.y = 0; g.m.visible = true; g.wk.visible = false; if (g.shd) g.shd.visible = true; } } this.rm = null; },
   respawn(first) {
     const m = this.me, b = WORLD.base, J = m.J; m.crash = false;
     if (first && this.opt.runway) { m.spawn(new V3(b.x, b.y + gearH(m.type), b.z + b.half - 60), 0, 0); this.thr = 0; m.thr = 0; }
@@ -193,16 +225,16 @@ const G = {
   damage(t, d, k, own) {
     if (t.dead || this.state != 'play') return; const mine = own == 'me';
     if (mine && t !== this.me) { this.hitT = .25; }
-    if (t.gnd) { if (!mine) return; if (t.adv && !this.elite()) { if (!(this.advT > this.t)) { this.advT = this.t + 6; this.say(t.name + ' محصّنة: يقدر عليها J-20 وF-35 وF-22 ورافال F5 فقط', 4); } return; } t.hp -= d; if (t.hp <= 0) { this.grdDie(t); this.score += GKIND[t.kind][2]; this.stats.gnd++; this.log('دمّرت ' + t.name + '  +' + GKIND[t.kind][2], 1); } return; }
+    if (t.gnd) { if (!mine) return; if (t.adv && !this.elite()) { if (!(this.advT > this.t)) { this.advT = this.t + 6; this.say(t.name + ' محصّنة: يقدر عليها X-77 وJ-20 وF-35 وF-22 ورافال F5 فقط', 4); } return; } t.hp -= d; if (t.hp <= 0) { this.grdDie(t); this.score += GKIND[t.kind][2]; this.stats.gnd++; this.log('دمّرت ' + t.name + '  +' + GKIND[t.kind][2], 1); } return; }
     if (t === this.me) { if (this.safe > 0 || this.respT > 0) return; t.hp -= d; FX.shake = Math.max(FX.shake, .5); SND.hit(); this.hurt = .5; if (t.hp <= 0) this.die(own); return; }
     if (t.bot && this.host) { t.by = own; t.hp -= d; if (t.hp <= 0) this.botDie(t); return; }
     if (mine) { this.ev.push([++this.evn, t.bot ? t.id : t.peer, Math.round(d), 'h']); if (this.ev.length > 14) this.ev.shift(); }
   },
   elite() { return ELITE.includes(this.type); },
-  grdDie(t, quiet) { t.dead = true; t.trk = t.st = 0; t.m.material.color.setHex(0x0b0a09); t.m.rotation.x = .12; if (!quiet) FX.boom(t.pos, t.kind == 'hq' ? 55 : 22, true); },
+  grdDie(t, quiet) { t.dead = true; t.emp = 0; if (t.kind == 'cmd') { t.m.material.color.setHex(0x4a4642); return this.cmdDie(t, quiet); } t.trk = t.st = 0; t.m.material.color.setHex(0x0b0a09); t.m.rotation.x = .12; if (!quiet) FX.boom(t.pos, t.kind == 'hq' ? 55 : 22, true); },
   die(by) {
-    const m = this.me; m.dead = true; m.mesh.visible = false; this.fall(m, by == 'crash'); this.deaths++; this.respT = 4.5; this.killer = by; m.crash = false; this.lk = null;
-    const k = this.jets.get(by); this.say(k ? 'أسقطك ' + k.name : by == 'manpad' ? 'أصابك صاروخ كتف حراري' : WPN[by]?.adv ? 'أسقطتك منظومة ' + WPN[by].ar : by == 'sam' || by == 'lsam' ? 'أصابك صاروخ دفاع جوي' : by == 'aaa' ? 'أسقطتك المضادات الأرضية' : 'تحطمت الطائرة', 4);
+    const m = this.me; m.dead = true; m.mesh.visible = false; this.fall(m, by == 'crash' || by == 'ram'); this.deaths++; this.respT = 4.5; this.killer = by; m.crash = false; this.lk = null;
+    const k = this.jets.get(by); this.say(by == 'ram' ? 'انتصار! اقتحمت مركز الأنظمة وسقطت كل الدفاعات' : k ? 'أسقطك ' + k.name : by == 'manpad' ? 'أصابك صاروخ كتف حراري' : WPN[by]?.adv ? 'أسقطتك منظومة ' + WPN[by].ar : by == 'sam' || by == 'lsam' ? 'أصابك صاروخ دفاع جوي' : by == 'aaa' ? 'أسقطتك المضادات الأرضية' : 'تحطمت الطائرة', by == 'ram' ? 6 : 4);
     if (k?.peer) { this.ev.push([++this.evn, k.peer, 0, 'k']); if (this.ev.length > 14) this.ev.shift(); }
   },
   credit(n) { this.kills++; this.stats.air++; this.score += 300; this.log('أسقطت ' + n + '  +300', 1); this.say('إصابة مؤكدة', 2); SND.beep(880, .12); },
@@ -210,9 +242,9 @@ const G = {
   fall(j, hit) { if (hit || j.pos.y - groundY(j.pos.x, j.pos.z) < 14) FX.crash(j.pos, j.vel, j.J); else { FX.boom(j.pos, 15); FX.down(j); } },
   botDie(j) { j.dead = true; j.deadT = 3; j.mesh.visible = false; this.fall(j, j.crash); if (j.team == 0 && this.mode != 'pvp') this.log('سقط رفيقك ' + j.J.name, 0); else if (j.by == 'me') this.credit(j.J.name); else { const p = this.jets.get(j.by); if (p?.peer) { this.ev.push([++this.evn, p.peer, 0, 'k']); if (this.ev.length > 14) this.ev.shift(); } } },
   bullet(b, pr) { // تصادم الطلقة؛ true = تنتهي
-    const p = b.p; if (p.y < groundY(p.x, p.z) + .5 || p.y < 260 && hitBuilding(p.x, p.y, p.z, 0)) { FX.spark(p); if (p.y < 260) { const b0 = hitBuilding(p.x, p.y, p.z, 1); if (b0) CITY.hit(b0, b.dmg * .4, p); } if (b.own == 'me') for (const g of this.grd) if (!g.dead && g.pos.distanceTo(p) < (g.kind == 'hq' ? 22 : 9)) { this.damage(g, b.dmg, 'gun', 'me'); break; } return true; }
+    const p = b.p; if (p.y < groundY(p.x, p.z) + .5 || p.y < 260 && hitBuilding(p.x, p.y, p.z, 0)) { FX.spark(p); if (p.y < 260) { const b0 = hitBuilding(p.x, p.y, p.z, 1); if (b0) CITY.hit(b0, b.dmg * .4, p); } if (b.own == 'me') for (const g of this.grd) if (!g.dead && (g.kind == 'cmd' ? this.inCmd(p, 1) : g.pos.distanceTo(p) < (g.kind == 'hq' ? 22 : 9))) { this.damage(g, b.dmg, 'gun', 'me'); break; } return true; }
     const s = t1.copy(p).sub(pr), L2 = s.lengthSq(), test = (o, r) => { const u = clamp(t2.copy(o).sub(pr).dot(s) / L2, 0, 1); return t2.copy(pr).addScaledVector(s, u).distanceTo(o) < r; };
-    if (b.own == 'me') { for (const j of this.jets.values()) if (!j.dead && this.hostile(this.me, j) && test(j.pos, 8.5)) { FX.spark(j.pos); this.damage(j, b.dmg, 'gun', 'me'); return true; } for (const g of this.grd) if (!g.dead && test(g.pos, g.kind == 'hq' ? 20 : 6)) { FX.spark(p); this.damage(g, b.dmg, 'gun', 'me'); return true; } }
+    if (b.own == 'me') { for (const j of this.jets.values()) if (!j.dead && this.hostile(this.me, j) && test(j.pos, 8.5)) { FX.spark(j.pos); this.damage(j, b.dmg, 'gun', 'me'); return true; } for (const g of this.grd) if (!g.dead && (g.kind == 'cmd' ? this.inCmd(p, 1) : test(g.pos, g.kind == 'hq' ? 20 : 6))) { FX.spark(p); this.damage(g, b.dmg, 'gun', 'me'); return true; } }
     else { const j = this.me, shooter = this.jets.get(b.own); if (j && !j.dead && (b.own == 'aaa' || shooter?.bot && this.hostile(shooter, j)) && test(j.pos, b.big ? 26 : 6)) { this.damage(j, b.dmg, 'gun', b.own); return true; }
       if (this.host && shooter?.bot) for (const o of this.jets.values()) if (o.bot && !o.dead && this.hostile(shooter, o) && test(o.pos, 7)) { this.damage(o, b.dmg, 'gun', b.own); return true; } }
     return false;
@@ -226,8 +258,8 @@ const G = {
   cycle() { let i = this.weapons.indexOf(this.wpn); for (let k = 0; k < 7; k++) { i = (i + 1) % 7; const w = this.weapons[i]; if (w == 'art' ? this.arty > 0 : this.ammo[w] > 0) break; } this.pick(this.weapons[i]); },
   pick(w) { if (w != 'art' && !(this.ammo[w] > 0)) return this.say('لا يوجد: ' + WPN[w].ar, 1.2); this.wpn = w; this.lk = null; this.lt = 0; SND.beep(520, .05); },
   targets() {
-    const m = this.me, W = WPN[this.wpn], out = [], add = t => { const d = t.pos.distanceTo(m.pos), c = t1.copy(t.pos).sub(m.pos).normalize().dot(m.fwd); if (c > Math.cos(W.cone || .7) && d < (W.r || 9000) * (t.J ? lerp(.62, 1, clamp(t.J.rcs, 0, 1)) : 1)) out.push([Math.acos(c) + d / 40000, t]); };
-    if (W.gnd) for (const g of this.grd) g.dead || g.adv && !this.elite() || W.emit && !g.adv && !['sam', 'lsam', 'radar'].includes(g.kind) || add(g); else for (const j of this.jets.values()) !j.dead && !(j.ck > 0) && this.hostile(m, j) && add(j); return out.sort((a, b) => a[0] - b[0]).map(a => a[1]);
+    const m = this.me, W = WPN[this.wpn], out = []; if (this.jam > 0) return out; const add = t => { const d = t.pos.distanceTo(m.pos), c = t1.copy(t.pos).sub(m.pos).normalize().dot(m.fwd); if (c > Math.cos(W.cone || .7) && d < (W.r || 9000) * (t.J ? lerp(.62, 1, clamp(t.J.rcs, 0, 1)) : 1)) out.push([Math.acos(c) + d / 40000, t]); };
+    if (W.gnd) for (const g of this.grd) g.dead || g.adv && !this.elite() || W.emit && !g.adv && !['sam', 'lsam', 'radar', 'cmd'].includes(g.kind) || add(g); else for (const j of this.jets.values()) !j.dead && !(j.ck > 0) && !j.J.unseen && this.hostile(m, j) && add(j); return out.sort((a, b) => a[0] - b[0]).map(a => a[1]);
   },
   nextTarget() { const T = this.targets(); if (!T.length) return; this.lk = T[(T.indexOf(this.lk) + 1) % T.length]; this.lt = 0; this.manual = true; SND.beep(700, .04); },
   impact() { // نقطة سقوط القنبلة
@@ -235,7 +267,7 @@ const G = {
   },
   // سحابة التخفي: 12 ثانية ما يشوفك أحد، وكل صاروخ معادي ضمن 15 كم ينفجر لما توصله الموجة
   cloak() {
-    const m = this.me; if (!m || m.dead || !m.J.cloak || m.ck > 0) return; if (this.ckCd > 0) return this.say('سحابة التخفي تجهز بعد ' + Math.ceil(this.ckCd) + ' ثانية', 1.2);
+    const m = this.me; if (m?.J.emp) return this.emp(); if (!m || m.dead || !m.J.cloak || m.ck > 0) return; if (this.ckCd > 0) return this.say('سحابة التخفي تجهز بعد ' + Math.ceil(this.ckCd) + ' ثانية', 1.2);
     m.ck = CLOAK.on; this.ckCd = CLOAK.on + CLOAK.cd; this.ckN = 0; FX.cloud(m.pos, m.vel); SND.play('blast', 1.4, .6); FX.shake = Math.max(FX.shake, .5); this.say('وضع التخفي: 12 ثانية', 2);
   },
   cloaks(dt) {
@@ -266,7 +298,7 @@ const G = {
     }
     if (!(this.ammo[w] > 0)) { this.say('نفد السلاح: اهبط في القاعدة لإعادة التسليح', 2.5); return this.cycle(); }
     let spot = null; if (w == 'agm' && !this.lk) { // بلا قفل: يضرب المكان اللي قدام الأنف، أرض أو مبنى
-      const a = m.pos.clone(), h = (x, y, z) => y < groundY(x, z) || y < 260 && hitBuilding(x, y, z, 0); for (let i = 0; i < 500 && !spot; i++) { a.addScaledVector(m.fwd, 14); if (h(a.x, a.y, a.z)) spot = { pos: a, gnd: 1, pt: 1, id: null }; } if (!spot) return this.say('وجّه أنف الطائرة نحو مبنى أو الأرض', 1.6); }
+      const a = m.pos.clone(), h = (x, y, z) => y < groundY(x, z) || this.inCmd(a, 0) || y < 260 && hitBuilding(x, y, z, 0); for (let i = 0; i < 500 && !spot; i++) { a.addScaledVector(m.fwd, 14); if (h(a.x, a.y, a.z)) spot = { pos: a, gnd: 1, pt: 1, id: null }; } if (!spot) return this.say('وجّه أنف الطائرة نحو مبنى أو الأرض', 1.6); }
     if (w != 'bomb' && !spot && !(this.lk && this.lt >= W.lock)) return this.say(this.lk ? 'انتظر القفل' : 'لا يوجد هدف في المدى', 1.2);
     const bay = m.mesh.userData.bay; this.ammo[w]--; this.cd = Math.max(W.cd, bay ? 1.1 : .5); this.lcT = w == 'ir' && !bay ? 0 : bay ? 1.7 : 1.1; this.pend = { w, t: bay ? .5 : 0, tg: w == 'bomb' ? null : spot || this.lk };
     if (bay) { ARMS.open(m, w, 1.5); SND.play('bay', .5, 1.5); } else this.release();
@@ -286,11 +318,11 @@ const G = {
     const pvp = this.mode == 'pvp', n = pvp ? 2 : Math.min(7, 1 + this.wave + (this.mode == 'coop' ? 1 : 0)), solo = this.mode == 'solo', pool = this.wave < 3 ? solo ? ['mig21', 'mig29', 'su35'] : ['mig29', 'su35'] : ['su35', 'su57', 'j20', 'j25']; let id = 1;
     const slot = () => { while (this.jets.has('b' + id)) id++; return id; }, a = Math.random() * 6.28;
     for (let i = 0; i < n; i++) { const r = 9500; this.addBot(slot(), pool[Math.random() * pool.length | 0], 1, new V3(Math.cos(a + i * .12) * r * .8, 1700 + Math.random() * 1500, -Math.abs(Math.sin(a + i * .12)) * r)); }
-    if (this.mode == 'solo' && !this.bots().some(b => b.team == 0)) this.addBot(slot(), this.type == 'f35' ? 'f16' : 'f35', 0, this.me.pos.clone().add(new V3(160, 60, 200)));
+    if (this.mode == 'solo' && !this.bots().some(b => b.team == 0)) this.addBot(slot(), this.type == 'f35' ? 'f16b' : 'f35', 0, this.me.pos.clone().add(new V3(160, 60, 200)));
   },
   think(j, dt) {
     const A = j.ai, D = [.55, .8, 1][this.opt.diff]; A.t -= dt; A.cd -= dt; A.fl -= dt;
-    if (A.t <= 0 || A.tg?.dead) { A.t = 2 + Math.random() * 2; let b = 1e9; A.tg = null; for (const o of this.jets.values()) if (!o.dead && !(o.ck > 0) && this.hostile(j, o)) { const d = o.pos.distanceTo(j.pos) * (o === this.me && this.mode == 'solo' ? .9 : 1); if (d < b && d < (o.J.stealth ? 2500 : 16000)) { b = d; A.tg = o; } } }
+    if (A.t <= 0 || A.tg?.dead) { A.t = 2 + Math.random() * 2; let b = 1e9; A.tg = null; for (const o of this.jets.values()) if (!o.dead && !(o.ck > 0) && !o.J.unseen && this.hostile(j, o)) { const d = o.pos.distanceTo(j.pos) * (o === this.me && this.mode == 'solo' ? .9 : 1); if (d < b && d < (o.J.stealth ? 2500 : 16000)) { b = d; A.tg = o; } } }
     const dir = new V3(), T = A.tg; let thr = .9; j.gun = false;
     if (T) {
       dir.copy(T.pos).sub(j.pos); const R = dir.length(), cl = dir.clone().normalize().dot(j.fwd);
@@ -308,17 +340,18 @@ const G = {
   botLaunch(j, T) { ARMS.open(j, null, 1.3); const k = T.pos.distanceTo(j.pos) > 5000 ? 'rad' : 'ir'; if (T === this.me || T.bot !== undefined) this.msl.push(new Missile(k, t1.copy(j.pos).addScaledVector(j.fwd, 6).clone(), t2.copy(j.vel).addScaledVector(j.fwd, 50).clone(), T, j.id, j.team)); },
   // الرادار: هل يرى الطائرة؟ المدى حسب بصمتها، ويحجبه الجبل أو الطيران المنخفض
   sees(g, m, det) {
-    if (m.ck > 0 || m.J.stealth && g.kind != 'sling') return false; // F-35 وF-22: مقلاع داوود فقط
+    if (this.off || g.emp > 0 || m.J.unseen || m.ck > 0 || m.J.stealth && g.kind != 'sling') return false; // F-35 وF-22: مقلاع داوود فقط
     const d = g.pos.distanceTo(m.pos); if (d > det * Math.pow(m.J.rcs, .35) * (m.gearDown ? 1.2 : 1)) return false; const W = WPN[g.kind];
     if (W.sec) { let a = Math.atan2(m.pos.x - g.pos.x, m.pos.z - g.pos.z) - g.face; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) > W.sec) return false; }
     if (d > 2200 && m.pos.y - groundY(m.pos.x, m.pos.z) < 75) return false; // ضائع في تشويش الأرض
     for (let i = 1; i < 12; i++) { const u = i / 12, x = lerp(g.pos.x, m.pos.x, u), z = lerp(g.pos.z, m.pos.z, u), y = lerp(g.pos.y + 14, m.pos.y, u); if (groundY(x, z) > y || y < 260 && hitBuilding(x, y, z, 0)) return false; } return true;
   },
   advanced(g, dt, D, m, d) {
-    const W = WPN[g.kind]; if (g.m.userData.spin) g.m.userData.spin.rotation.y += dt * 1.6;
+    const W = WPN[g.kind]; if (g.m.userData.spin && !this.off && !(g.emp > 0)) g.m.userData.spin.rotation.y += dt * 1.6;
     if ((g.ck = (g.ck || g.i * .03) - dt) <= 0) { g.ck = .25; const D = g.m.userData.lod; g.m.geometry = g.pos.distanceTo(CAM.position) > 1100 ? D.far : D.near; g.see = !m.dead && !m.ground && m.pos.distanceTo(WORLD.base) > 3400 && this.sees(g, m, W.det * (this.net ? 1 : .72)); }
-    if (m.ck > 0) g.see = false, g.trk = 0; g.trk = clamp(g.trk + (g.see ? dt * D / 5 : -dt / 3.5), 0, 1); const st = g.trk >= 1 ? 2 : g.see && g.trk > .08 ? 1 : 0;
+    if (m.ck > 0 || this.off || g.emp > 0) g.see = false, g.trk = 0; g.trk = clamp(g.trk + (g.see ? dt * D / 5 : -dt / 3.5), 0, 1); const st = g.trk >= 1 ? 2 : g.see && g.trk > .08 ? 1 : 0;
     if (st > g.st) { if (st == 1 && !(this.rwT > this.t)) { this.rwT = this.t + 5; this.log('رادار ' + W.ar + ' كشفك', 0); SND.beep(420, .1); } if (st == 2) { this.log(W.ar + ' يتتبعك: انزل خلف التضاريس أو ابتعد', 0); SND.beep(980, .16); } } g.st = st;
+    if (this.off || g.emp > 0) return;
     // اعتراض القنابل والصواريخ والقذائف
     if (g.kind == 'dome' || g.kind == 'sling') {
       const el = this.elite(), R = g.kind == 'dome' ? 2600 : 1700, go = (t, x) => { const q = new Missile(g.kind, t1.copy(g.pos).setY(g.pos.y + g.m.userData.muz - 3).clone(), t2.copy(t.pos).sub(g.pos).normalize().add(Y).normalize().multiplyScalar(190).clone(), t, g.kind, 1); q.icpt = x; q.hard = 0; this.msl.push(q); };
@@ -329,13 +362,19 @@ const G = {
     g.cd = (g.kind == 'dome' ? 17 : 26) + Math.random() * 10; this.inb++; const v = t1.copy(m.pos).sub(g.pos).normalize(); W.vl ? v.multiplyScalar(.12).setY(1) : v.setY(v.y + .55); this.msl.push(new Missile(g.kind, t2.copy(g.pos).setY(g.pos.y + g.m.userData.muz - 3).clone(), v.normalize().multiplyScalar(75).clone(), m, g.kind, 1)); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28, v = 14 + Math.random() * 16; FX.smoke.add(t1.copy(g.pos).setY(g.pos.y - 1), t2.set(Math.cos(a) * v, 2 + Math.random() * 6, Math.sin(a) * v), 4.5 + Math.random() * 3, 5, 22, .62, .56, .48, .75, 1.1); } FX.fire.add(g.pos, null, .3, 12, 20, 9, 5, 2, 1); this.log(W.ar + ' أطلقت عليك', 0);
   },
   ground(dt) {
-    const m = this.me, D = [.5, .8, 1.15][this.opt.diff]; this.net = this.grd.some(r => r.kind == 'radar' && !r.dead); this.inb = this.msl.filter(x => x.t === m && x.W.sk == 'r' && WPN[x.own]).length; for (const g of this.grd) {
+    const m = this.me, D = [.5, .8, 1.15][this.opt.diff]; this.net = this.grd.some(r => r.kind == 'radar' && !r.dead && !(r.emp > 0)); this.off = !!this.cmd?.dead; this.inb = this.msl.filter(x => x.t === m && x.W.sk == 'r' && WPN[x.own]).length; for (const g of this.grd) {
+      if (g.kind == 'cmd') { this.cmdStep(g, dt); continue; }
       if (g.dead) { if ((g.burn += dt) > .16) { g.burn = 0; if (g.pos.distanceTo(CAM.position) < 5000) { t1.copy(g.pos); FX.fire.add(t1, t2.set(1, 7, 0), .7, 3, 5, 2.2, .7, .12, .7); FX.smoke.add(t1, t2.set(3, 13, 1), 5, 3, 17, .035, .032, .03, .7, .2); } } continue; }
-      const d = g.pos.distanceTo(m.pos); g.cd -= dt * D; if (g.adv) { this.advanced(g, dt, D, m, d); continue; } if (g.m.userData.spin) g.m.userData.spin.rotation.y += dt; if (m.dead || m.ground || m.J.stealth || m.ck > 0) continue; if (g.cd > 0) continue; const st = lerp(.5, 1, clamp(m.J.rcs, 0, 1)), alt = m.pos.y - g.pos.y, rd = this.net ? 1 : .6;
+      const d = g.pos.distanceTo(m.pos); g.cd -= dt * D; if (g.adv) { this.advanced(g, dt, D, m, d); continue; } if (this.off || g.emp > 0) continue; if (g.m.userData.spin) g.m.userData.spin.rotation.y += dt; if (m.dead || m.ground || m.J.stealth || m.ck > 0) continue; if (g.cd > 0) continue; const st = lerp(.5, 1, clamp(m.J.rcs, 0, 1)), alt = m.pos.y - g.pos.y, rd = this.net ? 1 : .6;
       if (g.kind == 'manpad') { if (d < 4200 * (m.thr > 1 ? 1 : .62) && alt > 25) { g.cd = 13 + Math.random() * 9; this.msl.push(new Missile('manpad', t2.copy(g.pos).clone(), t1.copy(m.pos).sub(g.pos).normalize().multiplyScalar(60).clone(), m, 'manpad', 1)); } }
       else if ((g.kind == 'sam' || g.kind == 'lsam') && d < WPN[g.kind].r * st * rd && alt > 260 && this.inb < 3) { this.inb++; g.cd = 17 + Math.random() * 9; const v = t1.copy(m.pos).sub(g.pos).normalize(); v.y += .5; this.msl.push(new Missile(g.kind, t2.copy(g.pos).setY(g.pos.y + 6).clone(), v.normalize().multiplyScalar(70).clone(), m, g.kind, 1)); }
       else if (g.kind == 'aaa' && d < 2700 * (.6 + st * .4)) { g.cd = (g.b = ((g.b | 0) + 1) % 14) ? .13 : 3.5; const T = d / 900, v = t1.copy(m.pos).addScaledVector(m.vel, T).sub(g.pos); v.y += 4.9 * T * T; const s = d * .03; v.x += (Math.random() - .5) * s; v.y += (Math.random() - .5) * s; v.z += (Math.random() - .5) * s; FX.tracer(t2.copy(g.pos).setY(g.pos.y + 3), v.divideScalar(T), 1, 'aaa', 5, T * 1.15, g.b % 3 == 0); }
     }
+  },
+  cmdStep(g, dt) {
+    const s = g.m.userData.spin; if ((g.ck = (g.ck || 0) - dt) <= 0) { g.ck = .3; const D = g.m.userData.lod; g.m.geometry = g.pos.distanceTo(CAM.position) > 1500 ? D.far : D.near; } if (!g.dead) { if (!(g.emp > 0)) s.rotation.y += dt * .9; return; }
+    g.wk.visible = true; if (g.shd) g.shd.visible = false; if (g.fall >= 9) { g.m.visible = false; g.wk.position.y = g.y0 - .6; return; }
+    g.fall += dt; const k = clamp(g.fall / 3, 0, 1), e = k * k; g.m.position.y = g.y0 - e * 30; g.m.rotation.z = Math.sin(k * 40) * .008 * (1 - k) + e * .07; g.wk.position.y = g.y0 - .6 - (1 - e) * 9; s.rotation.z = Math.min(1.2, e * 2.4); if (Math.random() < dt * 26) FX.dust({ x: g.pos.x, z: g.pos.z, y: g.y0, w: 21, d: 15, h: 20 }, .12); if (k >= 1) g.fall = 9;
   },
   // ---- المزامنة
   sync() {
@@ -355,6 +394,8 @@ const G = {
       for (const [k, r] of j.rm) if (!live.has(k)) { this.scene.remove(r.m); FX.boom(r.g, r.k == 'bomb' ? 48 : WPN[r.k]?.gnd ? 18 : 12); j.rm.delete(k); }
       // دمار الأهداف مشترك
       if (Array.isArray(s.gr) && s.gr[0] === this.epoch) for (const g of this.grd) if (!g.dead && (num(s.gr[1 + (g.i >> 5)]) >>> (g.i & 31) & 1)) this.grdDie(g);
+      j.won ??= num(s.rm?.[0]); if (Array.isArray(s.rm) && s.rm[0] === this.epoch && j.won !== this.epoch) { j.won = this.epoch; this.say(this.mode == 'coop' ? 'انتصار! ' + j.name + ' اقتحم مركز الأنظمة' : j.name + ' اقتحم مركز الأنظمة وانتصر', 5); if (this.mode == 'coop') { this.score += 2500; this.wonT = 5; } }
+      { const n = num(s.em?.[0]); if (j.emn === undefined) j.emn = n; else if (n > j.emn) { j.emn = n; if (j.J.emp) this.pulse(new V3(clamp(num(s.em[1]), -3e4, 3e4), clamp(num(s.em[2]), -100, 3e4), clamp(num(s.em[3]), -3e4, 3e4)), j); } }
       CITY.merge(s.bd);
       if (this.mode == 'coop' && num(s.wv) > this.wave && num(s.wv) < 999) this.wave = num(s.wv);
       if (E && Array.isArray(s.b)) { const ids = new Set(); let lowest = true; for (const [o, q] of NET.P) if (q.s?.in && now - q.at < 5000 && o < id) lowest = false; if (!lowest) continue; for (const a of s.b.slice(0, 9)) if (Array.isArray(a) && Object.hasOwn(JETS, a[1])) { const bid = 'b' + (num(a[0]) | 0); ids.add(bid); let b = this.jets.get(bid); if (b && b.type != a[1]) { b.remove(); this.jets.delete(bid); b = null; } b ||= this.addBot(num(a[0]) | 0, a[1], num(a[2])); if (b.at !== s.q9) { b.at = s.q9; b.age = 0; this.read(b, a[3], a[4], a[5]); b.hp = num(a[6], 100); b.gun = a[7] === 1; b.mt = a[8]; if (b.msn0 !== undefined && num(a[9]) > b.msn && a[8] === NET.id && !this.me.dead) this.botLaunch(b, this.me); b.msn = num(a[9]); b.msn0 = 1; const f = num(a[10]); if (f > b.fl) this.dropFlares(b); b.fl = f; if (num(a[13]) > b.ch) this.dropChaff(b); b.ch = num(a[13]); b.ai.tgp = a[11]; if (!!a[12] && !b.dead) FX.boom(b.pos, 20); b.dead = !!a[12]; b.mesh.visible = !b.dead; } } for (const b of this.bots()) if (!ids.has(b.id)) { b.remove(); this.jets.delete(b.id); } }
@@ -366,7 +407,7 @@ const G = {
   publish() {
     const m = this.me, r1 = v => Math.round(v * 10) / 10, r4 = v => Math.round(v * 1e4) / 1e4, a3 = v => [r1(v.x), r1(v.y), r1(v.z)], a4 = q => [r4(q.x), r4(q.y), r4(q.z), r4(q.w)], gr = [this.epoch, 0, 0]; for (const g of this.grd) if (g.dead) gr[1 + (g.i >> 5)] = (gr[1 + (g.i >> 5)] | 1 << (g.i & 31)) >>> 0;
     const pid = t => t === m ? NET.id : t?.peer || t?.id || 0;
-    NET.send({ in: 1, q9: ++this.sent, n: this.opt.nick, t: this.type, p: a3(m.pos), q: a4(m.q), v: a3(m.vel), hp: Math.round(m.hp), th: r1(m.thr), fl: m.fl, ch: m.ch, g: m.gun ? 1 : 0, gl: r1(m.gl), gd: m.gearDown ? 1 : 0, ck: r1(m.ck || 0), xk: this.xk, k: this.kills, dt: this.deaths, d: m.dead ? 1 : 0, ev: this.ev, gr, bd: CITY.pub(), wv: this.wave,
+    NET.send({ in: 1, q9: ++this.sent, n: this.opt.nick, t: this.type, p: a3(m.pos), q: a4(m.q), v: a3(m.vel), hp: Math.round(m.hp), th: r1(m.thr), fl: m.fl, ch: m.ch, g: m.gun ? 1 : 0, gl: r1(m.gl), gd: m.gearDown ? 1 : 0, ck: r1(m.ck || 0), xk: this.xk, k: this.kills, dt: this.deaths, d: m.dead ? 1 : 0, ev: this.ev, gr, bd: CITY.pub(), rm: this.rm, em: this.emN, wv: this.wave,
       ms: this.msl.filter(x => x.own == 'me' && x.k != 'aam').slice(-6).map(x => [x.id, r1(x.p.x), r1(x.p.y), r1(x.p.z), pid(x.t), x.k]), b: this.host ? this.bots().slice(0, 8).map(b => [b.bot, b.type, b.team, a3(b.pos), a4(b.q), a3(b.vel), Math.round(b.hp), b.gun ? 1 : 0, pid(b.mt), b.msn, b.fl, pid(b.ai.tg), b.dead ? 1 : 0, b.ch]) : null });
   },
   // ---- الحلقة
@@ -379,7 +420,10 @@ const G = {
     const forced = this.out > 9 || m.pos.y > 14000;
     if (easy || forced) {
       const h = Math.atan2(-m.fwd.x, -m.fwd.z), pt = Math.asin(clamp(m.fwd.y, -1, 1)); let nh = h - x * 1.35, np = clamp(pt + y * .85, -1.35, 1.35); if (forced) { nh = Math.atan2(m.pos.x, m.pos.z); np = m.pos.y > 13000 ? -.3 : 0; }
-      const fl = floorPitch(m), low = np < fl; if (fl > .2 && m.agl < 400) nh = h - x * .4; if (low) np = fl; const d = new V3(-Math.sin(nh) * Math.cos(np), Math.sin(np), -Math.cos(nh) * Math.cos(np)); steer(m, d, low, y < -.06 ? -1 : 0); this.pull = fl > .12 && m.vel.y < -8 && !m.gearDown; if (Math.abs(x) < .06 && Math.abs(y) < .06 && !low && !forced) { c.p = clamp(-m.w.x * .1, -.1, .1); c.r = clamp(t2.copy(X).applyQuaternion(m.q).y * 1.8, -1, 1); } if (yaw) c.y = yaw;
+      let rm = false; const C = this.cmd; if (C && !C.dead && !m.gearDown && !forced) { // المساعد يستوي قبل المباني، إلا إذا اللاعب قاصد يقتحم المركز
+        const to = t3.copy(C.pos).sub(m.pos); to.y += 1; const R = to.length(), an = to.angleTo(m.fwd); if (R < 2600 && an < .4 && !(this.rmT > this.t)) { this.rmT = this.t + 25; this.say('للاقتحام: وجّه الطائرة للمركز وانزل بالعصا', 3); }
+        rm = this.rmG ? y < .3 && an < .7 : R < 4000 && an < .35 && y < -.1 || R < 700 && an < .07 && y < .25; if (rm) { nh = Math.atan2(-to.x, -to.z) - x * .5; const V = Math.max(60, m.vel.length()), dp = Math.asin(clamp(to.y / R, -1, 1)), vp = Math.asin(clamp(m.vel.y / V, -1, 1)); np = dp + clamp((dp - vp) * 1.6, -.35, .5); const T = (R - 30) / V, sink = m.agl + m.vel.y * Math.min(T, 1.6); if (R > 90 && sink < 14) np = Math.max(np, (14 - sink) / 60 + .04); } } this.rmG = rm;
+      const fl = rm ? -9 : floorPitch(m), low = np < fl; if (fl > .2 && m.agl < 400) nh = h - x * .4; if (low) { np = fl; if (m.vel.y < -12 && m.agl < -m.vel.y * 5 + 40) nh = Math.atan2(-m.vel.x, -m.vel.z); } const d = new V3(-Math.sin(nh) * Math.cos(np), Math.sin(np), -Math.cos(nh) * Math.cos(np)); steer(m, d, low, y < -.06 ? -1 : 0); if (rm) { m.ctl.y = 0; } this.pull = fl > .12 && m.vel.y < -8 && !m.gearDown; if (Math.abs(x) < .06 && Math.abs(y) < .06 && !low && !forced && !rm) { c.p = clamp(-m.w.x * .1, -.1, .1); c.r = clamp(t2.copy(X).applyQuaternion(m.q).y * 1.8, -1, 1); } if (yaw) c.y = yaw;
       if (m.gearDown) { // مساعد الهبوط: دفع منخفض = نزول هادئ، دفع عال = صعود
         const want = this.thr > .6 ? 7 + y * 10 : m.agl < 14 ? -1.6 + Math.max(0, y) * 9 : -4 + y * (y > 0 ? 12 : 7); c.p = clamp((want - m.vel.y) * .09, -.3, .7); this.pull = false; if (Math.abs(x) < .06) c.r = clamp(t2.copy(X).applyQuaternion(m.q).y * 1.8, -1, 1); }
     } else { c.r = x; c.p = -y; c.y = yaw; t3.copy(m.pos).addScaledVector(m.vel, 3.5); this.pull = !m.gearDown && t3.y < groundY(t3.x, t3.z) + 25 && m.vel.y < -20; }
@@ -387,8 +431,8 @@ const G = {
   update(dt) {
     if (this.state != 'play') return; const m = this.me; this.t += dt; this.cd -= dt; this.flT = (this.flT || 0) - dt; this.chT = (this.chT || 0) - dt; this.safe -= dt; this.hitT = (this.hitT || 0) - dt; this.hurt = (this.hurt || 0) - dt; this.host = this.isHost();
     if (this.mode != 'solo') { this.sync(); if (NET.lost && !this.lostSaid) { this.lostSaid = 1; this.say('انقطع الاتصال بالغرفة', 5); } const e = this.ep(); if (e != this.epoch) { this.epoch = e; this.grdReset(); CITY.reset(); this.say('جولة جديدة: عادت الأهداف والمباني', 3); } }
-    if (m.dead) { if ((this.respT -= dt) <= 0) this.respawn(false); }
-    else { this.control(dt); const n = dt > .02 ? 3 : 2; for (let i = 0; i < n; i++) m.step(dt / n); if (m.crash && this.t > .5) { m.hp = 0; this.die('crash'); } m.gun = !!(this.trig || this.keys.Space) && this.ammo.gun >= 1 && !m.ground; if (m.gun && !m.dead) this.shoot(m, dt, 'me');
+    if (m.dead) { if ((this.respT -= dt) <= 0) { if (this.rm && this.mode == 'solo') { this.grdReset(); CITY.reset(); this.say('مهمة جديدة: العدو أعاد بناء دفاعاته', 5); } this.respawn(false); } }
+    else { this.control(dt); const n = dt > .02 ? 3 : 2; for (let i = 0; i < n; i++) { m.step(dt / n); if (!m.crash && this.t > .5 && this.inCmd(m.pos, 3)) { this.ram(); break; } } if (m.dead) ; else if (m.crash && this.t > .5 && (this.inCmd(m.pos, 9) || this.rmG && !this.cmd.dead && m.pos.distanceTo(this.cmd.pos) < 60)) this.ram(); else if (m.crash && this.t > .5) { m.hp = 0; this.die('crash'); } m.gun = !!(this.trig || this.keys.Space) && this.ammo.gun >= 1 && !m.ground; if (m.gun && !m.dead) this.shoot(m, dt, 'me');
       if (m.ground && m.vel.length() < 6 && this.t > 5 && (m.hp < m.max || this.ammo.ir < m.J.load[0] || this.ammo.rad < m.J.load[1] || this.ammo.agm < m.J.load[2] || this.ammo.bomb < m.J.load[3] || this.ammo.lr < m.J.ext.lr[1] || this.ammo.arm < m.J.ext.arm[1] || this.ammo.gun < (m.J.gun?.[1] | 0) || this.arty < 3)) { this.rearm(); this.say('تم الإصلاح وإعادة التسليح. أقلع!', 3); SND.beep(660, .2); } }
     // قفل
     if (!m.dead) { const W = WPN[this.wpn]; if (this.wpn == 'bomb') this.lk = null; else { const T = this.targets(); if (this.lk && !T.includes(this.lk)) { this.lk = null; this.lt = 0; this.manual = false; } if (!this.lk && T.length) { this.lk = T[0]; this.lt = 0; } else if (this.lk && !this.manual && this.lt < .15 && T[0] !== this.lk) this.lk = T[0]; if (this.lk) this.lt += dt; } }
@@ -403,7 +447,7 @@ const G = {
     this.shells = this.shells.filter(s => { s.t -= dt; if (s.gone) return false; if (s.t > 0) return true; s.p.y = groundY(s.p.x, s.p.z) + 1; FX.boom(s.p, 26, true); this.splash(s.p, WPN.art.rad, WPN.art.dmg, 'art', 'me'); return false; });
     this.flares = this.flares.filter(f => { if (f.w >= 0) { if ((f.w -= dt) > 0) return true; f.w = -1; f.p = f.j.pos.clone().addScaledVector(f.j.fwd, -4); f.v = t1.set(f.s * (30 + Math.random() * 16), -20 - Math.random() * 18, 8).applyQuaternion(f.j.q).addScaledVector(f.j.vel, .9).clone(); SND.flare(); }
       f.l -= dt; f.v.multiplyScalar(1 - dt * 1.1); f.v.y -= 9.8 * dt; f.p.addScaledVector(f.v, dt); const k = .8 + Math.random() * .5; FX.fire.add(f.p, null, .05, 1.1 * k, 1.5 * k, 26, 17, 9, 1); FX.fire.add(f.p, null, .09, 3.4 * k, 5 * k, 1.6, .8, .3, .8); if (Math.random() < .3) FX.fire.add(f.p, t2.set((Math.random() - .5) * 14, (Math.random() - .5) * 14, (Math.random() - .5) * 14).addScaledVector(f.v, .5), .5, .28, .1, 9, 5, 2, 1, 1, -9); FX.smoke.add(f.p, t2.copy(f.v).multiplyScalar(.12), 2.6, .7, 4.2, .62, .59, .57, .5, 1); return f.l > 0; });
-    this.cloaks(dt); this.autoSead(dt); this.guard(); if (this.pend) { if (m.dead) this.pend = null; else if ((this.pend.t -= dt) <= 0) this.release(); } for (const j of this.jets.values()) ARMS.step(j, dt);
+    this.cloaks(dt); this.emps(dt); this.wonT = Math.max(0, this.wonT - dt); this.autoSead(dt); this.guard(); if (this.pend) { if (m.dead) this.pend = null; else if ((this.pend.t -= dt) <= 0) this.release(); } for (const j of this.jets.values()) ARMS.step(j, dt);
     this.ground(dt); this.threat = null; let td = 1e9; if (!m.dead) { for (const x of this.msl) if (x.t === m) { const d = x.p.distanceTo(m.pos); if (d < td) { td = d; this.threat = { p: x.p, d, h: x.W.sk == 'h', n: x.W.ar }; } } for (const j of this.jets.values()) if (j.rm) for (const r of j.rm.values()) if (r.at) { const d = r.p.distanceTo(m.pos); if (d < td) { td = d; this.threat = { p: r.p, d, h: WPN[r.k]?.sk == 'h', n: WPN[r.k]?.ar || 'صاروخ' }; } } }
     SND.engine(m.thr, m.vel.length(), !m.dead, this.type); SND.lock(m.dead ? 0 : this.threat ? 3 : this.lk && this.wpn != 'art' && !m.gun ? this.lt >= (WPN[this.wpn].lock || 9) ? 2 : 1 : 0);
     for (const x of this.msgs) x.t -= dt; for (const x of this.feed) x.t -= dt;

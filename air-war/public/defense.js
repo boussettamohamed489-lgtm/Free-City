@@ -68,7 +68,20 @@ function defModel(kind) {
   const label = (x, y, z, w = .5) => paint([.5, .48, .42], () => { bx(.02, .06, w, x, y, z, 0); bx(.02, .04, w * .7, x, y - .1, z - .05, 0); });
   let spin = null, muzzle = 6;
 
-  if (kind == 'dome') {
+  if (kind == 'cmd') { // مركز الأنظمة: مبنى محصّن وفوقه رادار كبير يغذي كل الدفاعات (الأبعاد ÷1.5)
+    const C1 = [.27, .26, .235], C2 = [.17, .175, .165], WIN = [.03, .06, .07], hz = (x, y, z, w) => { for (let i = 0; i < w * 2; i++) paint(i % 2 ? [.6, .45, .04] : BLK, () => bx(.5, .3, .06, x - w / 2 + .25 + i * .5, y, z, 0)); };
+    paint(C1, () => { bx(30, 1.2, 21, 0, .3, 0, .2); bx(27, 7, 18, 0, 4.4, 0, .3); for (const m of [1, -1]) { for (let i = 0; i < 7; i++) { const z = -7.8 + i * 2.6; at(m * 13.9, 3.6, z, 0, 0, m * .16, () => bx(1.1, 7.4, .8, 0, 0, 0)); } for (let i = 0; i < 9; i++) at(-12 + i * 3, 3.6, m * 9.3, -m * .14, 0, 0, () => bx(.8, 7.4, 1, 0, 0, 0)); } });
+    sh(.8, () => { bx(28, .5, 19, 0, 8, 0, .1); }); paint(C2, () => { for (const m of [1, -1]) { bx(28, 1, .3, 0, 8.6, m * 9.3); bx(.3, 1, 18.6, m * 13.85, 8.6, 0); } bx(17, 4.6, 12, 0, 10.4, 0, .25); bx(18, .4, 13, 0, 12.8, 0, .1); });
+    paint(WIN, () => { for (const m of [1, -1]) { for (let i = 0; i < 8; i++) { bx(1.6, 1.3, .1, -7 + i * 2, 11, m * 6.04, 0); bx(1.7, .7, .12, -10.5 + i * 3, 5.9, m * 9.05, 0); } for (let i = 0; i < 5; i++) bx(.1, 1.3, 1.7, m * 8.54, 11, -4.4 + i * 2.2, 0); } });
+    paint([.09, .1, .1], () => { bx(5, 4.4, .4, 0, 3, -9.2); bx(3.4, 3, .3, 8.5, 2.4, -9.2); bx(3.4, 3, .3, -8.5, 2.4, -9.2); }); hz(0, 5.4, -9.46, 5); hz(8.5, 4.1, -9.4, 3); hz(-8.5, 4.1, -9.4, 3);
+    paint(STL, () => { cy(2.6, 1, 0, 13.4, 0, 'y', 2.9, 28); for (const [a, b] of [[1.7, 1.7], [1.7, -1.7], [-1.7, 1.7], [-1.7, -1.7]]) { rod([a * 1.5, 13, b * 1.5], [a * .55, 19, b * .55], .17); for (let i = 0; i < 3; i++) { const k = i => 1.5 - .95 * i / 3, y = 13 + i * 2; rod([a * k(i), y, b * k(i)], [-a * k(i + 1), y + 2, b * k(i + 1)], .07); rod([a * k(i), y, b * k(i)], [a * k(i + 1), y + 2, -b * k(i + 1)], .07); } } cy(1.5, .5, 0, 19.1, 0, 'y', 1.5, 26); });
+    for (const [x, z] of [[-11, -6], [-11, 6], [11, 6]]) { paint(STL, () => cy(.9, .8, x, 8.7, z, 'y', .9, 20)); paint([.55, .55, .52], () => { const g = new THREE.SphereGeometry(1.7, 26, 18); g.translate(x, 10.2, z); add(g); }); } // قبب رادوم
+    cabinet(3, 2, 2.2, 10.8, 8.3, -5.5, { fan: 1 }); cabinet(2.4, 1.6, 2, -6.5, 8.3, 7.6); cabinet(2.4, 1.6, 2, 6.5, 8.3, 7.6); for (const [x, z, h] of [[-8, -5.5, 9], [8, 5.4, 7], [-7.6, 5.2, 6], [12.6, 0, 6]]) { whip(x, 12.8 - (Math.abs(x) > 9 ? 4.4 : 0), z, h); } mast(7.4, 13, -4.6, 7, .16); mast(-7.4, 13, 0, 5, .16);
+    ladder(8.7, -3, 8.3, 13); ladder(14.1, 4, .8, 8.6); for (const m of [1, -1]) for (const z of [-9.4, 9.4]) lamp(m * 13.6, 9.2, z); lamp(7.4, 20.1, -4.6); lamp(-7.4, 18.1, 0); bx(8, .9, 3, 0, .5, -11.6); paint([.2, .2, .19], () => { for (let i = 0; i < 12; i++) bx(1.7, 1, .7, -15 + i * 2.72, .5, i > 3 && i < 8 ? -14.4 : -12.6, .1); });
+    out = spin = []; // هوائي المصفوفة الكبير يدور فوق البرج
+    cy(1.2, 1, 0, 19.8, 0, 'y', 1, 24); paint([.33, .34, .32], () => at(0, 23.3, -.5, -.16, 0, 0, () => { bx(13.5, 6.4, .5, 0, 0, 0, .1); paint(PNL, () => { for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) bx(2, 1.85, .12, -5.5 + i * 2.2, -2.08 + j * 2.08, -.3, .03); }); sh(.6, () => { for (let i = 0; i < 7; i++) bx(.12, 6.3, .5, -6.6 + i * 2.2, 0, .4); for (let j = 0; j < 4; j++) bx(13.4, .12, .4, 0, -3 + j * 2, .5); }); }));
+    paint(STL, () => { bx(2.2, 3, 2.4, 0, 21.6, 1.5, .15); for (const m of [1, -1]) { rod([m * 1, 20.3, 1], [m * 5.5, 21.6, .2], .13); rod([m * .8, 22.8, 1.8], [m * 4.4, 25.4, .3], .1); } bx(9, .35, .35, 0, 27.4, -1); }); lamp(0, 27, -.7); spin.at = [0, 0];
+  } else if (kind == 'dome') {
     beams(7.4, 0, 1.15, .95); for (const z of [-3.3, 3.3]) for (const m of [1, -1]) jack(m * 1.75, z, 1.1); for (const m of [1, -1]) { bx(.3, .5, 6.6, m * 1.05, .9, 0); lamp(m * 1.2, 1.0, 3.72); lamp(m * 1.2, 1.0, -3.72, [.75, .4, .05]); }
     cabinet(1.9, 1.75, 1.55, 0, 1.25, 2.75, { fan: 1 }); cabinet(.75, 2.35, .8, -.55, 1.25, 1.55); bx(.8, .55, .8, .6, 1.55, 1.55); at(.62, 3.2, 2.7, 0, .3, 0, () => cabinet(.6, .5, .6, 0, 0, 0)); lamp(-.8, 3.75, 1.5); lamp(.75, 3.2, 3.4);
     sh(.7, () => { for (const m of [1, -1]) { rod([m * .5, 1.9, 3.55], [m * .5, 1.2, 3.75], .05); cy(.16, 1, m * 1.2, 1.5, .6, 'z'); } }); whip(-1.0, 3.6, 1.6, 4.2); whip(1.35, 1.3, -3.2, 2.6); bx(.18, 2.3, .18, -1.35, 2.2, -3.1); bx(.18, 1.5, .18, 1.35, 1.9, -3.1);
@@ -100,6 +113,16 @@ function defModel(kind) {
     cy(.55, .4, 0, 6.95, 0, 'y', .55, 20); bx(1.5, 1.35, 1.5, 0, 7.8, 0, .12); for (let i = 0; i < 4; i++) at(0, 7.8, 0, 0, i * Math.PI / 2, 0, () => { at(0, 0, -.98, 8 * RAD, 0, 0, () => { bx(1.35, 1.15, .34, 0, 0, 0, .06); paint(PNL, () => bx(1.14, .95, .05, 0, 0, -.18, 0)); sh(.7, () => { for (let k = 0; k < 5; k++) bx(1.12, .025, .06, 0, -.38 + k * .19, -.185, 0); }); }); }); cy(.42, .55, 0, 8.7, 0, 'y', .42, 18); sh(.7, () => cy(.47, .1, 0, 8.98, 0, 'y', .47, 18)); at(.9, 8.35, 0, 0, 0, 0, () => bx(.35, .35, .5, 0, 0, 0)); spin.at = [0, -4.3];
   }
   const near = mergeGeo(L); return defMesh(DEFGEO[kind] = { near, far: lite(near, .55), spin: spin && mergeGeo(spin), at: spin?.at, muz: muzzle * 1.5 });
+}
+// ركام مركز الأنظمة: كتل خرسانة مائلة وحديد تسليح وبقايا الهوائي
+function wreckMesh() {
+  if (!DEFGEO.wreck) {
+    const R = rng(77), L = [], add = (g, c, x, y, z, a, b, d) => { g.rotateX(a); g.rotateY(b); g.rotateZ(d); g.translate(x, y, z); if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, n = p.count, C = new Float32Array(n * 3), u = new Float32Array(n * 2); for (let i = 0; i < n; i++) { C.set(c, i * 3); u[i * 2] = (p.getX(i) + p.getY(i)) * .16; u[i * 2 + 1] = (p.getZ(i) + p.getY(i) * .5) * .16; } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); L.push(g); };
+    for (let i = 0; i < 150; i++) { const r = Math.sqrt(R()), a = R() * 6.283, x = Math.cos(a) * r * 23, z = Math.sin(a) * r * 17, h = (1 - r) * 7 * R(), k = .06 + R() * .16, s = 1 + R() * (i < 40 ? 8 : 3); add(new THREE.BoxGeometry(s, .5 + R() * 1.1, s * (.4 + R() * .6)), [k * 1.05, k, k * .92], x, h + .3, z, (R() - .5) * 1.3, R() * 6.28, (R() - .5) * 1.3); }
+    for (let i = 0; i < 70; i++) { const a = R() * 6.283, r = R() * 18; add(new THREE.CylinderGeometry(.09, .09, 3 + R() * 7, 5), [.05, .04, .035], Math.cos(a) * r, 1 + R() * 5, Math.sin(a) * r * .7, (R() - .5) * 2, R() * 6, (R() - .5) * 2); }
+    for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(8 - i, 5, .5), [.09, .095, .09], -8 + i * 6, 3 + R() * 3, -6 + R() * 12, -1 + R(), R() * 6, R() - .5); DEFGEO.wreck = mergeGeo(L);
+  }
+  const T = defTex(), m = new THREE.Mesh(DEFGEO.wreck, new THREE.MeshStandardMaterial({ map: T.map, vertexColors: true, roughness: .95 })); m.castShadow = m.receiveShadow = true; m.visible = false; return m;
 }
 function defMesh(D) {
   const T = defTex(), mat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: T.map, normalMap: T.n, vertexColors: true, roughness: .5, metalness: .32, roughnessMap: T.r, envMapIntensity: 1.35 }), m = new THREE.Mesh(D.near, mat); m.userData.col = 0xffffff; m.userData.muz = D.muz; m.userData.lod = D;

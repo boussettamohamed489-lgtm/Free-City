@@ -27,9 +27,9 @@ const SHD = {
   build(R, scene, list) {
     this.R = R; const dm = this.dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
     for (const g of list) {
-      const m = g.m; m.updateMatrixWorld(true); m.geometry.computeBoundingSphere(); const adv = g.adv, B = m.geometry.boundingSphere, c = B.center.clone().applyMatrix4(m.matrixWorld), r = B.radius * m.scale.x * 1.02, s = this.make(adv ? 1024 : g.kind == 'hq' ? 512 : 256, r);
+      const m = g.m; m.updateMatrixWorld(true); m.geometry.computeBoundingSphere(); const adv = g.adv, B = m.geometry.boundingSphere, c = B.center.clone().applyMatrix4(m.matrixWorld), r = B.radius * m.scale.x * 1.02, s = this.make(adv ? 1024 : g.kind == 'cmd' ? 1024 : g.kind == 'hq' ? 512 : 256, r);
       for (const o of [m, m.userData.spin]) if (o) { const q = new THREE.Mesh(o.geometry, dm); q.matrixAutoUpdate = false; q.matrix.copy(o.matrixWorld); s.scene.add(q); }
-      this.render(s, c); this.patch(m.material, s); const top = c.y - g.m.position.y + r, sh = this.sheet(s, 8, 26); this.drape(sh, m.position, r * 2, -r, Math.min(150, r + top / SUN.y * .55), 8, 26); scene.add(sh); s.scene.clear();
+      this.render(s, c); this.patch(m.material, s); const top = c.y - g.m.position.y + r, sh = this.sheet(s, 8, 26); this.drape(sh, m.position, r * 2, -r, Math.min(150, r + top / SUN.y * .55), 8, 26); scene.add(sh); g.shd = sh; s.scene.clear();
     }
     this.jet = this.make(512, 14); this.js = this.sheet(this.jet, 8, 24); this.js.visible = false; scene.add(this.js); this.p = new V3();
   },

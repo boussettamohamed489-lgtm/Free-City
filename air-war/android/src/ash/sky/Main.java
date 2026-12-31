@@ -24,6 +24,7 @@ public class Main extends Activity {
     @JavascriptInterface public void liveOk() { live.ok(); }
     @JavascriptInterface public void liveApply() { runOnUiThread(new Runnable() { public void run() { live.apply(); web.clearCache(true); web.loadUrl("http://" + HOST + "/"); } }); }
     @JavascriptInterface public void openUrl(final String u) { if (u.startsWith("https://github.com/")) runOnUiThread(new Runnable() { public void run() { try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); } catch (Exception e) { } } }); }
+    @JavascriptInterface public boolean admin() { return getPackageName().endsWith(".admin"); }
     @JavascriptInterface public void exit() { runOnUiThread(new Runnable() { public void run() { finish(); } }); }
   }
 

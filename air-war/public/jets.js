@@ -60,8 +60,9 @@ Object.assign(JETS.j20, { ext: { lr: ['PL-15', 4], arm: ['YJ-91', 2] } });
 }
 { // نسخ إضافية على صور اللاعب، بترتيب القائمة
   const o = { ...JETS }; for (const k in o) delete JETS[k];
+  JETS.x77 = { name: 'X-77 Wraith', ar: 'الطيف: ما يكشفها أي رادار ولا طيار، وتطلق موجة كهرومغناطيسية تعطّل المنظومات', L: 19.9, span: 17.8, mass: 21000, S: 92, ab: 330, mil: 245, vsl: 430, g: 9, roll: 4.5, aoa: 34, rcs: .02, hp: 130, gun: ['ليزر نبضي عيار 30', 400, 60, 15], w: { ir: 'AIM-9X', rad: 'AIM-120D', agm: 'GBU-53/B', bomb: 'GBU-31' }, load: [8, 10, 12, 6], ext: { lr: ['AIM-260A', 6], arm: ['AGM-88G', 6] }, unseen: 1, emp: 1, auto: 4, guard: 4, blue: 1, gold: 1 };
   for (const k in o) { JETS[k] = o[k]; if (k == 'f22') JETS.f22x = { ...o.f22, name: 'F-22X Raptor', ar: 'رابتر معدّلة: سحابة تخفي تفجر الصواريخ، و4 صواريخ تصيد المنظومات لحالها', cloak: 1, auto: 4 }; if (k == 'f15') JETS.f15x = { ...o.f15, name: 'F-15X Titan', ar: 'مدرعة ثقيلة: 4 صواريخ تصيد القبة ومقلاع داوود، و2 تعترض الصواريخ، كلها لحالها', ab: 330, mil: 205, vsl: 420, roll: 4.4, hp: 170, auto: 4, hunt: ['sling', 'dome'], guard: 2 }; if (k == 'f16') JETS.f16b = { ...o.f16, name: 'F-16C Block 52', ar: 'النسخة الأقدم: أخف وبرادار أضعف', mass: 11900, ab: 129, rcs: .85, w: { ...US, rad: 'AIM-120C' }, load: [4, 4, 4, 3], ext: { lr: [0, 0], arm: ['AGM-88C', 2] } }; if (k == 'j20') JETS.j25 = { ...o.j20, name: 'J-25', ar: 'ثقيلة بلا أجنحة أمامية', L: 22.4, span: 13.8, mass: 28500, S: 82, ab: 320, mil: 210, vsl: 425, roll: 3.9, rcs: .2, load: [2, 6, 3, 2], ext: { lr: ['PL-17', 4], arm: [0, 0] } }; }
-  for (const k in JETS) { const J = JETS[k]; J.bays = J.rcs < .4; J.stealth = k == 'f35' || k == 'f22' || k == 'f22x'; if (!J.stealth) J.rcs = Math.max(J.rcs, .8); } // الشبحيتان فقط: F-35 وF-22
+  for (const k in JETS) { const J = JETS[k]; J.bays = J.rcs < .4; J.stealth = k == 'f35' || k == 'f22' || k == 'f22x' || k == 'x77'; if (!J.stealth) J.rcs = Math.max(J.rcs, .8); } // الشبحيتان فقط: F-35 وF-22
   JETS.f35.gold = JETS.j20.gold = JETS.j25.gold = JETS.f16.gold = JETS.f16b.gold = 0;
 }
 const JET_IDS = Object.keys(JETS);
@@ -157,6 +158,7 @@ const REAL = {
   j20: { tone: 1, eng: [[.72, -.72, 8, .58, 1, 1], [-.72, -.72, 8, .58, 1, 1]], tip: [6.6, -.6, 3.5], st: [] },
   j25: { tone: 1, eng: [[.72, -.74, 8.6, .6, 1, 1], [-.72, -.74, 8.6, .6, 1, 1]], tip: [6.8, -.6, 3.6], st: [] }
 };
+REAL.x77 = { tone: 1.15, eng: [[1.2, .03, 9.25, .62, .3], [-1.2, .03, 9.25, .62, .3]], tip: [8.8, 0, 5.8], st: [] };
 REAL.f22x = { ...REAL.f22, tone: REAL.f22.tone * .34, base: 'f22' }; // نفس المجسم بطلاء داكن، وbase يعني ما نحمّل ملفاته مرتين
 REAL.f4 = { tone: .72, crew: 2, eng: [[.56, -.83, 3.05, .46, 1, 1], [-.56, -.83, 3.05, .46, 1, 1]], tip: [5.9, -.75, 3], st: [[3.35, null, -1, 'ir'], [2.3, null, -1.2, 'rad'], [2.9, null, .2, 'arm']] };
 REAL.mig21 = { tone: .8, eng: [[0, .18, 5.25, .4, 1, 1]], tip: [3.5, .15, 2.4], st: [[2.7, null, .6, 'ir'], [1.75, null, .3, 'rad']] };
@@ -182,7 +184,7 @@ function realParts(id) {
     const geo = new THREE.BufferGeometry(), P = new Int16Array(bin, g.o[0], g.n * 3), N = new Int8Array(bin, g.o[1], g.n * 3), U = new Uint16Array(bin, g.o[2], g.n * 2), u = new Float32Array(g.n * 2), p = new Float32Array(g.n * 3);
     for (let i = 0; i < p.length; i++) p[i] = P[i] / 1500; for (let i = 0; i < u.length; i++) u[i] = U[i] / 65535 * g.us + g.u0[i & 1];
     geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); geo.setAttribute('uv', new THREE.BufferAttribute(u, 2)); geo.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, g.o[3], g.i), 1));
-    let mat; if (g.r == 'glass') { mat = 'glass'; geo.computeBoundingBox(); const b = geo.boundingBox; if (b.max.z - b.min.z > (gb ? gb.max.z - gb.min.z : .8)) gb = b; } else if (g.r == 'decal') { d.tex[g.t].anisotropy = 16; mat = new THREE.MeshStandardMaterial({ map: d.tex[g.t], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, roughness: .6, metalness: .1 }); } else if (g.t) { const t = d.tex[g.t]; mat = new THREE.MeshStandardMaterial({ map: t, normalScale: new THREE.Vector2(1, 1), color: g.r == 'gear' ? 0xffffff : new THREE.Color().setScalar(R.tone), bumpMap: t, bumpScale: 1.2, roughness: g.r == 'gear' ? .5 : .34, metalness: g.r == 'gear' ? .2 : .42, envMapIntensity: 1.35, side: THREE.DoubleSide }); } else { const c = new THREE.Color().setRGB(...g.c.map(v => Math.min(.62, v)), THREE.SRGBColorSpace); mat = new THREE.MeshStandardMaterial({ color: c, roughness: .6, metalness: .25, side: THREE.DoubleSide }); }
+    let mat; if (g.r == 'glass') { mat = 'glass'; geo.computeBoundingBox(); const b = geo.boundingBox; if (b.max.z - b.min.z > (gb ? gb.max.z - gb.min.z : .8)) gb = b; } else if (g.r == 'glow') mat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(...g.c), side: THREE.DoubleSide }); else if (g.r == 'decal') { d.tex[g.t].anisotropy = 16; mat = new THREE.MeshStandardMaterial({ map: d.tex[g.t], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, roughness: .6, metalness: .1 }); } else if (g.t) { const t = d.tex[g.t]; mat = new THREE.MeshStandardMaterial({ map: t, normalScale: new THREE.Vector2(1, 1), color: g.r == 'gear' ? 0xffffff : new THREE.Color().setScalar(R.tone), bumpMap: t, bumpScale: 1.2, roughness: g.r == 'gear' ? .5 : .34, metalness: g.r == 'gear' ? .2 : .42, envMapIntensity: 1.35, side: THREE.DoubleSide }); } else { const c = new THREE.Color().setRGB(...g.c.map(v => Math.min(.62, v)), THREE.SRGBColorSpace); mat = new THREE.MeshStandardMaterial({ color: c, roughness: .6, metalness: .25, side: THREE.DoubleSide }); }
     if (g.r == 'gear') { let m = 0; for (let i = 1; i < p.length; i += 3) m = Math.min(m, p[i]); GH[id] = clamp(Math.max(-m, GH[id] || 0), 1.3, 3.3); }
     if (g.r == 'body' && g.t) ((d.mats ||= {})[g.t] ||= []).push(mat); meshes.push([geo, mat, g.r]);
   }
@@ -266,7 +268,7 @@ function makeJet(id) {
   return finishJet(g, P, J);
 }
 function finishJet(g, P, J) {
-  const fm = flameMat(), glow = new THREE.MeshBasicMaterial({ color: 0xff7a30 }); g.userData.flame = fm; g.userData.glow = glow; g.userData.cones = [];
+  const fm = flameMat(), glow = new THREE.MeshBasicMaterial({ color: 0xff7a30 }); if (J.blue) fm.fragmentShader = fm.fragmentShader.replace('vec3(1.5,.36,.05),vec3(1.9,1.05,.42)', 'vec3(.1,.42,1.7),vec3(.6,1.45,2.1)'); g.userData.blue = J.blue; g.userData.flame = fm; g.userData.glow = glow; g.userData.cones = [];
   for (const [x, y, z, r, sy] of P.eng) {
     const d = new THREE.Mesh(new THREE.CircleGeometry(r * .98, 20), glow); d.position.set(x, y, z - .35); d.scale.y = sy; g.add(d);
     if (J.noAB) continue;
@@ -277,13 +279,13 @@ function finishJet(g, P, J) {
 function setEngine(g, thr, dt) { // thr: 0..1 عادي، حتى 1.3 حارق
   const u = g.userData, ab = clamp((thr - 1) / .3, 0, 1); u.flame.uniforms.k.value += (ab - u.flame.uniforms.k.value) * Math.min(1, dt * 6);
   const k = u.flame.uniforms.k.value; for (const c of u.cones) { c.visible = k > .02; c.scale.z = .5 + k * .6; }
-  u.glow.color.setRGB(.05 + thr * thr * .42 + ab * 1.9, .014 + thr * thr * .09 + ab * .85, .01 + thr * .01 + ab * .28);
+  u.glow.color.setRGB(.05 + thr * thr * .42 + ab * 1.9, .014 + thr * thr * .09 + ab * .85, .01 + thr * .01 + ab * .28); if (u.blue) { const c = u.glow.color; c.setRGB(c.b, c.g * 1.3, c.r); }
 }
 
 // أهداف أرضية
 let GTEX; const gndTex = () => GTEX ||= canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#d8d8d8'; c.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(${i % 2 ? '70,66,56' : '255,250,235'},.22)`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 20 + Math.random() * 45, 12 + Math.random() * 28, Math.random() * 3, 0, 7); c.fill(); } for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(30,24,16,${Math.random() * .25})`; c.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 9); } c.strokeStyle = 'rgba(0,0,0,.4)'; for (let i = 0; i <= 4; i++) { c.strokeRect(i * 64, -2, 64, 260); c.strokeRect(-2, i * 64, 260, 64); } }, true);
 function groundModel(kind) {
-  if (['patriot', 'barak', 'sling', 'dome'].includes(kind)) return defModel(kind);
+  if (['patriot', 'barak', 'sling', 'dome', 'cmd'].includes(kind)) return defModel(kind);
   let tn = 1; const paintC = g => { const n = g.attributes.position.count, a = new Float32Array(n * 3).fill(tn); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }, B = (w, h, d, x, y, z, rx, rz) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return paintC(g); }, C = (r, l, x, y, z, rx, rz, n) => { const g = new THREE.CylinderGeometry(r, r, l, n || 10); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return paintC(g); };
   const wh = (n, w, l, r) => { const a = [], o = tn; tn = .22; for (let i = 0; i < n; i++) for (const m of [1, -1]) a.push(C(r, .5, m * w, r, -l / 2 + i * l / (n - 1), 0, Math.PI / 2)); tn = o; return a; }, tt = (v, ...l) => l, K = (v, f) => { const o = tn; tn = v; const g = f(); tn = o; return g; },
     // شاحنة 8x8 مع كابينة وزجاج، ولوح رادار، وصناديق إطلاق

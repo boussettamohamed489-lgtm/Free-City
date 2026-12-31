@@ -60,6 +60,17 @@ const FX = {
     // طلقات متوهجة
     this.tr = []; const g = new THREE.BoxGeometry(.1, .1, 8); this.tm = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), 260); this.tm.frustumCulled = false; this.tm.setColorAt(0, new THREE.Color(1, 1, 1)); this.tm.count = 0; scene.add(this.tm);
   },
+  // الموجة الكهرومغناطيسية: قشرة زرقاء تتمدد بخيوط كهرباء، وحلقة تمشي على الأرض
+  emp(p, R, v) {
+    if (!this.em) { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, uniforms: { a: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec3 o; varying float f; void main(){ o=position; vec4 p=modelViewMatrix*vec4(position,1.); f=1.-abs(dot(normalize(normalMatrix*normal),normalize(p.xyz))); gl_Position=projectionMatrix*p; }', fragmentShader: `varying vec3 o; varying float f; uniform float a,t; float h(vec3 p){ return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5); } float n(vec3 p){ vec3 i=floor(p),u=fract(p); u=u*u*(3.-2.*u); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),u.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),u.x),u.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),u.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),u.x),u.y),u.z); }
+void main(){ vec3 d=normalize(o); float w=n(d*5.+t*1.7)*.6+n(d*12.-t*2.3)*.4; float z=pow(1.-abs(w-.5)*2.,18.); float e=pow(f,3.5); gl_FragColor=vec4((vec3(.12,.5,1.3)*e*.7+vec3(.5,1.3,2.)*z*(.25+e))*a,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` }); this.em = [0, 1].map(() => { const o = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), m.clone()); o.visible = false; o.frustumCulled = false; o.renderOrder = 6; G.scene.add(o); return o; }); }
+    const o = this.em[this.emi = ((this.emi | 0) + 1) % 2]; o.position.copy(p); o.R = R; o.v = v; o.t = 0; o.visible = true; POST.wave(p, 90); for (let i = 0; i < 60; i++) { const w = new V3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(160 + Math.random() * 340); this.fire.add(p, w, .35 + Math.random() * .5, 1.6, .2, 2, 7, 14, 1, .8); } this.fire.add(p, null, .28, 40, 130, 2, 6, 13, 1);
+  },
+  empStep(dt) { for (const o of this.em || []) if (o.visible) { o.t += dt; const r = 12 + o.v * o.t; o.scale.setScalar(r); o.material.uniforms.t.value = o.t * 2; o.material.uniforms.a.value = (QHI ? 1.5 : .65) * Math.pow(Math.max(0, 1 - r / o.R), .7) + .05; if (r > o.R) o.visible = false; else if (Math.random() < dt * 60) { const a = Math.random() * 6.283, x = o.position.x + Math.cos(a) * r, z = o.position.z + Math.sin(a) * r, y = groundY(x, z) + 6; if (Math.hypot(x - CAM.position.x, z - CAM.position.z) < 6000) this.fire.add(new V3(x, y, z), null, .35, 14, 40, .6, 2.2, 5, .8); } } },
+  zap(p, s, big) { const r = Math.random, w = new V3(); for (let k = 0; k < (big ? 4 : 1); k++) { const q = new V3(p.x + (r() - .5) * s, p.y + (r() - .2) * s, p.z + (r() - .5) * s); for (let i = 0; i < 7; i++) { this.fire.add(q, null, .14 + r() * .1, .9, .5, 3, 9, 18, 1); q.add(w.set(r() - .5, r() - .5, r() - .5).multiplyScalar(s * .35)); } } if (big) this.fire.add(p, null, .2, s, s * 2.6, 1.2, 4, 9, .9); },
   // سحابة التخفي: كتلة كثيفة حول الطائرة وموجة تنتشر، ثم ذيل يستمر معها
   cloud(p, v, k) {
     const w = new V3(), r = Math.random, S = this.smoke, hi = QHI ? 1 : .6, n = (k ? 6 : 130) * hi;
@@ -82,7 +93,7 @@ const FX = {
   spark(p) { this.fire.add(p, null, .16, 1, 2.6, 12, 7, 2.5, 1); this.smoke.add(p, null, .9, .6, 3, .15, .14, .13, .5); },
   trail(p, s) { this.smoke.add(p, null, 3.4, s, s * 5.2, .62, .58, .54, .7); },
   tracer(p, v, team, own, dmg, life, big) { if (this.tr.length < 258) this.tr.push({ p: p.clone(), v: v.clone(), team, own, dmg, l: life || 1.7, big }); },
-  update(dt) {
+  update(dt) { this.empStep(dt);
     for (const o of this.sw) if (o.visible) { o.l -= dt; const t = 1 - o.l / o.t; if (o.l <= 0) { o.visible = false; continue; } o.scale.setScalar(o.s * (.15 + .85 * Math.pow(t, .55))); o.material.uniforms.a.value = 1.3 * (1 - t) * (1 - t); }
     this.deb = this.deb.filter(b => { b.l -= dt; b.v.y -= 22 * dt; b.v.multiplyScalar(1 - .5 * dt); b.p.addScaledVector(b.v, dt); if ((b.t -= dt) <= 0) { b.t = .016; this.fire.add(b.p, null, .14, b.z * 1.2, b.z * .5, 7, 2.6, .5, 1); this.smoke.add(b.p, null, 1.5, b.z * 1.4, b.z * 6, .06, .055, .05, .7); } return b.l > 0 && b.p.y > groundY(b.p.x, b.p.z); });
     this.smoke.update(dt); this.fire.update(dt); this.shake *= Math.exp(-dt * 3.5);
@@ -109,7 +120,7 @@ const SND = {
   play(n, vol, rate, delay, cut) { const b = this.B[n]; if (!this.c || !b) return false; const c = this.c, s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = vol * b.nv; if (cut) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; s.connect(f); f.connect(g); } else s.connect(g); g.connect(this.m); s.start(c.currentTime + (delay || 0)); return true; },
   loopOf(n) { this.LP ||= {}; if (this.LP[n]) return this.LP[n]; const b = this.B[n]; if (!b) return null; const c = this.c, s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = .05; s.loopEnd = b.duration - .05; g.gain.value = 0; s.connect(g); g.connect(this.m); s.start(); return this.LP[n] = { s, g, nv: b.nv }; },
   setMute(v) { this.mute = v; if (this.m) this.m.gain.value = v ? 0 : .5; },
-  engine(thr, spd, on, type) { if (!this.c) return; if (type) this.ty = type; const ty = this.ty, E = /^(su|mig)/.test(ty) ? 'engsu' : /^(f22|j2)/.test(ty) ? 'eng22' : 'eng', A = E == 'eng22' ? 'ab22' : 'ab', T0 = this.c.currentTime;
+  engine(thr, spd, on, type) { if (!this.c) return; if (type) this.ty = type; const ty = this.ty, E = /^(su|mig)/.test(ty) ? 'engsu' : /^(f22|j2|x77)/.test(ty) ? 'eng22' : 'eng', A = E == 'eng22' ? 'ab22' : 'ab', T0 = this.c.currentTime;
     if (this.loopOf(E) && this.loopOf(A)) { const a = clamp((thr - 1) / .3, 0, 1), set = { [E]: [.55 + thr * .5, .62 + thr * .42], [A]: [a * 1.5, .92 + a * .12], whine: [.16 * thr, .7 + thr * .4], wind: [clamp(spd / 420, 0, 1) * .4, .8 + spd / 900] }; for (const n of [...Object.keys(this.LP), 'whine', 'wind']) { const l = this.loopOf(n); if (!l || n == 'gun' || n == 'gau') continue; const w = set[n]; l.g.gain.setTargetAtTime(on && w ? w[0] * l.nv * .7 : 0, T0, .12); if (w) l.s.playbackRate.setTargetAtTime(w[1], T0, .15); } if (on && a > .05 && !this.wasAB) this.play('reheat', .5, 1.6); this.wasAB = a > .05; for (const n of ['gun', 'gau']) if (this.LP[n] && T0 - this.gT > .13) this.LP[n].g.gain.setTargetAtTime(0, T0, .03); on = 0; } const t = this.c.currentTime, s = (p, v) => p.setTargetAtTime(v, t, .12), ab = clamp((thr - 1) / .3, 0, 1); on = on ? 1 : 0;
     s(this.eng.g.gain, on * (.1 + thr * .2)); s(this.eng.F.frequency, 180 + thr * 650); s(this.ab.g.gain, on * ab * .95); s(this.wind.g.gain, on * clamp(spd / 420, 0, 1) * .13); s(this.wg.gain, on * .012 * thr); s(this.whine.frequency, 700 + thr * 1500); },
   // نغمة: 0 صمت، 1 بحث، 2 قفل، 3 إنذار صاروخ

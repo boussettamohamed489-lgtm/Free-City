@@ -2,7 +2,7 @@
 'use strict';
 const ACC = {
   SRV: 'https://script.google.com/macros/s/AKfycbwVfPYM6oUiBSa4tLxv-qCYms-Y_gXFb6v46Qth4RqIrQWzrUobAYXIZDULyNFtwmcNCQ/exec', LIST: 'https://raw.githubusercontent.com/boussettamohamed489-lgtm/Free-City/main/events/server.txt',
-  me: null, on: !window.claude, onchange() { },
+  me: null, on: !window.claude && !ADMIN, onchange() { },
   load() { try { const a = JSON.parse(localStorage.getItem('ash_acc') || 'null'); if (a && ['mail', 'discord', 'guest'].includes(a.k)) this.me = a; } catch { } return this.me; },
   save() { try { this.me ? localStorage.setItem('ash_acc', JSON.stringify(this.me)) : localStorage.removeItem('ash_acc'); } catch { } this.onchange(); },
   key() { return 'ash_rec_' + (this.me?.id || 'guest'); },
