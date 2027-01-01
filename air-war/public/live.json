@@ -1,16 +1,16 @@
 {
-"v": 12,
+"v": 13,
 "app": 4,
-"note": "وضع هجوم بهيمارس وصاروخ نووي عملاق، القيصر بدون مظلة، راجمة الألف تضرب كل الأهداف، ولعب أخف",
+"note": "منازل بتفاصيل حقيقية، درون إريفي المغربي المسلح وTB2 وأقنجي، وأربع منظومات دفاع: ثاد وإس-400 والشعاع الحديدي وبانتسير",
 "url": "https://github.com/boussettamohamed489-lgtm/Free-City",
 "files": {
 "adf.js": [
-"13ed521b74e2a3c620a9c152a531235743c4356e56d878a4a506f1b0bad3ff85",
-19665
+"0b0bf7c17de8ba2c4ee341ae1060ef7a59e1502fce15e7a89db001c397e4e7bb",
+24338
 ],
 "arms.js": [
-"3005af26439292fef77609262ba5e9e166215b55ab7fbe8c26675ee642fc17fc",
-5074
+"8f19410e938d3c7728feb18682c616111b5027aec4e9a00bc6d332eb0860334f",
+5091
 ],
 "art/cover.jpg": [
 "077bc24baad8a67d30a0d2d6401446f8ff6d7b1341f37045b26a39356127c788",
@@ -33,12 +33,12 @@
 16344
 ],
 "cities.js": [
-"e4828ec26e185a2b3cc6133dd0056c00af41665882ec9637715fb29de5cafe69",
-25045
+"ca00cf76f8d2598f1db22b715a3d9a82c1d5d6d4614a19fffb33844d3a5a6feb",
+24078
 ],
 "defense.js": [
-"556346cf6b58c15efbc1aa1e4f5dc530ec7804d8cc54e70d62d9b0d83f80ea62",
-54098
+"fed7d99b59297d2ceeedad621b87f1ff4ad5307b871358ee2c3b9dc7df85e5f3",
+63079
 ],
 "detail.js": [
 "110685204afb0c370af3a9926799ba2a021616df057bbad235797bdbd24b4fa4",
@@ -105,24 +105,28 @@
 21443
 ],
 "game.js": [
-"7daf21822d57c144766c80ab2056693aaf9afdf7571ffce5d441323fd654aec5",
-90640
+"dce2906d08f1752b818bb6855296349b05edca73fd9182208c62b8dec9369187",
+91242
 ],
 "gold.js": [
 "5a9345f35fe1fa75fed85e0ddccb74231d8d47d888552bc2532656e45fc055b5",
 2533
+],
+"houses.js": [
+"e9b85a229de8218a84c88333d6ac41fdb8e2919a47b8484d0f57d42c322ec042",
+21868
 ],
 "hud.js": [
 "d92f597baa39f31c88fc0c36ab18df6ef8c6d95f990cbc93beae351490b178b4",
 14105
 ],
 "index.html": [
-"40bfd3d026a2c241456c0544028f14d11cd9c3094bfcfe21f417220aa587afa8",
-30270
+"2c9382298fc062f5178cd7cff204343d5a83f9690c7fff279c0ccf36d0a51121",
+30304
 ],
 "jets.js": [
-"2ea685f35772eca2b4d2c0d70d775742de46915988679618e65e4b879273f470",
-63601
+"5418d3c37804ec385a290e712e85155faeaff1ab84bf2b52afefe5bc0f1cfd1b",
+65555
 ],
 "jets/CREDITS.txt": [
 "9bc0761c30ba1ab81a6c24f2db80e13ea09fe4efb33d5c501623ae1f2ea42df1",
@@ -155,6 +159,14 @@
 "jets/a10_A-10-isolant.jpg": [
 "627fafff2f3413195236c809c15c1a07142eb937dbee8c569a36a60dd78f294e",
 10084
+],
+"jets/akinci.json": [
+"e563c2b33747648051880fb6f74c2ff5414fb4afec0ef80e68ceaae7c7596d83",
+361989
+],
+"jets/akinci_skin.jpg": [
+"e396b07d977d70145630119aa95bfed0cdb8d953110c19e0ac56d6d9bff89da8",
+108887
 ],
 "jets/b21.json": [
 "57c7f4dc0b245b906ab6bf507060a44704faae0bee871c97f1cea2d60cb23dd3",
@@ -252,6 +264,14 @@
 "ef349a2f5761244f4a7e48c783fa1df119fa751a3d09f19490a5393ade655120",
 445032
 ],
+"jets/irifi.json": [
+"33b852daca7565cb737e526610e33ef98f61d2a96037b4a7636cfe24cf839d1c",
+262083
+],
+"jets/irifi_skin.jpg": [
+"655d2b2855f5a6aee1f80242ba918603c9a1f3837f87bcf0523ff6bdf7c70c0a",
+126365
+],
 "jets/j20.json": [
 "6f09de1af008528056a27f1c28823dcb10bf89c7b6e985c3acc38b5812c77f30",
 364471
@@ -291,6 +311,10 @@
 "jets/j25_x5.jpg": [
 "93227aa49237a94409de85c3ade264acc0e9f5d393b698823acd9c57edb5a3c7",
 27748
+],
+"jets/ma_flag.jpg": [
+"f4273120de0707864521cb8e47d62f857ccaa0838280fd09f2457cf63d9dc3de",
+7277
 ],
 "jets/mig21.json": [
 "d7ac123ebee3b3ca0026b85acb195af7fed7f5c2515ed7b050d45790e26d9fc9",
@@ -359,6 +383,14 @@
 "jets/su57_Gear.jpg": [
 "4de0d48629eee9c3da5cbdcb9e10a538abca3894f6b22786bf6cacec666db387",
 8348
+],
+"jets/tb2.json": [
+"c54d8e24d21db288a2d8b617e47a0408131c0ffc766c32fa662b056169446ab0",
+175776
+],
+"jets/tb2_skin.jpg": [
+"5af4394d25c177b114c58a09a63a34ca8d809a6c5c38bef86bbec3288f6a29af",
+110674
 ],
 "jets/tsar.json": [
 "ecfbb5e0904e01397fc9df2a23fc54a3f386682ce36a584e908d73499181ff8b",
@@ -429,8 +461,8 @@
 8806
 ],
 "main.js": [
-"46b583f4889e6e8655b6035487284835408bda9ca9d4a464909e69d60c00fbd0",
-46414
+"ded09652b367a22506898aecb4ee6c24c5096b926b845a732f4006fe1974f859",
+46575
 ],
 "man.js": [
 "ce7086f98fc0de277c34b0aebb93ce0ce53eecf28314d4368bc53d4be25cdc04",
@@ -477,8 +509,8 @@
 14637
 ],
 "near.js": [
-"b38a6410bcb35b1e542cfc75e40ee034b279ab94a62b76ffe5e81124cc0f744f",
-11196
+"b05a9055ebbe4a7773f499d32d43859c700a62e7da83019449636a41cd44df7a",
+11227
 ],
 "net.js": [
 "cb0893c74985dbd766dbf7ea85f0956cc5cab5840276858792836abc51269bf7",
@@ -645,8 +677,8 @@
 669884
 ],
 "town.js": [
-"b17a2c5177fb5604b2b5cf28eefd205a9a21e62b87e9c94e557c1b503559f8d3",
-25409
+"461a40416d6c8f832b2438bb1d8b3b938b0da4dd4254a3992293e1b69ec0070e",
+25982
 ],
 "world.js": [
 "79aa5e7a16eed45bf7e5b6369681f2f8975e03fa0cba48594629ed6aa04f5b9a",

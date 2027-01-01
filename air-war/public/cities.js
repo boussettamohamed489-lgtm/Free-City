@@ -57,7 +57,7 @@ c*=1.-.45*smoothstep(3.45,3.60,q.y)*step(q.y,3.74); c=mix(c,vec3(.63,.62,.60),st
 function towerGeo(k) {
   const P = [], N = [], U = [], C = [], T = 28;
   const quad = (a, b, c, d, uv, s0, s1, f = [1, 1, 1]) => { const e = t1.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).clone(), n = t2.set(d[0] - a[0], d[1] - a[1], d[2] - a[2]).clone(), m = e.cross(n).normalize(); for (const [p, q, s] of [[a, 0, s0], [b, 1, s0], [c, 2, s1], [a, 0, s0], [c, 2, s1], [d, 3, s1]]) { P.push(...p); N.push(m.x, m.y, m.z); U.push(...uv[q]); C.push(f[0] * s, f[1] * s, f[2] * s); } };
-  const flat = [[.002, .001], [.007, .001], [.007, .004], [.002, .004]]; // بقعة سادة من الصورة للسطوح
+  const flat = k == 5 ? HOME.PL : [[.002, .001], [.007, .001], [.007, .004], [.002, .004]]; // بقعة سادة من الصورة للسطوح
   const box = (x, y, z, w, d, h, o = {}) => {
     const a = x - w / 2, b = x + w / 2, c = z - d / 2, e = z + d / 2, Y = y + h, f = o.c, s0 = o.p ? .9 : y < 1 ? .62 : .92, wall = (p, q, L, off) => quad([p[0], y, p[1]], [q[0], y, q[1]], [q[0], Y, q[1]], [p[0], Y, p[1]], o.p ? flat : [[off / T, y / T], [(off + L) / T, y / T], [(off + L) / T, Y / T], [off / T, Y / T]], s0, 1, f);
     wall([a, e], [b, e], w, 0); wall([b, c], [a, c], w, 7); wall([b, e], [b, c], d, 3.5); wall([a, c], [a, e], d, 10.5); if (!o.n) quad([a, Y, e], [b, Y, e], [b, Y, c], [a, Y, c], flat, o.p ? 1.05 : .62, o.p ? 1.05 : .62, f);
@@ -74,8 +74,7 @@ function towerGeo(k) {
   if (k == 2) { box(-13, -4, 0, 18, 44, 68); box(13, -4, 0, 18, 44, 60); box(0, -4, 0, 10, 16, 70); top(-13, 0, 18, 44, 64); top(13, 0, 18, 44, 56); plain(0, 66, 0, 5, 5, 5, G); S = [46, 44, 64]; }
   if (k == 3) { box(0, -4, -16, 40, 16, 46); box(-13, -4, 8, 14, 32, 39); box(13, -4, 8, 14, 32, 39); top(0, -16, 40, 16, 42); top(-13, 8, 14, 32, 35); top(13, 8, 14, 32, 35); S = [40, 48, 42]; }
   if (k == 4) { box(0, -4, 0, 50, 42, 18); box(-6, 14, -4, 32, 28, 12); top(0, 0, 50, 42, 14); top(-6, -4, 32, 28, 26); plain(8, 0, 22.4, 20, 3, 4, [.75, .28, .2]); S = [50, 42, 26]; }
-  if (k == 5) for (const [x, z, r] of [[-13, -14, 0], [13, -13, 1], [-12, 13, 1], [13, 14, 0]]) { // أربع فلل بسقوف قرميد
-    const w = r ? 14 : 17, d = r ? 17 : 13, c = [[.72, .33, .22], [.6, .3, .22], [.42, .4, .42], [.75, .42, .26]][(x > 0) + (z > 0) * 2], a = w / 2 + .9, b = d / 2 + .9, i = Math.min(w, d) * .32, y = 6.8, Y = 10.4; box(x, -4, z, w, d, 11, { n: !QHI }); quad([x - a, y, z + b], [x + a, y, z + b], [x + i * (w > d ? .8 : .05), Y, z], [x - i * (w > d ? .8 : .05), Y, z], flat, .95, 1.1, c); quad([x + a, y, z - b], [x - a, y, z - b], [x - i * (w > d ? .8 : .05), Y, z], [x + i * (w > d ? .8 : .05), Y, z], flat, .85, 1, c); quad([x + a, y, z + b], [x + a, y, z - b], [x + i * (w > d ? .8 : .05), Y, z], [x + i * (w > d ? .8 : .05), Y, z], flat, .9, 1, c); quad([x - a, y, z - b], [x - a, y, z + b], [x - i * (w > d ? .8 : .05), Y, z], [x - i * (w > d ? .8 : .05), Y, z], flat, .8, 1, c); if (!LITE) plain(x + w * .2, 6, z + 1, 1.4, 1.4, 5, L); if (QHI) plain(x, 0, z + d / 2 + 1.4, 5, 2.8, .4, L); S = [46, 46, 11]; }
+  if (k == 5) { HOME.villas(quad); S = [46, 46, 11]; } // أربع فلل: houses.js
   if (k == 6) { box(0, -4, 0, 34, 34, 14); plain(0, 10, 0, 35, 35, 1.2, L); let r = 16, y = 10; for (const [h, q] of [[60, 15], [50, 13], [40, 11], [24, 9]]) { ring(y, r, y + h, q, 12, .26); ring(y + h - .1, q + .7, y + h + 1.6, q + .7, 12, 0, L); r = q - .6; y += h; } ring(y, 8, y + 12, .6, 12, 0, G); plain(0, y + 8, 0, .8, .8, 34, L); S = [34, 34, 196]; }
   const g = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); g.userData = { w: S[0], d: S[1], h: S[2] }; return g;
 }
@@ -85,7 +84,7 @@ const GLASS = [[1, 1, 1], [.78, .92, 1.02], [1.05, .9, .7], [.76, .98, .92], [.6
 const FARC = []; // مجموعات المباني، والبعيد الصغير منها ينشال من الرسم
 function cullCity(p, d) { for (const m of FARC) m.visible = m.cc.distanceTo(p) - m.cr < d * m.fk; }
 function buildCity(scene, q) {
-  const kinds = [0, 1, 2, 3, 4, 5, 6].map(towerGeo), F = [0, 1, 2].map(k => streetWall(facade(k, LITE))), mats = [F[0], F[1], F[2], F[2], F[1], streetWall(F[2].clone(), 1), F[0]], B = WORLD.block, sec = {}, R = rng(4242);
+  const kinds = [0, 1, 2, 3, 4, 5, 6].map(towerGeo), F = [0, 1, 2].map(k => streetWall(facade(k, LITE))), mats = [F[0], F[1], F[2], F[2], F[1], HOME.mat(), F[0]], B = WORLD.block, sec = {}, R = rng(4242);
   WORLD.cities.forEach((T, n) => {
     const ci = Math.round(T.x / B), cj = Math.round(T.z / B), m = Math.ceil(T.r / B) + 1;
     for (let i = ci - m; i < ci + m; i++) for (let j = cj - m; j < cj + m; j++) {

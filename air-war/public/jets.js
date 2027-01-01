@@ -74,9 +74,12 @@ Object.assign(JETS.j20, { ext: { lr: ['PL-15', 4], arm: ['YJ-91', 2] } });
   { const b = JETS.b21; delete JETS.b21; JETS.b21 = b; }
   Object.assign(JETS, o);
   JETS.uavk = { name: 'شاهد-238', ar: 'درون انتحاري نفاث. اقفل على الهدف واضغط انقضاض وينزل عليه لحاله', L: 5.6, span: 4.7, mass: 380, S: 5, ab: 2.7, mil: 2.7, vsl: 215, g: 7, roll: 3.4, rcs: .1, hp: 60, gun: null, w: { ir: '', rad: '', agm: 'رأس متفجر' }, load: [0, 0, 1], uav: 10, noAB: 1, small: 1 };
-  JETS.uavm = { name: 'MQ-9 Reaper', ar: 'درون مسلّح بـ 8 صواريخ هيلفاير. يضرب من بعيد ويرجع لك غيره إذا سقط', L: 10, span: 18, mass: 4700, S: 24, ab: 13, mil: 13, vsl: 150, g: 4, roll: 1.9, rcs: .3, hp: 80, gun: null, w: { ir: '', rad: '', agm: 'AGM-114' }, load: [0, 0, 8], uav: 4, noAB: 1, small: 1, prop: [0, .12, 4.45, 1.35] };
+  JETS.uavm = { name: 'MQ-9 Reaper', ar: 'درون مسلّح بـ 8 صواريخ هيلفاير. يضرب من بعيد ويرجع لك غيره إذا سقط', L: 10, span: 18, mass: 4700, S: 24, ab: 13, mil: 13, vsl: 150, g: 4, roll: 1.9, rcs: .3, hp: 80, gun: null, w: { ir: '', rad: '', agm: 'AGM-114' }, load: [0, 0, 8], uav: 4, noAB: 1, small: 1, prop: [[0, .12, 4.45, 1.35]] };
+  JETS.irifi = { name: 'إريفي', ar: 'درون مغربي مسلّح بـ 10 صواريخ موجّهة، مو انتحاري. سريع وبصمته صغيرة على الرادار', L: 9.6, span: 14.1, mass: 3200, S: 17.5, ab: 10.2, mil: 10.2, vsl: 178, g: 5, roll: 2.3, rcs: .12, hp: 85, gun: null, w: { ir: '', rad: '', agm: 'AGM' }, load: [0, 0, 10], uav: 4, noAB: 1, small: 1, prop: [[0, .18, 4.2, 1.2]] };
+  JETS.tb2 = { name: 'Bayraktar TB2', ar: 'درون تركي خفيف بـ 4 قنابل ذكية. رخيص، فعندك منه 7', L: 6.8, span: 12, mass: 700, S: 5, ab: 2, mil: 2, vsl: 135, g: 4, roll: 2.1, rcs: .15, hp: 60, gun: null, w: { ir: '', rad: '', agm: 'MAM-L' }, load: [0, 0, 4], uav: 7, noAB: 1, small: 1, prop: [[0, .13, 1.66, .82]] };
+  JETS.akinci = { name: 'Bayraktar Akıncı', ar: 'درون تركي ثقيل بمحركين و12 صاروخ. الأقوى حمولة ويتحمل ضربة', L: 12.2, span: 20, mass: 5500, S: 29, ab: 16.5, mil: 16.5, vsl: 160, g: 4, roll: 1.7, rcs: .35, hp: 130, gun: null, w: { ir: '', rad: '', agm: 'MAM-T' }, load: [0, 0, 12], uav: 3, noAB: 1, small: 1, prop: [[3.1, .9, -3.3, 1.25], [-3.1, .9, -3.3, 1.25]] };
 }
-const UAV_IDS = ['uavk', 'uavm'], JET_IDS = Object.keys(JETS).filter(k => !JETS[k].uav);
+const UAV_IDS = ['irifi', 'uavm', 'akinci', 'tb2', 'uavk'], JET_IDS = Object.keys(JETS).filter(k => !JETS[k].uav);
 
 function mergeGeo(list) {
   const P = [], N = [], U = [], I = [], C = [], col = list.some(g => g.attributes.color); let o = 0;
@@ -135,7 +138,7 @@ const JCACHE = {}, GH = {}, gearH = id => GH[id] || 2.2; // ارتفاع كل ط
 const MSHAPE = {
   ir: [3, .064, [[-.4, .3, .22], [.33, .2, .15]], '#b9bcbd', '#23282b', '#8a6d1c'], rad: [3.65, .089, [[-.44, .22, .23], [-.02, .36, .2]], '#c3c6c6', '#d9d9d4', '#8a6d1c'], lr: [4.1, .115, [[-.43, .34, .24], [.02, 1.1, .07]], '#a4a9ab', '#c9cac4', '#8a3a1c'],
   agm: [2.6, .155, [[-.36, .85, .2]], '#565b4c', '#15181a', '#8a6d1c'], arm: [4.2, .127, [[-.42, .4, .24], [.03, .5, .38]], '#d2d2cc', '#8f8a7c', '#8a3a1c'],
-  sam: [5.6, .17, [[-.44, .5, .3], [-.05, 1.6, .16]], '#c9cabf', '#dcdcd3', '#8a3a1c'], lsam: [7.2, .26, [[-.45, .7, .34]], '#b7b9ae', '#d5d3c6', '#8a3a1c'], patriot: [5.2, .13, [[-.43, .34, .22], [.2, .3, .16]], '#c9cabf', '#b9bab0', '#8a3a1c'], barak: [4.5, .115, [[-.43, .34, .2], [-.05, 1.3, .08]], '#d2d3cc', '#d9d9d4', '#1c3f8a'], sling: [4.6, .15, [[-.43, .4, .2], [-.02, 1.5, .1]], '#c9cbc8', '#7e8890', '#1c3f8a'], dome: [3, .08, [[-.42, .3, .16], [.3, .22, .14]], '#cfd0c4', '#5b6167', '#8a6d1c'],
+  sam: [5.6, .17, [[-.44, .5, .3], [-.05, 1.6, .16]], '#c9cabf', '#dcdcd3', '#8a3a1c'], lsam: [7.2, .26, [[-.45, .7, .34]], '#b7b9ae', '#d5d3c6', '#8a3a1c'], patriot: [5.2, .13, [[-.43, .34, .22], [.2, .3, .16]], '#c9cabf', '#b9bab0', '#8a3a1c'], barak: [4.5, .115, [[-.43, .34, .2], [-.05, 1.3, .08]], '#d2d3cc', '#d9d9d4', '#1c3f8a'], sling: [4.6, .15, [[-.43, .4, .2], [-.02, 1.5, .1]], '#c9cbc8', '#7e8890', '#1c3f8a'], thaad: [6.2, .17, [[-.46, .34, .16]], '#c6bfa8', '#8d9296', '#8a3a1c'], s400: [7.5, .26, [[-.45, .5, .34]], '#b9bdb6', '#dcdcd6', '#8a3a1c'], pantsir: [3.2, .085, [[-.44, .22, .14], [.36, .16, .1]], '#8d9182', '#3a3f3c', '#8a6d1c'], dome: [3, .08, [[-.42, .3, .16], [.3, .22, .14]], '#cfd0c4', '#5b6167', '#8a6d1c'],
   manpad: [1.55, .04, [[-.44, .14, .07], [.36, .08, .05]], '#5a5f4b', '#1c2022', '#8a6d1c']
 };
 const MCACHE = {};
@@ -188,6 +191,9 @@ REAL.b21 = { tone: .9, eng: [[3.1, .75, 3.6, .3, .35], [-3.1, .75, 3.6, .3, .35]
 REAL.tsar = { tone: .9, eng: [[3.5, .95, 7.4, .3, .35], [-3.5, .95, 7.4, .3, .35], [5, .85, 7, .3, .35], [-5, .85, 7, .3, .35]], tip: [18.6, .02, 8.4], st: [] };
 REAL.uavk = { tone: 1, eng: [[0, .48, 2.66, .13]], tip: [2.3, 0, 2.2], st: [] };
 REAL.uavm = { tone: 1, eng: [[0, .12, 4.4, .05]], tip: [8.9, .4, .5], st: [[1.7, -.5, .1, 'agm'], [2.9, -.42, .1, 'agm']] };
+REAL.irifi = { tone: 1, eng: [[0, .18, 4.1, .05]], tip: [7.0, .95, 2.4], st: [[1.9, -.36, .7, 'agm'], [3.1, -.32, .85, 'agm'], [4.3, -.28, 1, 'agm']] };
+REAL.tb2 = { tone: 1, ws: .72, eng: [[0, .13, 1.6, .04]], tip: [6.05, .8, .2], st: [[.95, -.08, -.05, 'agm'], [2, -.08, -.05, 'agm']] };
+REAL.akinci = { tone: 1, eng: [[3.1, .96, 1.6, .08], [-3.1, .96, 1.6, .08]], tip: [10, 1.1, .8], st: [[1.7, .03, .1, 'agm'], [4.5, .17, .1, 'agm'], [5.9, .12, .1, 'agm'], [7.2, .08, .1, 'agm']] };
 const RAW = {};
 async function loadJets(cb) {
   const ids = Object.keys(REAL).filter(k => !REAL[k].base), TL = new THREE.TextureLoader(); let n = 0;
@@ -305,13 +311,13 @@ function finishJet(g, P, J) {
     if (J.noAB) continue;
     for (const [s, l] of [[1, 6.4], [.55, 4.2]]) { const c = new THREE.CylinderGeometry(r * s * 1.02, r * s * .12, l, 20, 12, true); c.rotateX(-Math.PI / 2); c.translate(0, 0, l / 2); const o = new THREE.Mesh(c, fm); o.position.set(x, y, z - .1); o.scale.y = sy; o.renderOrder = 5; g.add(o); g.userData.cones.push(o); }
   }
-  if (J.prop) { // مروحة خلفية تدور
-    const [x, y, z, r] = J.prop, p = g.userData.prop = new THREE.Group(), b = []; for (let i = 0; i < 3; i++) { const e = new THREE.BoxGeometry(.13, r, .03); e.rotateY(.5); e.translate(0, r / 2, 0); e.rotateZ(i * 2.094); b.push(e); } p.add(new THREE.Mesh(mergeGeo(b), MATS.dark)); const d = new THREE.Mesh(new THREE.CircleGeometry(r, 24), MATS.disc ||= new THREE.MeshBasicMaterial({ color: 0x20242a, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })); d.renderOrder = 2; p.add(d); p.position.set(x, y, z); g.add(p);
+  g.userData.prop = []; for (const [x, y, z, r] of J.prop || []) { // المراوح تدور
+    const p = new THREE.Group(), b = []; g.userData.prop.push(p); for (let i = 0; i < 3; i++) { const e = new THREE.BoxGeometry(.13, r, .03); e.rotateY(.5); e.translate(0, r / 2, 0); e.rotateZ(i * 2.094); b.push(e); } p.add(new THREE.Mesh(mergeGeo(b), MATS.dark)); const d = new THREE.Mesh(new THREE.CircleGeometry(r, 24), MATS.disc ||= new THREE.MeshBasicMaterial({ color: 0x20242a, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })); d.renderOrder = 2; p.add(d); p.position.set(x, y, z); g.add(p);
   }
   g.userData.tip = P.tip; g.userData.eng = P.eng; return g;
 }
 function setEngine(g, thr, dt) { // thr: 0..1 عادي، حتى 1.3 حارق
-  if (g.userData.prop) g.userData.prop.rotation.z += dt * (18 + thr * 30);
+  for (const p of g.userData.prop) p.rotation.z += dt * (18 + thr * 30);
   const u = g.userData, ab = clamp((thr - 1) / .3, 0, 1); u.flame.uniforms.k.value += (ab - u.flame.uniforms.k.value) * Math.min(1, dt * 6);
   const k = u.flame.uniforms.k.value; for (const c of u.cones) { c.visible = k > .02; c.scale.z = .5 + k * .6; }
   u.glow.color.setRGB(.05 + thr * thr * .42 + ab * 1.9, .014 + thr * thr * .09 + ab * .85, .01 + thr * .01 + ab * .28); if (u.blue) { const c = u.glow.color; c.setRGB(c.b, c.g * 1.3, c.r); }

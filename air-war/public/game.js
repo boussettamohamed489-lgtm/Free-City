@@ -110,9 +110,13 @@ const WPN = {
   barak: { sk: 'r', adv: 1, ar: 'باراك MX', tag: 'B', r: 8500, det: 14000, vl: 1, hard: .75, burn: 5.5, acc: 260, g: 34, dmg: 72, life: 25, sm: 1.4, h: 12 },
   sling: { sk: 'r', adv: 1, ar: 'مقلاع داوود', tag: 'S', r: 10500, det: 16000, vl: 1, hard: .5, burn: 7, acc: 255, g: 36, dmg: 85, life: 30, sm: 1.6, h: 12 },
   mega: { sk: 'r', adv: 1, ar: 'راجمة الألف', tag: 'M', r: 15000, det: 20000, hard: .9, burn: 6, acc: 300, g: 40, dmg: 200, life: 20, sm: 1, h: 12 },
+  thaad: { sk: 'r', adv: 1, ar: 'ثاد THAAD', tag: 'T', r: 14000, det: 20000, hard: .85, burn: 8, acc: 330, g: 40, dmg: 190, life: 34, sm: 2, h: 10 },
+  s400: { sk: 'r', adv: 1, ar: 'إس-400', tag: 'S4', r: 12500, det: 19000, vl: 1, hard: .7, burn: 7.5, acc: 290, g: 35, dmg: 120, life: 33, sm: 2, h: 12 },
+  pantsir: { sk: 'r', adv: 1, ar: 'بانتسير', tag: 'N', r: 6000, det: 10000, hard: .8, burn: 3.4, acc: 330, g: 36, dmg: 60, life: 15, sm: .9, h: 7 },
+  beam: { adv: 1, ar: 'الشعاع الحديدي', tag: 'L', r: 5000, det: 10000, dmg: 45, life: 1, h: 8 },
   dome: { sk: 'r', adv: 1, ar: 'القبة الحديدية', tag: 'D', r: 4300, det: 9000, hard: .9, burn: 3.6, acc: 300, g: 34, dmg: 46, life: 14, sm: .9, h: 7 }
 };
-const ADV = ['patriot', 'barak', 'sling', 'dome'], ELITE = ['tsar', 'b21', 'uavk', 'uavm', 'x77', 'j20', 'f35', 'f22', 'f22x', 'f15x', 'rafale'], DANGER = ['sling', 'patriot', 'barak', 'dome', 'lsam', 'sam'], CLOAK = { on: 12, cd: 40, r: 15000 }, EMP = { r: 9000, v: 2600, off: 30, cd: 45 };
+const ADV = ['patriot', 'barak', 'sling', 'dome'], ELITE = ['tsar', 'b21', 'uavk', 'uavm', 'irifi', 'tb2', 'akinci', 'x77', 'j20', 'f35', 'f22', 'f22x', 'f15x', 'rafale'], DANGER = ['sling', 'patriot', 'barak', 'dome', 'lsam', 'sam'], CLOAK = { on: 12, cd: 40, r: 15000 }, EMP = { r: 9000, v: 2600, off: 30, cd: 45 };
 let mid = 1;
 class Missile {
   constructor(kind, p, v, tgt, own, team) {

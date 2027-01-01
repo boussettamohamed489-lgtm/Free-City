@@ -3,7 +3,7 @@
 const NEAR = {
   init(scene, q) {
     const hi = q.fx, med = !hi && !LITE, n = WORLD.n + 1, ht = this.ht = new THREE.DataTexture(H, n, n, THREE.RedFormat, THREE.FloatType); ht.magFilter = ht.minFilter = THREE.NearestFilter; ht.needsUpdate = true;
-    this.g = [this.grass(hi ? 150 : med ? 100 : 56, hi ? .36 : med ? .42 : .5, 1, 4, hi ? 2 : 1)]; if (!LITE) this.g.push(this.grass(hi ? 104 : 72, hi ? 1.9 : 2.2, 2.6, hi ? 5 : 4, 1)); for (const o of this.g) scene.add(o); this.street(scene, hi, med);
+    this.g = [this.grass(hi ? 150 : med ? 100 : 56, hi ? .36 : med ? .42 : .5, 1, 4, hi ? 2 : 1)]; if (!LITE) this.g.push(this.grass(hi ? 104 : 72, hi ? 1.9 : 2.2, 2.6, hi ? 5 : 4, 1)); for (const o of this.g) scene.add(o); this.street(scene, hi, med); HOME.init(scene);
   },
   // شبكة ثابتة تلف حول الكاميرا، والارتفاع واللون ينحسبون على كرت الشاشة فما تكلف المعالج شي
   grass(N, S, k, B, seg) {
@@ -54,7 +54,7 @@ vC=gc*sun*1.25; vFogW=p-cameraPosition; gl_Position=projectionMatrix*viewMatrix*
     for (const m of this.im) m.instanceMatrix.needsUpdate = true; if (C.instanceColor) C.instanceColor.needsUpdate = true;
   },
   step() {
-    const p = CAM.position, h = p.y - groundY(p.x, p.z), on = G.state == 'play', a = on && h < (LITE ? 60 : 120); this.g.forEach((o, i) => { o.visible = a && h < (i ? 120 : LITE ? 25 : 34); if (o.visible) { const u = o.material.uniforms, q = FOOT.pad; u.uC.value.copy(p); q ? u.uM.value.set(q.x, q.z, q.len, q.h) : u.uM.value.set(0, 0, -1, 0); } });
+    HOME.step(); const p = CAM.position, h = p.y - groundY(p.x, p.z), on = G.state == 'play', a = on && h < (LITE ? 60 : 120); this.g.forEach((o, i) => { o.visible = a && h < (i ? 120 : LITE ? 25 : 34); if (o.visible) { const u = o.material.uniforms, q = FOOT.pad; u.uC.value.copy(p); q ? u.uM.value.set(q.x, q.z, q.len, q.h) : u.uM.value.set(0, 0, -1, 0); } });
     const s = on && h < (LITE ? 160 : 420) && !!cityAt(p.x, p.z); for (const m of this.im) m.visible = s; if (!s) return; const i = Math.floor(p.x / 140), j = Math.floor(p.z / 140), k = i + ',' + j + ',' + !!FOOT.pad; if (k != this.k) { this.k = k; this.fill(i, j); }
   }
 };
