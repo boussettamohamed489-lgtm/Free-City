@@ -1,7 +1,7 @@
 // Every spoken line of the game: who says it and the text.  node voice/lines.mjs > voice/lines.json
 import fs from 'fs'; const S = fs.readFileSync(new URL('../game/src/story.js', import.meta.url), 'utf8'), T = fs.readFileSync(new URL('../game/src/talk.js', import.meta.url), 'utf8'), o = [];
 const add = (w, t) => { if (!o.some(l => l[0] === w && l[1] === t)) o.push([w, t]); };
-for (const m of S.matchAll(/\.(say|narr|vo|line)\(o, (?:'(\w+|القصة)', )?'([^']+)'/g)) add(m[1] === 'say' ? m[2] : m[1] === 'vo' ? 'akh' : 'narr', m[3]);
+for (const m of S.matchAll(/\.(say|narr|vo|mum|line)\(o, (?:'(\w+|القصة)', )?'([^']+)'/g)) add(m[1] === 'say' ? m[2] : m[1] === 'mum' ? 'mmi' : m[1] === 'vo' ? 'akh' : 'narr', m[3]);
 const i = T.indexOf('const SAY = {'), SAY = eval('(' + T.slice(i + 12, T.indexOf('\n};', i) + 2) + ')');
 for (const t of ['السلام عليكم!', 'شنو الجديد؟', 'فين نمشي هنا؟', 'هضر ليا على المدينة', 'بسلامة']) for (const w of ['akh', 'm', 'f']) add(w, t);
 for (const w of ['m', 'f', 'om', 'of']) add(w, 'السلام عليكم. وصّلني عافاك، وبشوية فالطريق.');
