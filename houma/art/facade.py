@@ -1,6 +1,6 @@
 # Facade pieces as height fields: colour + tint mask, normal + glass + roughness. One piece is 3.2 m wide and 3.15 m high.
 import numpy as np; from PIL import Image,ImageDraw,ImageFont; from scipy.ndimage import gaussian_filter as G,zoom
-R=768; OUT=512; W,Hh=3.2,3.15; yy,xx=np.mgrid[0:R,0:R]; X=(xx+.5)/R*W; Y=(R-yy-.5)/R*Hh; rng=np.random.default_rng(4)
+R=1536; OUT=1024; W,Hh=3.2,3.15; yy,xx=np.mgrid[0:R,0:R]; X=(xx+.5)/R*W; Y=(R-yy-.5)/R*Hh; rng=np.random.default_rng(4)
 def noise(s,o=4,k=0):
     r=np.random.default_rng(k); a=np.zeros((R,R))
     for i in range(o):
@@ -78,5 +78,5 @@ sign(a,0x1e6b46)                                                                
 if __name__=='__main__':
     O=[m.done() for m in L]; im=np.zeros((OUT*4,OUT*4,4),'u1'); nm=im.copy()
     for i,(c,n) in enumerate(O): y,x=divmod(i,4); im[y*OUT:(y+1)*OUT,x*OUT:(x+1)*OUT]=c; nm[y*OUT:(y+1)*OUT,x*OUT:(x+1)*OUT]=n
-    Image.fromarray(im).save('../game/assets/fac_c.webp',quality=90,exact=True,method=6); Image.fromarray(nm).save('../game/assets/fac_n.webp',quality=92,exact=True,method=6)
+    Image.fromarray(im).save('../game/assets/fac_c.webp',quality=95,exact=True,method=4); Image.fromarray(nm).save('../game/assets/fac_n.webp',quality=95,exact=True,method=4)
     v=im[...,:3]/255.*(im[...,3:]/255.*(H(0xe8cfa8)-1)+1); Image.fromarray((v*255).astype('u1')).save('fac.jpg')
