@@ -1,0 +1,4 @@
+// The finest fighters: every point of the mesh and the large pictures, in small numbers.  node slimhd.mjs id...
+import { NodeIO } from '@gltf-transform/core'; import { KHRONOS_EXTENSIONS } from '@gltf-transform/extensions'; import { weld, quantize, prune } from '@gltf-transform/functions'; import fs from 'fs';
+const io = new NodeIO().registerExtensions(KHRONOS_EXTENSIONS), IN = '../hum/outm2/', OUT = '../maroc/game/assets/hh/'; fs.mkdirSync(OUT, { recursive: true });
+for (const id of process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(IN).map(f => f.replace('.glb', ''))) { const d = await io.read(IN + id + '.glb'); await d.transform(weld(), prune({ keepExtras: true }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeWeight: 8 })); await io.write(OUT + id + '.glb', d); console.log(id, fs.statSync(OUT + id + '.glb').size >> 10, 'KB'); }
