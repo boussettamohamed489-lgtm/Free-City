@@ -1,4 +1,4 @@
-package com.houma.maroc;
+package com.grandauto.maroc;
 import android.app.Activity; import android.content.Intent; import android.net.Uri; import android.os.Build; import android.os.Bundle; import android.view.View; import android.speech.tts.TextToSpeech; import android.view.WindowManager; import android.webkit.*; import java.io.*; import java.util.*;
 /** The game's page, kept inside the app and shown over the whole screen. */
 public class Main extends Activity {
