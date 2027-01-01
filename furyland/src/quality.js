@@ -1,0 +1,3 @@
+// How much the device can carry. The game starts from a guess and steps down if it runs slowly.
+export const LEVELS = { low: { tex: 256, aniso: 1, shadow: 1024, shR: 38, trees: .55, lod: .6, grass: 9000, grassR: 36, fx: 0, pr: .8, bots: .8 }, mid: { tex: 512, aniso: 2, shadow: 1536, shR: 52, trees: .8, lod: .85, grass: 26000, grassR: 48, fx: 1, pr: 1.15, bots: 1 }, high: { tex: 512, aniso: 6, shadow: 2048, shR: 66, trees: 1, lod: 1.15, grass: 60000, grassR: 64, fx: 1, pr: 1.6, bots: 1 } };
+export function guess() { const m = navigator.deviceMemory || 4, c = navigator.hardwareConcurrency || 4, t = matchMedia('(pointer:coarse)').matches; return t ? (m >= 8 && c >= 8 ? 'mid' : 'low') : m >= 8 && c >= 6 ? 'high' : 'mid'; }

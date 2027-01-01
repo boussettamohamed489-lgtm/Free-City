@@ -1,0 +1,1 @@
+cd ../fury; npx esbuild tools/prev/chars.js --bundle --format=esm --outfile=tools/prev/chars.out.js --log-level=error && sed 's#glbs.html#chars.html#' tools/gl.cjs > tools/gl2.cjs && timeout 55 node tools/gl2.cjs $1 "$2" ${3:-1600} ${4:-1000}

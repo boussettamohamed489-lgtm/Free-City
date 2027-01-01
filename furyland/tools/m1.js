@@ -1,0 +1,2 @@
+await p.click("[data-a=guest]");await sleep(200);await p.click("[data-a=play]");await wait(()=>fury.state==="play"&&!fury.busy);
+console.log(await ev(()=>{const G=fury.game;fury.state="x";for(let i=0;i<200;i++)G.update(.05);G.use();let n=0;const a=performance.now();while(G.me.mode!=="foot"&&n<3000){G.update(.05);n++}const c=performance.now();for(let i=0;i<200;i++)G.update(.05);fury.state="play";return JSON.stringify({t:G.t,n,mode:G.me.mode,left:G.left,pos:G.me.pos,ms:(performance.now()-c)/200})}));await sleep(1200);await shot("b3");

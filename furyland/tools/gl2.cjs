@@ -1,0 +1,2 @@
+// node gl.cjs out.png '{"f":[...]}' w h  — looks at a row of GLB files (served from the scratchpad)
+const {open}=require('./shot.cjs');const [,,out,q,w,h]=process.argv;(async()=>{const x=await open(__dirname+'/../..','fury/tools/prev/chars.html#'+encodeURIComponent(q),{w:+w||1600,h:+h||1000});x.p.on('pageerror',()=>process.exit(1));await x.p.waitForFunction(()=>document.title==='ok',null,{timeout:30000});await x.p.screenshot({path:out});await x.end()})().catch(e=>{console.log(String(e).slice(0,300));process.exit(1)})
