@@ -1,4 +1,5 @@
-import { THREE, merge, solidMat, box, cyl, ball, tor, slab, clamp, lerp, damp, smooth, wrapA } from './util.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { lowGeo, THREE, merge, solidMat, box, cyl, ball, tor, slab, clamp, lerp, damp, smooth, wrapA } from './util.js';
 import { heightAt, roadDist, SEA } from './terrain.js';
 import { groundAt, collide, fits } from './physics.js';
 // Ten vehicles, each skinned over its own cross-sections. Forward is +z.
@@ -31,7 +32,10 @@ export const CARS = {
 };
 const geoC = {}, whC = {}, up = new THREE.Vector3(0, 1, 0), va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), m4 = new THREE.Matrix4(); export const carMat = solidMat({ envMapIntensity: 1.25 });
 export const carGeo = t => geoC[t] ||= merge(CARS[t].g()), wheelGeo = t => whC[t] ||= wheel(CARS[t].r, CARS[t].w, CARS[t].k, t === 'aero' ? 0x2a2e33 : t === 'monster' ? 0xe06a1c : t === 'volt' ? 0x3fd8ff : CH);
+const farC = {}, farGeo = t => farC[t] ||= (() => { const c = CARS[t], L = [carGeo(t)]; if (c.r) for (const z of [c.wh[1], c.wh[2]]) for (const s of c.two ? [0] : [1, -1]) L.push(wheelGeo(t).clone().translate(s * (c.wh[0] - c.w * .3), c.r, z)); return lowGeo(mergeGeometries(L), .13); })();
 export class Car {
+  /** Less work for cars far from the eye. */
+  lod(d, k) { const far = d > 34 * k ? 1 : 0; this.root.visible = d < 360; this.body.castShadow = d < 90; if (far === this.far) return; this.far = far; this.body.geometry = far ? farGeo(this.type) : carGeo(this.type); for (const w of this.wheels) w.visible = !far; }
   constructor(type, x, z, yaw, id) { const c = this.c = CARS[type]; this.type = type; this.id = id; this.pos = new THREE.Vector3(x, heightAt(x, z) + .05, z); this.yaw = yaw; this.v = new THREE.Vector3(); this.vy = 0; this.hp = c.hp; this.seats = c.s.map(() => null); this.steer = 0; this.spin = 0; this.root = new THREE.Group(); const b = this.body = new THREE.Mesh(carGeo(type), carMat); b.castShadow = b.receiveShadow = true; this.root.add(b); this.wheels = []; if (c.r) for (const z2 of [c.wh[1], c.wh[2]]) for (const s of c.two ? [0] : [1, -1]) { const w = new THREE.Mesh(wheelGeo(type), carMat); w.position.set(s * (c.wh[0] - c.w * .3), c.r, z2); w.castShadow = true; w.rotation.order = 'YXZ'; this.root.add(w); this.wheels.push(w); } this.q = new THREE.Quaternion(); this.n = new THREE.Vector3(0, 1, 0); this.air = false; this.alt = 0; this.pos.y = this.ground(x, z); this.sync(); this.root.updateMatrixWorld(); }
   ground(x, z) { return Math.max(groundAt(x, z, this.pos.y + .2, .3, .55), SEA - (this.c.fly ? -.6 : .8)); }
   get driver() { return this.seats[0]; } get speed() { return Math.hypot(this.v.x, this.v.z); } get fwd() { return this.v.x * Math.sin(this.yaw) + this.v.z * Math.cos(this.yaw); }

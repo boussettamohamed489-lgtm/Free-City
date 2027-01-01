@@ -1,0 +1,2 @@
+await p.click("[data-a=guest]");await sleep(300);const g=async(n,f)=>{await ev(f);await sleep(1000);await shot(n)};
+await g("v5",()=>fury.menu.friends());await g("v6",()=>fury.menu.home());await ev(()=>{fury.menu.app.game={me:{alive:true}};});await ev(()=>fury.menu.discord());await sleep(500);await shot("v7");await ev(()=>{fury.game=null;fury.menu.shut();fury.menu.ranks()});await sleep(600);await shot("v8");await ev(()=>fury.menu.map());await sleep(900);await shot("v9");
