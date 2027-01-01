@@ -26,3 +26,5 @@ export const box = (w, h, d, r = .02) => r ? new RB(w, h, d, 2, Math.min(r, w * 
 import { RoundedBoxGeometry as RB } from 'three/addons/geometries/RoundedBoxGeometry.js';
 /** A side profile [[x,y]...] pushed out to width w along z, with a small bevel. */
 export function slab(pts, w, bev = .01) { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: Math.max(.001, w - bev * 2), bevelEnabled: bev > 0, bevelSize: bev, bevelThickness: bev, bevelSegments: 2, curveSegments: 8 }); g.translate(0, 0, -w / 2 + bev); return g; }
+
+export const el = (t, o = {}, ...c) => { const e = document.createElement(t); for (const k in o) k === 'on' ? e.addEventListener('click', o.on) : k in e ? e[k] = o[k] : e.setAttribute(k, o[k]); e.append(...c); return e; };

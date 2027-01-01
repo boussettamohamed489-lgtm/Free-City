@@ -1,0 +1,3 @@
+import java.io.*; import java.nio.file.*; import java.security.*; import java.util.*;
+/** java Sign.java keystore passwordfile list out: puts the signature in front of the list. */
+class Sign { public static void main(String[] a) throws Exception { char[] p = new String(Files.readAllBytes(Paths.get(a[1]))).trim().toCharArray(); KeyStore k = KeyStore.getInstance(new File(a[0]), p); PrivateKey q = (PrivateKey) k.getKey(k.aliases().nextElement(), p); byte[] b = Files.readAllBytes(Paths.get(a[2])); Signature s = Signature.getInstance("SHA256withRSA"); s.initSign(q); s.update(b); try (OutputStream o = new FileOutputStream(a[3])) { o.write((Base64.getEncoder().encodeToString(s.sign()) + "\n").getBytes()); o.write(b); } } }
