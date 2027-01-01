@@ -1,0 +1,16 @@
+// Something new every day: a gift that grows, three small jobs and one real place to visit. The date alone decides which.
+const P = [['صومعة الحسن الثاني', 'الدار البيضاء', 33.6078, -7.6328], ['صومعة حسان', 'الرباط', 34.0241, -6.8227], ['جامع الفنا', 'مراكش', 31.6258, -7.9892], ['الكتبية', 'مراكش', 31.6241, -7.9936], ['باب بوجلود', 'فاس', 34.0617, -4.984], ['باب منصور', 'مكناس', 33.8929, -5.5647], ['ساحة وطاء الحمام', 'شفشاون', 35.1688, -5.2626], ['كاب سبارطيل', 'طنجة', 35.7911, -5.9238], ['قصبة أكادير أوفلا', 'أكادير', 30.4297, -9.6231], ['ميناء الصويرة', 'الصويرة', 31.5105, -9.7722], ['قصبة تاوريرت', 'ورزازات', 30.9199, -6.9004], ['قصر أيت بن حدو', 'أيت بن حدو', 31.0471, -7.1299], ['وليلي', 'مولاي إدريس', 34.0729, -5.5546], ['قصبة الوداية', 'الرباط', 34.0313, -6.8363]];
+const Q = [['walk', 1200, 'تمشّى 1200 ميترو على رجليك', 80], ['drive', 6000, 'سوق 6 كيلو', 90], ['pic', 3, 'صوّر 3 د التصاور بالكاميرا', 70], ['talk', 3, 'هضر مع 3 د الناس', 70], ['call', 1, 'عيّط على طوموبيل من التليفون', 60], ['fly', 1, 'طيّر شي طيارة', 120], ['taxi', 2, 'وصّل 2 د الكليان بالطاكسي', 110], ['food', 3, 'وصّل 3 د الكوموند', 110], ['run', 1, 'هرب من البوليس', 120]], GIFT = [50, 70, 90, 120, 150, 200, 300];
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, num = s => Math.round(Date.parse(s + 'T12:00:00Z') / 864e5);
+export class Daily {
+  constructor(S, save, A) { this.S = S; this.save = save; this.A = A; this.t = 0; }
+  /** Today's page; a new one when the date has changed. */
+  get d() { const k = iso(new Date()), o = this.S.day; if (o?.d === k && Array.isArray(o.n) && o.n.length === 4) return o; const ok = o && /^\d{4}-\d\d-\d\d$/.test(o.d), gap = ok ? num(k) - num(o.d) : 99; return this.S.day = { d: k, st: gap === 1 && o.g ? (o.st | 0) + 1 : 0, g: 0, n: [0, 0, 0, 0], ok: [0, 0, 0, 0] }; }
+  get jobs() { const k = num(this.d.d), L = [...Q], o = []; let s = (k * 2654435761) >>> 0; for (let i = 0; i < 3; i++) { s = (Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9) >>> 0; o.push(L.splice(s % L.length, 1)[0]); } return o; }
+  get place() { return P[num(this.d.d) % P.length]; } get left() { const d = this.d; return (d.g ? 0 : 1) + d.ok.filter(v => !v).length; } get gift() { return GIFT[this.d.st % 7]; }
+  take() { const d = this.d; if (d.g) return; const n = this.gift; d.g = 1; this.save(); this.A.pay(n, 'كادو اليوم'); }
+  win(i, n, t) { const d = this.d; if (d.ok[i]) return; d.ok[i] = 1; this.save(); this.A.pay(n, t); if (d.ok.every(Boolean)) setTimeout(() => this.A.pay(150, 'كمّلتي مهمات اليوم كاملين'), 2600); }
+  add(k, n = 1) { this.jobs.forEach((q, i) => { const d = this.d; if (q[0] !== k || d.ok[i]) return; d.n[i] = Math.min(q[1], d.n[i] + n); if (d.n[i] >= q[1]) this.win(i, q[3], 'مهمة اليوم'); }); }
+  /** p: where you are in the world, v: metres since the last call by foot or car */
+  tick(dt, far, car, v) { this.m = (this.m || 0) + (v < 12 ? v : 0); if ((this.t += dt) < 1) return; this.t = 0; if (this.m > .5) this.add(car ? 'drive' : 'walk', this.m); this.m = 0; if (!this.d.ok[3] && far(this.place) < 170) this.win(3, 150, 'زرتي ' + this.place[0]); if ((this.sv = (this.sv || 0) + 1) > 15) { this.sv = 0; this.save(); } }
+}
