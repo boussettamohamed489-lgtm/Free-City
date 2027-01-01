@@ -1,0 +1,3 @@
+import { textures } from '../../src/builder.js';
+const big = ['metal', 'cloth']; const T = await textures(k => '../../../web/hd/img/' + k, 2048, 1); const S = 2048;
+window.pick = (w, l) => { const D = T[w].image.data, c = document.createElement('canvas'); c.width = c.height = S; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(D.buffer.slice(l * S * S * 4, (l + 1) * S * S * 4)).map((v, i) => i % 4 === 3 ? 255 : v), S, S), 0, 0); return new Promise(r => c.toBlob(async b => { const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); r(btoa(s)); }, 'image/png')); }; document.title = 'ok';

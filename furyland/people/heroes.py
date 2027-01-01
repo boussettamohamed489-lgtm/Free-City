@@ -44,7 +44,21 @@ def clumps(p,J,kind,rng):
 def inside(p):
     """Mouth, nostrils and eye sockets: skin that lies behind other skin."""
     n=normals(p,np.concatenate([FV[BODY][:,:3],FV[BODY][:,[0,2,3]]])); return (REG==0)&(n[:,2]<-.2)&(p[:,2]>p[REG==0][:,2].mean()+.55)&(np.abs(p[:,0])<.6)
-def build(id,out='out/'):
+def tuck(q,r,gap):
+    """The shirt stays under the jacket: points that come out of it are pushed back in."""
+    nb=r.V.max()+1; B=r.p; N=r.n
+    for _ in range(2):
+        for a in range(0,len(q.p),400):
+            P=q.p[a:a+400]; d=((P[:,None]-B[None])**2).sum(2); i=np.argsort(d,1)[:,:4]; D=np.sqrt(np.take_along_axis(d,i,1)); w=1/(D+.02); w/=w.sum(1,keepdims=True); b=(B[i]*w[...,None]).sum(1); n=(N[i]*w[...,None]).sum(1); n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
+            s=((P-b)*n).sum(1); m=(D[:,0]<.55)&(s>-gap); q.p[a:a+400]=P-n*((s+gap)*m)[:,None]
+def near(P,B):
+    o=np.zeros(len(P))
+    for a in range(0,len(P),800): o[a:a+800]=np.sqrt(((P[a:a+800,None]-B[None])**2).sum(2).min(1))
+    return o
+def under(P,r,rim):
+    """What the jacket hides for good: close to it and away from its edges."""
+    B=r.p[np.unique(r.V)].astype('f4'); P=P.astype('f4'); return (near(P,B)<.62)&(near(P,r.pp[np.unique(r.bd)].astype('f4'))>rim)
+def build(id,out=os.environ.get('HOUT','out/')):
     o=HER[id]; g=o['g']; p=shape({**macro(g,o['m'],o.get('wt',.5),.62 if g=='male' else .6,o['race'],ideal=.9),**({'head/head-age-decr':.15} if g=='female' else {})}); J=joints(p); rng=np.random.default_rng(len(id)*7+ord(id[0])); j=lambda n:J[I(n)]
     yW=j('Hips')[1]; yC=j('Chest')[1]; yN=j('Neck')[1]; yH=j('Head')[1]; yK=j('ShinL')[1]; yA=j('FootL')[1]; yS=j('ArmL')[1]; sx=abs(j('ArmL')[0]); hx=abs(j('HandL')[0]); belt=yW+.55; cz=j('Chest')[2]
     def arm(P): # 0 shoulder .. 1 wrist
@@ -67,11 +81,15 @@ def build(id,out='out/'):
     jk=o.get('jacket'); torso=(REG>0)&(REG<=5)&(hw<.5)
     if jk:
         low=belt-1.0*jk['len'] if jk['len']>.4 else belt+.25; gp=lambda y:.34+.5*sm(yC-.6,yN,y)+.12*sm(low+1,low,y)
-        col=lambda q:(.34 if g=='male' else .27)+.1*sm(yC,low,q[:,1])+.13*sm(.75,1,arm(q))
+        col=lambda q:(.27 if g=='male' else .22)+.1*sm(yC,low,q[:,1])*(arm(q)<.05)-.07*sm(.02,.25,arm(q))+.1*sm(.8,1,arm(q))
         r=shell('jacket',p,J,torso,col,(512,416),smooth=7,thick=.09,cuts=[lambda q:q[:,1]-low,lambda q:yN+.3+.12*(q[:,2]<cz)-q[:,1],lambda q:np.where(np.abs(q[:,0])<sx,1,.955-arm(q)),lambda q:np.where(q[:,2]>cz+.25,np.abs(q[:,0])-gp(q[:,1]),.3)]); parts.append(r)
         # everything well under the jacket can go
         for q in parts[:-1]:
             if q.name=='top': c=q.p[q.V].mean(1); q.V=q.V[~((np.abs(c[:,0])>sx*1.0))]
+        for q in parts[:-1]:
+            if q.name=='top':
+                tuck(q,r,.07); k=under(q.p,r,.45); q.V=q.V[~k[q.V].all(1)]
+        dele|=under(p,r,.12 if any(q.name=='top' for q in parts) else .5)&(p[:,1]<yN-.35)
         dele|=(aw>.55)&(hw<.3)&(at<.9)
         # stand-up collar
         e=r.bd; 
@@ -266,7 +284,7 @@ def paint(o,q,P,N,b,L):
             u,v=x+gap+.72,y-(yC+.1); b1=np.maximum(np.abs(u+.15*v)-.42,np.abs(v-.12*u)-.13)<0; c=put(c,b1*f*.9,H(0xdadde2)); 
         zp=line(dz-.1,.06)*f; c=put(c,zp,H(0xb9bec6 if jk.get('lea') else 0xe8e8e8)*(.5+.5*(np.sin(y*55)>0))[...,None]); me=(zp>.5)&bool(jk.get('lea')); h=h+zp*.03; r=np.where(me,.35,r)
         back=N[...,2]<-.3; bb=np.hypot(x/1.0,(y-(yC-.1))/1.0); 
-        if jk.get('lea') or jk.get('stripe'): u,v=x/.62,(y-(yC-.1))/.8; fm=((np.abs(u+.55)<.2)&(np.abs(v)<1)|(np.abs(v-.8)<.2)&(u>-.75)&(u<.75)|(np.abs(v-.05)<.17)&(u>-.75)&(u<.45))&back; c=put(c,fm*1.,jk['l'])
+        if jk.get('lea') or jk.get('stripe'): u,v=-x/.85,(y-(yC+.45))/1.1; fm=((np.abs(u+.55)<.2)&(np.abs(v)<1)|(np.abs(v-.8)<.2)&(u>-.75)&(u<.75)|(np.abs(v-.05)<.17)&(u>-.75)&(u<.45))&back; c=put(c,fm*1.,jk['l'])
         return {'c':c,'r':r,'m':me*1.,'h':h,'glow':gl}
     if n=='vest':
         a,d=o['vest']; c=np.ones(S+(3,))*H(a)*(.8+.4*fbm(P,2.5,3))[...,None]; h=folds(P)*.5+weave; f=front&(z>cz); me=np.zeros(S)

@@ -1,0 +1,4 @@
+await p.evaluate(require("fs").readFileSync("tools/fc.js","utf8"));await p.click("[data-a=guest]");await sleep(200);await p.click("[data-a=play]");await wait(()=>fury.state==="play"&&!fury.busy);await p.addStyleTag({content:"#hud{display:none!important}"});
+const S=[["m4",0],["m4",1],["ak",1],["svd",1],["deagle",1],["mac10",0]];let i=0;
+await ev(()=>{fury.paused=true;stage(20,40,["m4","ak"],0);fury.state="play";const G=fury.game;window.go=(n)=>{for(let i=0;i<n;i++)G.update(.03);fury.world.update(.03,fury.cam.position,G.me.pos)};G.cy=.6;G.cp=.02;go(5)});
+for(const [k,a] of S){await ev(([k,a])=>{const G=fury.game;G.kit(G.me,[k,"ak"],1);G.me.cur=0;G.I.fire=!!a;go(20)},[k,a]);await sleep(1200);await ev(()=>{go(2);const G=fury.game,q=G.me.pos,c=fury.cam,s=1.25;c.position.set(q.x+Math.sin(.6-1.0)*s,q.y+1.5,q.z+Math.cos(.6-1.0)*s);c.lookAt(q.x+Math.sin(.6)*.3,q.y+1.2,q.z+Math.cos(.6)*.3);c.fov=50;c.updateProjectionMatrix()});await sleep(700);await shot('x'+i++);}

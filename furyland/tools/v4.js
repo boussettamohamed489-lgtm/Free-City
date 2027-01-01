@@ -1,0 +1,3 @@
+await p.evaluate(require("fs").readFileSync("tools/fc.js","utf8"));await p.click("[data-a=guest]");await sleep(200);await p.click("[data-a=play]");await wait(()=>fury.state==="play"&&!fury.busy);
+await ev(()=>{fury.paused=true;stage(20,40,["m4","ak"],0);fury.state="play";const G=fury.game;window.go=(n)=>{for(let i=0;i<n;i++)G.update(.03);fury.world.update(.03,fury.cam.position,G.me.pos)};G.cy=.6;G.cp=.02;G.I.fire=true;go(9)});await sleep(6000);console.log(await ev(()=>{go(8);const t=fury.world.T.alb.image;return t.width+" "+fury.game.fighters.get(fury.game.me.id).gm.userData.fine}));await sleep(300);await shot('w1');
+await ev(()=>{const G=fury.game;G.I.aim=true;go(14)});await sleep(300);await shot('w2');

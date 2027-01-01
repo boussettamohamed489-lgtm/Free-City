@@ -1,0 +1,2 @@
+cd "$(dirname "$0")"; export PYTHONPATH=../dl/bpy SMP=12 TH=1
+for q in "m4,ak,scar,famas,groza,xm8,an94,aug,parafal,g36,plasma,ac80,sks" "woodm14,svd,vss,m249,m60,kord,gatling,mp40,mp5,ump,p90,vector,thompson" "mac10,bizon,m1014,spas,m1887,mag7,trogon,awm,m24,kar98,m82,crossbow,mgl,m79" "rgs,deagle,usp,g18,m500,m1873,katana,parang,bat,pan,scythe"; do nice -n 12 python3.13 mk.py out $q 1024 2>&1 | grep tris & done; wait

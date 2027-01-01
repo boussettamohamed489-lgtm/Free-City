@@ -118,7 +118,10 @@ SRC={}
 def timg(f):
     if f not in SRC: SRC[f]=Image.open(TEX+f); SRC[f].load()
     return SRC[f]
+KK=int(__import__('os').environ.get('K','1'))
 def atlas(parts,paint,size,alpha=False):
+    size*=KK
+    for q in parts: q.size=(q.size[0]*KK,q.size[1]*KK)
     pack(parts,size); col=np.zeros((size,size,4),'f4'); col[...,3]=0 if alpha else 1; nr=np.zeros((size,size,4),'f4'); nr[...]=(.5,.5,.8,1)
     for q in parts:
         u0=q.uv.min(0);u1=q.uv.max(0); pad=(u1-u0)*3/np.array(q.size); u0=u0-pad;u1=u1+pad; q.suv=np.stack([(q.uv[:,0]-u0[0])/(u1[0]-u0[0]),1-(q.uv[:,1]-u0[1])/(u1[1]-u0[1])],1); S=(q.size[1],q.size[0]); P,N,M=raster(q,S)
