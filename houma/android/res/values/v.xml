@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app">حومة</string><style name="Game" parent="@android:style/Theme.NoTitleBar.Fullscreen"><item name="android:windowBackground">@android:color/black</item></style></resources>
+<resources><string name="app">Grand Auto Maroc</string><style name="Game" parent="@android:style/Theme.NoTitleBar.Fullscreen"><item name="android:windowBackground">@android:color/black</item></style></resources>

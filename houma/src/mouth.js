@@ -1,0 +1,11 @@
+// Where the mouth of each character is, from the body model: height, depth, half width, chin height (tools: hum/mouthpos.py).
+export const MOUTH = {"amine":[0.9326,0.1742,0.0209,0.8774],"karim":[0.939,0.175,0.0211,0.8838],"hassan":[0.9112,0.1653,0.0208,0.8589],"akh":[0.9326,0.1742,0.0209,0.8774],"baba":[0.9171,0.168,0.0207,0.864],"qanuni":[0.9248,0.171,0.0208,0.8707],"sahrawi":[0.9454,0.1759,0.0213,0.8901],"omar":[0.9326,0.1742,0.0209,0.8774],"youssef":[0.9583,0.1774,0.0217,0.9028],"salma":[0.7769,0.1552,0.0193,0.732],"okht":[0.7769,0.1552,0.0193,0.732],"khadija":[0.7769,0.1552,0.0193,0.7319],"fatima":[0.7835,0.156,0.0195,0.7383],"police":[0.9326,0.1742,0.0209,0.8774],"mmi":[0.765,0.1826,0.0189,0.7166],"itto":[0.7769,0.1552,0.0193,0.732],"gnawi":[0.9745,0.1797,0.0223,0.9186],"hmida":[0.9196,0.1692,0.0208,0.8621],"ilyas":[0.9314,0.1741,0.0208,0.8762],"zineb":[0.7782,0.1553,0.0193,0.7333],"nadia":[0.7782,0.1553,0.0193,0.7333],"mbarek":[0.8963,0.1594,0.0208,0.8459],"rachid":[0.9216,0.17,0.0208,0.8678],"hicham":[0.9314,0.1741,0.0208,0.8762],"soukaina":[0.7782,0.1553,0.0193,0.7333],"said":[0.9305,0.1705,0.0212,0.8768]};
+/** Shader parts: the lower lip and the chin go down when somebody talks, and the mouth opens dark with the upper teeth. */
+export const VERT_HEAD = `
+uniform mat4 uHd,uHi; uniform vec4 uMo; uniform float uLip; varying vec3 vHp;`;
+export const VERT = `
+vHp=(uHd*vec4(position,1.)).xyz; if(uLip>.01){ vec3 h=vHp; float dy=uMo.x-h.y, q=h.x/uMo.z, lip=max(0.,1.-q*q), deep=clamp(dy/max(uMo.x-uMo.w,.01),0.,1.); float m=smoothstep(-.0005,.0035,dy)*(1.-smoothstep(1.05,1.6,dy/max(uMo.x-uMo.w,.01)))*smoothstep(uMo.y-.085,uMo.y-.03,h.z)*mix(lip,smoothstep(.075,.03,abs(h.x)),smoothstep(0.,.55,deep)); vHp.y-=m*uLip*.0125; transformed+=mat3(uHi)*vec3(0.,-m*uLip*.0125,0.); }`;
+export const FRAG_HEAD = `
+uniform vec4 uMo; uniform float uLip; varying vec3 vHp;`;
+export const FRAG = `
+if(uLip>.02&&vHp.z>uMo.y-.028){ float q=vHp.x/(uMo.z*.93), g=max(0.,1.-q*q)*uLip*.0115, t=(uMo.x-vHp.y)/max(g,1e-4); float k=smoothstep(-.06,.1,t)*smoothstep(1.06,.86,t)*step(.0006,g); vec3 c=mix(vec3(.075,.018,.016),vec3(.6,.56,.5),smoothstep(.0036,.0028,uMo.x-vHp.y)*smoothstep(.8,.55,abs(q))*.9); c=mix(c,vec3(.3,.09,.085),smoothstep(.6,.85,t)*.8); diffuseColor.rgb=mix(diffuseColor.rgb,c,k); gG*=1.-k; }`;

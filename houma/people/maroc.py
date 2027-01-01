@@ -42,7 +42,7 @@ def facew(o,id):
 _m=dict(g='male',race={'caucasian':.72,'african':.28},skin='skin_young_caucasian_male2',base='male_casualsuit04'); _f=dict(g='female',m=.45,race={'caucasian':.78,'african':.22},skin='skin_young_caucasian_female',hair=None,eye='darkbrown',base='female_casualsuit01')
 def rb(c,l,**k): return dict(robe=(c,l),jacket=dict(c=c,l=l,len=.6),top=c,**k)
 HER.update({
- 'mmi':{**_f,'beardc':0x6a625b,'old':.85,'wt':.64,'skin':'skin_old_caucasian_female','tone':0xe2bd9c,'hood':0xf3efe6,'legs':0xd8d2c4,'shoes':('shoes01',0x8a6a44),**rb(0xece6d8,0xb9a77e)},
+ 'mmi':{**_f,'beardc':0x6a625b,'old':.85,'wt':.64,'skin':'skin_old_caucasian_female','tone':0xe2bd9c,'hood':0xf3efe6,'legs':0x2e4f54,'shoes':('shoes01',0x8a6a44),**rb(0x3d6a70,0xd9c48a)},
  'itto':{**_f,'race':{'caucasian':.8,'african':.2},'skin':'skin_young_caucasian_female2','tone':0xe0b28c,'hood':0xb3261e,'legs':0x28202a,'shoes':('shoes01',0xb5352c),'stripes':(0xa3231c,0x1d2f55,0xe3a72e),'nohood':1,**rb(0xefe8d6,0xa3231c),'belt':(0x1d2f55,0xe3a72e),'cinch':1},
  'gnawi':{**_m,'m':.52,'race':{'african':.95,'caucasian':.05},'skin':'skin_young_african_male','tone':0xf2e6da,'hair':('short01',0x0e0b0a,0x181210),'legs':0x1c3f8c,'shoes':('shoes01',0xe0b637),'nohood':1,**rb(0x1c4fa8,0xf0c23a),'belt':(0xb3261e,0xf0c23a),'stub':.4},
  'hmida':{**_m,'m':.48,'wt':.8,'old':.3,'skin':'skin_middleage_caucasian_male','tone':0xd8b08a,'hair':('short01',0x2b2623,0x4a4440),'top':0x7c8c6a,'legs':0x3b3a3c,'shoes':('shoes02',0x2b1f18),'mous':1,'belt':(0x2a1b12,0xb8a070)},
