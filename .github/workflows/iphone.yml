@@ -1,5 +1,5 @@
 name: iPhone app
-on: { push: { branches: [claude/eloquent-hopper-zx0yni], paths: ['houma/ios/**', '.github/workflows/iphone.yml'] } }
+on: { push: { branches: [claude/eloquent-hopper-zx0yni], paths: ['houma/ios/**', '!houma/ios/out/**', '.github/workflows/iphone.yml'] } }
 permissions: { contents: write }
 jobs:
   build:
