@@ -1,8 +1,8 @@
-import { THREE, merge, solidMat, box, cyl, ball, tor } from './util.js'; import { House } from './house.js'; import { wallTex } from './cell.js';
+import { THREE, merge, solidMat, box, cyl, ball, tor, stdMat, MINI } from './util.js'; import { House } from './house.js'; import { wallTex } from './cell.js';
 // The prison yard of the story, under the open sky: high walls with wire, the cell block, a watchtower, benches. Same interface as House.
 const V = THREE.Vector3; let M;
 export class Yard extends House {
-  constructor(scene, at) { super(null, at, 0); M ||= { s: solidMat(), w: new THREE.MeshStandardMaterial({ map: wallTex('#cdbf9f', '90,76,50'), roughness: .95 }), b: new THREE.MeshStandardMaterial({ map: wallTex('#c9b083', '80,62,40'), roughness: .95 }), f: new THREE.MeshStandardMaterial({ map: wallTex('#8f8a7f', '50,44,36'), roughness: .95 }) };
+  constructor(scene, at) { super(null, at, 0); M ||= { s: solidMat(), w: stdMat({ map: wallTex('#cdbf9f', '90,76,50'), roughness: .95 }), b: stdMat({ map: wallTex('#c9b083', '80,62,40'), roughness: .95 }), f: stdMat({ map: wallTex('#8f8a7f', '50,44,36'), roughness: .95 }) };
     const g = this.g = new THREE.Group(), P = [], W = this.W = 16, D = this.D = 20, w = W / 2, d = D / 2, H = 5.2; this.B = []; this.spots = []; this.stair = null; this.li = []; this.door = new V(0, 0, -d + 1.2); this.bed = new V(0, 0, 0);
     const plane = (pw, ph, m, k, x, y, z, ry, rx = 0) => { const q = new THREE.PlaneGeometry(pw, ph), u = q.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * pw / k, u.getY(i) * ph / k); const o = new THREE.Mesh(q, m); o.position.set(x, y, z); o.rotation.set(rx, ry, 0, 'YXZ'); o.receiveShadow = true; g.add(o); }, solid = (x, z, a, b) => this.B.push([x - a / 2, z - b / 2, x + a / 2, z + b / 2]);
     plane(W, D, M.f, 5, 0, 0, 0, 0, -Math.PI / 2); plane(D, H, M.w, 4, -w, H / 2, 0, Math.PI / 2); plane(D, H, M.w, 4, w, H / 2, 0, -Math.PI / 2); plane(W, H, M.w, 4, 0, H / 2, d, Math.PI); plane(W, 9.6, M.b, 4, 0, 4.8, -d, 0);

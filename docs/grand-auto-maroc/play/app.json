@@ -1,0 +1,1 @@
+{"name": "Grand Auto Maroc", "short_name": "Grand Auto Maroc", "lang": "ar", "dir": "rtl", "start_url": "./index.html", "scope": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0d1a1f", "theme_color": "#0d1a1f", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
