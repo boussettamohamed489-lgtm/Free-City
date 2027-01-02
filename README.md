@@ -1,7 +1,5 @@
-# Fire City
+# Grand Auto Maroc
 
-لعبة باتل رويال لهواتف أندرويد (7 أو أحدث). النسخة 2.3
+لعبة مغربية فعالم مفتوح على خريطة المغرب الحقيقية: أندرويد، PC، آيفون والمتصفح.
 
-## [تحميل اللعبة](https://github.com/boussettamohamed489-lgtm/Free-City/raw/main/fire-city.apk)
-
-بعد التحميل افتح ملف fire-city.apk واسمح بالتثبيت من هذا المصدر.
+## [الموقع ديال اللعبة](https://boussettamohamed489-lgtm.github.io/Free-City/grand-auto-maroc/)
