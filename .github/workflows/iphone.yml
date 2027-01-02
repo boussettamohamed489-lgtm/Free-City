@@ -3,8 +3,8 @@ on: { push: { branches: [claude/eloquent-hopper-zx0yni], paths: ['houma/ios/**',
 permissions: { contents: write }
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 25
+    runs-on: macos-15-intel
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 1, filter: 'blob:none', sparse-checkout: "houma/ios\nhouma/icon.png\ndocs/grand-auto-maroc/play", sparse-checkout-cone-mode: false }
@@ -13,7 +13,7 @@ jobs:
         run: |
           bash houma/ios/build.sh iphonesimulator "$PWD/sim/GrandAutoMaroc.app" -D TEST; cp -R docs/grand-auto-maroc/play sim/GrandAutoMaroc.app/www; codesign -s - -f sim/GrandAutoMaroc.app
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;D=json.load(sys.stdin)['devices'];print([d['udid'] for k in sorted(D) if 'iOS' in k for d in D[k] if d['name'].startswith('iPhone')][-1])"); xcrun simctl boot $U; xcrun simctl bootstatus $U; xcrun simctl install $U sim/GrandAutoMaroc.app
-          (xcrun simctl launch --console-pty $U com.grandauto.maroc > out/log.txt 2>&1 &) ; for i in $(seq 1 60); do sleep 3; grep -q "GAM END\|not loaded" out/log.txt && break; [ $((i % 12)) = 0 ] && xcrun simctl io $U screenshot out/shot$i.png; done; xcrun simctl io $U screenshot out/end.png; grep GAM out/log.txt || tail -40 out/log.txt
+          (xcrun simctl launch --console-pty $U com.grandauto.maroc > out/log.txt 2>&1 &) ; for i in $(seq 1 110); do sleep 3; grep -q "GAM END\|not loaded" out/log.txt && break; [ $((i % 12)) = 0 ] && xcrun simctl io $U screenshot out/shot$i.png; done; xcrun simctl io $U screenshot out/end.png; grep GAM out/log.txt || tail -40 out/log.txt
       - name: Keep the program and the pictures beside the source
         if: always()
         run: |
