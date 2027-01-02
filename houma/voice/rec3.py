@@ -2,11 +2,11 @@
 import sys; sys.argv=['x','0']; from syn import *; from smooth import smooth,trim; import syn,inspect,hashlib,subprocess
 src=inspect.getsource(syn.say).replace('1.6*len','.75*len').replace('nfe=16','nfe=32'); assert '.75' in src; exec(src,syn.__dict__); say=syn.say
 B=os.getcwd() if os.path.exists('voices.json') else os.path.dirname(os.path.abspath(__file__)); os.chdir(B+'/../tts'); exec(open('asr.py').read().split('L=[l for')[0])
-V=json.load(open(B+'/voices.json')); L=[l for l in json.load(open(B+'/../maroc/voice/lines.json')) if l[0] in('akh','mmi','karim','ilyas','narr','omar','mbarek','amine')]
-SH=int(os.environ.get('SH',0)); N=int(os.environ.get('N',1)); O=B+'/v3/'; os.makedirs(O,exist_ok=True); P=f'{B}/rec3_{SH}.json'; D=json.load(open(P)) if os.path.exists(P) else {}
+V=json.load(open(B+'/voices.json')); RS=json.load(open(B+'/rec_sm.json')); L=[l for l in json.load(open(B+'/../maroc/voice/lines.json')) if l[0]+'|'+l[1] not in RS or l[0] in('akh','mmi','karim','ilyas','narr','omar','mbarek','amine')]
+L.sort(key=lambda l:l[0]+'|'+l[1] in RS); SH=int(os.environ.get('SH',0)); N=int(os.environ.get('N',1)); O=B+'/v3/'; os.makedirs(O,exist_ok=True); P=f'{B}/rec3_{SH}.json'; D=json.load(open(P)) if os.path.exists(P) else {}
 ALT={'19 عام.':'عندي تسعطاش لعام.'}
-for w,x in L[SH::N]:
-    if w+'|'+x in D: continue
+for w,x in [l for i,l in enumerate(L) if int(hashlib.md5((l[0]+l[1]).encode()).hexdigest(),16)%N==SH]:
+    if w+'|'+x in D or any(w+'|'+x in json.load(open(f'{B}/rec3_{j}.json')) for j in range(N) if os.path.exists(f'{B}/rec3_{j}.json')): continue
     s,u,sp,p=V[w]; R=ref(u,s); best=None; X=ALT.get(x,x)
     for k in range(3):
         a,sr=say(X,R,speed=sp/p*1.02,seed=k+11); a=trim(a,sr)
