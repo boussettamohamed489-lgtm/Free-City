@@ -1,7 +1,0 @@
-await p.mouse.click(5,5);await p.click("[data-a=guest]");await sleep(200);await p.evaluate(require("fs").readFileSync("tools/fc.js","utf8"));await p.click("[data-a=play]");await wait(()=>fury.state==="play"&&!fury.busy);
-const r=await ev(async()=>{const G=fury.game,out=[];fury.paused=true;stage(20,40,["m4","awm"],0);fury.state="play";const me=G.me;const go=(n)=>{for(let i=0;i<n;i++)G.update(.016)};
-let top=0;const y0=me.pos.y;go(20);const yy=me.pos.y;G.I.jump=true;go(3);G.I.jump=false;let t=0,n=0;for(let i=0;i<90;i++){go(1);top=Math.max(top,me.pos.y-yy);if(!me.ground)n++}out.push("jump h "+top.toFixed(2)+" air "+(n*.016).toFixed(2)+"s");
-G.cy=.6;const a=me.pos.clone();G.I.my=1;G.I.run=true;let acc=[];for(let i=0;i<60;i++){go(1);if(i%12===0)acc.push(Math.hypot(me.v.x,me.v.z).toFixed(1))}out.push("speed "+acc);const b=me.pos.clone();G.I.my=0;let st=0;while(Math.hypot(me.v.x,me.v.z)>.3&&st<100){go(1);st++}out.push("ran "+a.distanceTo(b).toFixed(1)+" stop after "+(st*.016).toFixed(2)+"s");
-G.I.fire=true;const m0=me.slots[0].m;go(60);G.I.fire=false;out.push("shots "+(m0-me.slots[0].m)+" tracers now "+G.fx.N);go(40);G.reload(me);go(150);out.push("mag "+me.slots[0].m);
-const sf={};for(let i=0;i<4000;i++){const x=(Math.random()-.5)*1100,z=(Math.random()-.5)*1100,q={x,z,y:fury.phys.groundAt(x,z,99)};const k=G.under(q);sf[k]=(sf[k]||0)+1}out.push(JSON.stringify(sf));
-for(let i=0;i<1500;i++){G.update(.05);}out.push("after 75s alive "+G.actors.filter(a=>a.alive).length+" kills "+G.actors.reduce((s,a)=>s+a.kills,0));return out.join("\n")});console.log(r);

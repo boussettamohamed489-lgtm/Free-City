@@ -1,2 +1,0 @@
-await p.click("[data-a=guest]");await sleep(200);await p.click("[data-a=play]");await wait(()=>fury.state==="play"&&!fury.busy);
-console.log(await ev(()=>{const G=fury.game;fury.state="x";for(let i=0;i<200;i++)G.update(.05);G.use();let n=0;while(G.me.mode!=="foot"&&n<3000){G.update(.05);n++}for(let i=0;i<40;i++)G.update(.05);const f=G.fighters.get('me');let lo=1e9;const v=new f.root.position.constructor();for(const k in f.bones||{}){f.bones[k].getWorldPosition(v);lo=Math.min(lo,v.y)}return JSON.stringify({pos:G.me.pos,root:f.root.position,lo,keys:Object.keys(f).join()})}));

@@ -1,1 +1,0 @@
-await p.click("[data-a=guest]");await sleep(200);await ev(()=>{fury.play("range")});await wait(()=>fury.state==="play"&&!fury.busy);await sleep(2500);await shot("e2");await ev(()=>{const G=fury.game;G.I.fire=true});await sleep(1500);await shot("e3");console.log(await ev(()=>JSON.stringify(fury.game.actors.map(a=>[a.name,a.hp|0]))));

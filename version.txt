@@ -1,2 +1,0 @@
-min=20
-url=https://github.com/boussettamohamed489-lgtm/Free-City/raw/main/fire-city-2.3-new.apk

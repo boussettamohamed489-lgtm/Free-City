@@ -1,2 +1,0 @@
-from heroes import *
-ids=[]

@@ -1,6 +1,0 @@
-room B5KWM
-joined 2 2
-playing
-{"t":2,"me":"furyl","n":8,"k":"mnbbbbbb","pos":[["fury",0,380,-224,"foot"],["42ba",1,469,-255,"foot"],["b1",0,379,-227,"foot"],["b2",0,379,-229,"foot"]],"d":[1,"capital"],"cars":68,"loot":1151,"z":[75,425]}
-{"t":0,"me":"42bae","n":8,"k":"mnbbbbbb","pos":[["42ba",1,469,-255,"foot"],["fury",0,380,-224,"foot"],["b1",0,379,-227,"foot"],["b2",0,379,-229,"foot"]],"d":[1,"capital"],"cars":68,"loot":1151,"z":[75,425]}
-host hp 179,160,1

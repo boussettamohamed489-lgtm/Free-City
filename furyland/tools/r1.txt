@@ -1,9 +1,0 @@
-{"t":519.0487000000758,"ms":0.31689704646208594,"why":{"famas":2,"thompson":1,"p90":2,"mp40":3,"ak":2,"vss":1,"m4":3,"vector":2,"groza":3,"g36":3,"self:zone":3,"ump":1,"xm8":1,"bizon":4},"log":[[30,32,"armed",5,"veh",0,"swim",0,"moving",29,"fight",22,"out",0,"r",680],
-[90,24,"armed",22,"veh",0,"swim",0,"moving",20,"fight",9,"out",0,"r",680],
-[150,15,"armed",14,"veh",0,"swim",0,"moving",10,"fight",6,"out",1,"r",355],
-[210,10,"armed",9,"veh",0,"swim",0,"moving",8,"fight",3,"out",0,"r",327],
-[270,9,"armed",8,"veh",0,"swim",0,"moving",8,"fight",5,"out",0,"r",190],
-[330,4,"armed",3,"veh",0,"swim",0,"moving",2,"fight",2,"out",0,"r",124],
-[390,4,"armed",3,"veh",0,"swim",0,"moving",3,"fight",3,"out",0,"r",81],
-[450,3,"armed",2,"veh",0,"swim",0,"moving",1,"fight",2,"out",0,"r",33],
-[510,2,"armed",1,"veh",0,"swim",0,"moving",0,"fight",0,"out",1,"r",0]],"kills":[5,3,3,3,2,2]}
