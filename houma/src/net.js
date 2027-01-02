@@ -1,8 +1,8 @@
-import { HEROES } from './chars.js'; import { TYPES } from './cars.js'; import { WEAR, HATS } from './wear.js';
+import { HEROES } from './chars.js'; import { TYPES } from './cars.js'; import { WEAR, HATS } from './wear.js'; import { ARMS } from './arms.js';
 // Real players together, at most 18 in a room. One player's phone is the centre of the room; the others connect to it directly.
 export const MAX = 18; const PRE = 'grand-auto-maroc-1-', num = v => typeof v === 'number' && isFinite(v), txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n), r = (v, k) => Math.round(v * k) / k; let Peer;
-/** What somebody wears: [clothes, hat], only numbers that exist here. */
-const worn = w => Array.isArray(w) ? [WEAR[w[0]] ? w[0] | 0 : 0, HATS[w[1]] ? w[1] | 0 : 0] : [0, 0];
+/** What somebody wears: [clothes, hat, weapon in the hand], only numbers that exist here. */
+const worn = w => Array.isArray(w) ? [WEAR[w[0]] ? w[0] | 0 : 0, HATS[w[1]] ? w[1] | 0 : 0, ARMS[w[2]] ? w[2] | 0 : 0] : [0, 0, 0];
 const ok = m => m && typeof m === 'object' && !Array.isArray(m);
 /** u v: place in the country (0..1), so everybody may use their own origin. */
 function clean(s) { if (!Array.isArray(s) || s.length < 10 || !s.slice(0, 9).every(num) || s[0] < 0 || s[0] > 1 || s[1] < 0 || s[1] > 1 || Math.abs(s[2]) > 9000) return null; return [s[0], s[1], s[2], s[3], s[4], s[5], s[6] | 0, s[7], s[8] | 0, TYPES[s[9]] ? s[9] : 0]; }
