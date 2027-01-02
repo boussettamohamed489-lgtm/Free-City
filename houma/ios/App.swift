@@ -46,11 +46,11 @@ final class Live {
     if busy { return }; busy = true
     DispatchQueue.global(qos: .utility).async { [self] in
       defer { DispatchQueue.main.async { self.busy = false } }
-      for h in HOSTS { guard let raw = get(h + "list.txt"), let l = Listing(raw) else { continue }; if l.v <= v { tell("new", l.v, l.n, 0, 0); return }
+      for h in HOSTS { guard let raw = get(h + "list.txt"), let l = Listing(raw) else { continue }; if l.v <= v { tell("same", l.v, l.n, 0, 0); return }
         let need = l.files.filter { !have($0.value) && !packed($0.key, $0.value) }, all = need.values.reduce(0) { $0 + $1.s }; var got = 0; tell("get", l.v, l.n, 0, all)
-        for (_, e) in need { guard let d = get(h + "f/" + e.h), d.count == e.s, sha(d) == e.h, (try? d.write(to: f(e.h), options: .atomic)) != nil else { tell("off", l.v, l.n, 0, 0); return }; got += e.s; tell("get", l.v, l.n, got, all) }
+        for (_, e) in need { guard let d = get(h + "f/" + e.h), d.count == e.s, sha(d) == e.h, (try? d.write(to: f(e.h), options: .atomic)) != nil else { tell("fail", l.v, l.n, 0, 0); return }; got += e.s; tell("get", l.v, l.n, got, all) }
         guard (try? raw.write(to: f("next"), options: .atomic)) != nil else { return }; tell("ready", l.v, l.n, all, all); return }
-      tell("off", 0, "", 0, 0)
+      tell("fail", 0, "", 0, 0)
     }
   }
   func apply() -> Bool { guard let d = try? Data(contentsOf: f("next")), let l = Listing(d), l.v > v, (try? d.write(to: f("list"), options: .atomic)) != nil else { return false }; try? fm.removeItem(at: f("next")); use(); return v == l.v }
